@@ -54,3 +54,14 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   train 2.0128 / val 1.7350, ckpt in `outputs/pusht/e0_dino/t0_onestep/0_e1_b32/` (total 6.5 min)
 - takeaway: 32 samples/s → ≈15.5 h per full Push-T epoch on one A6000 (5090 batch 16: ≈11 h). Plan experiments as rollout subsets × few epochs.
 - logs: `outputs/server_logs/train_pusht_tput.log`, `train_pusht_e1_b32.log`
+
+## 2026-11-08 — Phase 0: upstream plan.py on PointMaze (author checkpoint) — A6000, subprocess envs
+- cmd: `source scripts/mujoco_env.sh; CUDA_VISIBLE_DEVICES=5 SDL_VIDEODRIVER=dummy WANDB_MODE=offline python scripts/upstream.py plan --config-name plan_point_maze.yaml model_name=point_maze planner.max_iter=3`
+  (upstream `SubprocVectorEnv`, 50 EGL subprocesses — the WSL-only `RSWM_SERIAL_VENV=1` is not needed on the server)
+- config: n_evals=50, goal_H=5, goal_source=random_state, CEM 300 / topk 30 / 10 opt_steps, max_iter 3
+- cumulative success after MPC iter 0 / 1 / 2 = 0.86 / 0.96 / **1.00** (paper 0.98; 5090 run: 0.88 / 1.00 after 2 iters)
+- runtime: 21:37 → 23:43 (2 h 05 min) for 3 iterations on an A6000, ~35 GB; after the final 1.00 the run died with CUDA OOM
+  inside `eval_actions` → `VQVAE.decode` (needs a 7.2 GiB block; 6.8 GiB free + 6.1 GiB reserved-but-fragmented). The success
+  numbers and `logs.json` (3 rows) are complete; only the last decoded visualisation is missing.
+- outputs: `outputs/plan_outputs/20261108_213743_point_maze_gHcfg/` (plan{0,1,2}.png, plan_*_output_*.png, 30 mp4, logs.json)
+- re-run with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` started 23:50 (`outputs/server_logs/plan_point_maze_run2.log`) — _result pending_
