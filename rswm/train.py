@@ -8,6 +8,7 @@ training loop runs with our configs/ and output layout. Phase 2 swaps in rswm's 
 subclass (multi-step unroll / consistency / perturbation objectives).
 """
 import hydra
+import torch
 from omegaconf import DictConfig
 
 from rswm import compat
@@ -15,11 +16,25 @@ from rswm import compat
 compat.setup_upstream()
 
 
-@hydra.main(config_path="../configs", config_name="train", version_base="1.2")
-def main(cfg: DictConfig) -> None:
+def _trainer_cls():
     from train import Trainer  # dino_wm/train.py (on sys.path via compat.setup_upstream)
 
-    Trainer(cfg).run()
+    class RswmTrainer(Trainer):
+        """Upstream Trainer with one behavioural fix (notes/dino_wm_patches.md #6): the validation
+        loop runs `self.model(obs, act)` without `torch.no_grad()`, so at batch 32 the autograd
+        graph of the VQ-VAE decoder pushes a 48 GB A6000 into OOM after the training epoch.
+        Nothing in `val` back-propagates, so disabling grad is numerically a no-op."""
+
+        @torch.no_grad()
+        def val(self):
+            return super().val()
+
+    return RswmTrainer
+
+
+@hydra.main(config_path="../configs", config_name="train", version_base="1.2")
+def main(cfg: DictConfig) -> None:
+    _trainer_cls()(cfg).run()
 
 
 if __name__ == "__main__":

@@ -44,3 +44,13 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - smoke test (`experiment=smoke_test`, GPU 4): train 2.3192 / val 2.0189, 4 min 13 s (1.01 s/it at batch 16 — slower than the 5090's ~90 s;
   4 dataloader workers reading raw uint8 PointMaze tensors from the `/home` share, not yet profiled)
 - outputs: `outputs/smoke_test/2026-11-08_21-22-22/`, logs in `outputs/server_logs/`
+
+## 2026-11-08 — Phase 0: Push-T vanilla training throughput (A6000, batch 32)
+- cmd: `CUDA_VISIBLE_DEVICES=4 python -m rswm.train env=pusht env.dataset.n_rollout=1000 training.epochs=1 tag=_tput` (upstream batch 32, 16 workers)
+- 1.0 s/it, 36 GB, GPU 99 %; 3292 it → 55 min 10 s for the training epoch, then CUDA OOM at validation batch 3/67 (44 GB allocated):
+  upstream `Trainer.val` runs the forward pass with autograd on. Fixed in `rswm/train.py` (`RswmTrainer.val` under `torch.no_grad()`,
+  dino_wm_patches.md #6); no checkpoint from this run.
+- re-check with the fix: `env.dataset.n_rollout=100 training.epochs=1 tag=_e1_b32` → 282 it × 1.0 s/it, val 55 s without OOM,
+  train 2.0128 / val 1.7350, ckpt in `outputs/pusht/e0_dino/t0_onestep/0_e1_b32/` (total 6.5 min)
+- takeaway: 32 samples/s → ≈15.5 h per full Push-T epoch on one A6000 (5090 batch 16: ≈11 h). Plan experiments as rollout subsets × few epochs.
+- logs: `outputs/server_logs/train_pusht_tput.log`, `train_pusht_e1_b32.log`
