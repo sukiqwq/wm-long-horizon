@@ -33,7 +33,7 @@ Versions are locked in `environment.yaml` (python 3.10) and `requirements.txt`
 | machine | GPU | driver | torch | status |
 |---|---|---|---|---|
 | local (WSL2) | RTX 5090 32 GB, sm_120 | 591.44 (CUDA 13.1) | 2.9.1+cu128 | works (`experiment=local_5090`: batch 16, 8 workers) |
-| server | A6000 48 GB, sm_86 | needs ≥ 525 for cu128 wheels | 2.9.1+cu128 | _todo_ |
+| server (wnlab-asimov2) | 8× RTX A6000 48 GB, sm_86 (shared; GPU 2 has faulty VRAM, never use it) | 580.178.04 (CUDA 13.0) | 2.9.1+cu128 | works (uv `.venv`, no conda, no SLURM; batch 32 Push-T ≈ 1.0 s/it, 36 GB) |
 
 Disk: the zips are small but `obses/` are stored as raw uint8 tensors — PointMaze ≈ 29 GB,
 Wall ≈ 55 GB, Push-T (mp4) ≈ 3 GB. Plan ≈ 100 GB per machine.
@@ -55,16 +55,24 @@ to keep the C: vhdx small; drvfs reads at ~150 MB/s, which is not the bottleneck
 ## Resuming on another machine (e.g. the A6000 server)
 ```bash
 git clone --recurse-submodules git@github.com:sukiqwq/wm-long-horizon.git && cd wm-long-horizon
-bash scripts/setup_env.sh                      # micromamba env `rswm` from environment.yaml + requirements.txt
+bash scripts/setup_env.sh                      # conda env `rswm`, or ./.venv via uv when there is no conda (server)
 cp .env.example .env && $EDITOR .env           # RSWM_DATA_DIR / RSWM_OUTPUT_DIR / WANDB_*
 bash scripts/download_data.sh                  # ~100 GB; idempotent via .extracted markers
 RSWM_FORCE_MUJOCO_STUB=1 python -m pytest -q   # 5 tests: submodule, upstream imports, Hydra composition
-python -m rswm.train experiment=smoke_test     # ~2 min on a GPU: PointMaze 40 rollouts, 1 epoch
+python -m rswm.train experiment=smoke_test     # 2–4 min on a GPU: PointMaze 40 rollouts, 1 epoch
 ```
 Then read `notes/TODO.md` (what is done / next), `notes/experiments.md` (every run so far) and
 `notes/dino_wm_walkthrough.md` §7 (reproduction numbers). PointMaze *planning* additionally needs
-`bash scripts/setup_mujoco.sh` + `source scripts/mujoco_env.sh`. Batch 32 fits on 48 GB; use SLURM via
-`scripts/slurm/train.sbatch`. `.claude/`, `.env`, `data/`, `outputs/`, `wandb/` are git-ignored on purpose.
+`bash scripts/setup_mujoco.sh` + `source scripts/mujoco_env.sh` (both backends). Batch 32 fits on 48 GB.
+`scripts/slurm/train.sbatch` works with `sbatch` or, on a node without SLURM, as a plain launcher:
+`CUDA_VISIBLE_DEVICES=<idle gpu> nohup bash scripts/slurm/train.sbatch env=pusht ... > outputs/server_logs/x.log 2>&1 &`.
+`.claude/`, `.env`, `data/`, `outputs/`, `wandb/` are git-ignored on purpose.
+
+**A6000 server (wnlab-asimov2) specifics**: shared 8-GPU node, no sudo, no conda, no SLURM; `setup_env.sh`
+therefore builds `./.venv` with uv (system python has no `Python.h`). Activate with `source .venv/bin/activate`.
+Pick an idle GPU with `nvidia-smi` and pin it via `CUDA_VISIBLE_DEVICES`; **GPU 2 has faulty VRAM** (silent NaNs,
+ECC off), never use it. `/home` is a 2.5 TB share, so data and outputs live in the repo (`.env` points there).
+`WANDB_MODE=offline` on the server; `wandb sync outputs/...` later.
 
 ## Run an experiment
 Always from the repo root, as a module (the entry point adds `third_party/dino_wm` to `sys.path`):
