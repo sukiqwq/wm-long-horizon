@@ -10,7 +10,9 @@ Defaults injected unless you override them on the command line:
   plan : ckpt_base_path=$RSWM_DATA_DIR/checkpoints/dino_wm  (where scripts/download_data.sh checkpoints puts
          the authors' models: <ckpt_base_path>/outputs/<model_name>/{hydra.yaml,checkpoints/})
          hydra.run.dir=$RSWM_OUTPUT_DIR/plan_outputs/<timestamp>_<model_name>_gH<goal_H or 'cfg'>
+  plan + RSWM_SERIAL_VENV=1: eval envs run in-process (rswm.serial_venv) instead of 50 subprocesses
 """
+import os
 import runpy
 import sys
 import time
@@ -44,6 +46,14 @@ def main() -> None:
         stamp = time.strftime("%Y%m%d_%H%M%S")
         model = value_of("model_name", "model").replace("/", "_")
         add_default("hydra.run.dir", str(out / "plan_outputs" / f"{stamp}_{model}_gH{value_of('goal_H', 'cfg')}"))
+
+    if which == "plan" and os.environ.get("RSWM_SERIAL_VENV") == "1":
+        # plan.py does `from env.venv import SubprocVectorEnv` at import time; swap in the in-process
+        # implementation first (see rswm/serial_venv.py and notes/dino_wm_patches.md).
+        import env.venv as venv
+        from rswm.serial_venv import SerialVectorEnv
+
+        venv.SubprocVectorEnv = SerialVectorEnv
 
     script = paths.UPSTREAM_ROOT / f"{which}.py"
     sys.argv = [str(script)] + overrides
