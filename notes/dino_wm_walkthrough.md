@@ -138,7 +138,7 @@ Common: n_evals=50, goal_H=5, CEM 300 samples / topk 30 / 30 opt_steps, `WANDB_M
 | env | paper | ours | MPC iters | wall-clock | notes |
 |---|---|---|---|---|---|
 | Push-T (`plan_pusht.yaml`, goal_source=dset) | 0.90 | **0.90** (iter 0), **0.92** (iter 1) | stopped manually in iter 2 | ~47 min / iter (93 s per CEM step, GPU 99 %, 30.5 GB) | upstream `max_iter: null` loops until all 50 succeed → may never terminate; cap it |
-| Wall (`plan_wall.yaml`, goal_source=random_state) | 0.96 | _see below_ | `planner.max_iter=3` | | |
+| Wall (`plan_wall.yaml`, goal_source=random_state, opt_steps=10) | 0.96 | **0.92** after 3 MPC iters (iter 0 / 1 / 2 cumulative: 0.56 / 0.90 / 0.92) | `planner.max_iter=3` | 18 min total (~35 s per CEM step, GPU ~11 GB) | 4/50 goals never reached in 3 iters; upstream default is unbounded |
 | PointMaze (`plan_point_maze.yaml`) | 0.98 | _see below_ | | | needs mujoco-py |
 
 Outputs land in `outputs/plan_outputs/<timestamp>_<model>_gHcfg/` (plan_<iter>_output_<step>.png, plan_targets.pkl, wandb/).

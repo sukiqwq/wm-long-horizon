@@ -13,3 +13,12 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - MPC iter 0 success rate **0.90** (paper: 0.90); iter 1 **0.92**; stopped manually during iter 2 (4/50 still failing; with max_iter=inf it may never terminate)
 - outputs: `outputs/plan_outputs/20261108_032833_pusht_gHcfg/` (plan_*_output_*.png, plan_targets.pkl, plan_pusht.log)
 - takeaway: for our own planning evals set `planner.max_iter` (e.g. 3) or a wall-clock budget; report success at a fixed iteration.
+
+## 2026-11-08 — Phase 0: upstream plan.py on Wall (author checkpoint)
+- cmd: `SDL_VIDEODRIVER=dummy WANDB_MODE=offline python scripts/upstream.py plan --config-name plan_wall.yaml model_name=wall_single planner.max_iter=3`
+- config: n_evals=50, goal_H=5, goal_source=random_state, CEM 300 / topk 30 / **10** opt_steps, max_iter capped at 3 (upstream: unbounded)
+- runtime on RTX 5090: ~35 s per CEM step, 18 min for 3 MPC iterations, GPU ~11 GB; data read from F: (drvfs)
+- cumulative success after MPC iter 0 / 1 / 2 = 0.56 / 0.90 / **0.92** (paper 0.96)
+- two earlier attempts of the same run died with the whole WSL VM at the end of iter 2 (C: drive nearly full); the recovered
+  wandb histories also showed 0.92 at that point, so the number is stable across 3 runs
+- outputs: `outputs/plan_outputs/20261108_125401_wall_single_gHcfg/`
