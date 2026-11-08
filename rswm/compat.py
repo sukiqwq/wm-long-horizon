@@ -23,14 +23,25 @@ def set_torch_load_compat() -> None:
     os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")
 
 
+def _missing(name: str) -> bool:
+    """True if `name` is neither installed nor already stubbed/imported."""
+    if name in sys.modules:
+        return False
+    if os.environ.get("RSWM_FORCE_MUJOCO_STUB") == "1":
+        return True
+    return importlib.util.find_spec(name) is None
+
+
 def install_mujoco_stubs() -> None:
     """`import env` (dino_wm's gym registry) imports the PointMaze env, which needs mujoco_py
     and d4rl at *import* time even if you only want Push-T or Wall. When those packages are
     not installed we register empty stand-ins so the Push-T / Wall envs stay usable.
-    PointMaze planning itself still needs the real mujoco-py (see README)."""
-    if importlib.util.find_spec("mujoco_py") is None:
+    PointMaze planning itself still needs the real mujoco-py (see README).
+    Set RSWM_FORCE_MUJOCO_STUB=1 to use the stubs even if mujoco-py is installed (e.g. when
+    its compiled extension is broken on this machine). Idempotent."""
+    if _missing("mujoco_py"):
         sys.modules["mujoco_py"] = types.ModuleType("mujoco_py")
-    if importlib.util.find_spec("d4rl") is None:
+    if _missing("d4rl"):
         import gym
 
         d4rl = types.ModuleType("d4rl")

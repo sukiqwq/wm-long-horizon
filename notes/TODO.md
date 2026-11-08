@@ -5,7 +5,8 @@
 - [x] local 5090: env built, torch sees the GPU
 - [ ] A6000 server: clone, `bash scripts/setup_env.sh`, confirm torch sees the GPU (note driver version in README)
 - [x] Push-T / PointMaze / Wall data downloaded (not in git)
-- [ ] vanilla training runs (PointMaze small subset, then Push-T)
+- [x] vanilla training runs on PointMaze subset (smoke test + unmodified upstream train.py via scripts/upstream.py)
+- [ ] vanilla training on Push-T (throughput check)
 - [ ] plan.py reproduces paper-level success rate
 - [ ] notes/dino_wm_walkthrough.md
 
