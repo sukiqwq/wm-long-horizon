@@ -139,7 +139,7 @@ Common: n_evals=50, goal_H=5, CEM 300 samples / topk 30 / 30 opt_steps, `WANDB_M
 |---|---|---|---|---|---|
 | Push-T (`plan_pusht.yaml`, goal_source=dset) | 0.90 | **0.90** (iter 0), **0.92** (iter 1) | stopped manually in iter 2 | ~47 min / iter (93 s per CEM step, GPU 99 %, 30.5 GB) | upstream `max_iter: null` loops until all 50 succeed → may never terminate; cap it |
 | Wall (`plan_wall.yaml`, goal_source=random_state, opt_steps=10) | 0.96 | **0.92** after 3 MPC iters (iter 0 / 1 / 2 cumulative: 0.56 / 0.90 / 0.92) | `planner.max_iter=3` | 18 min total (~35 s per CEM step, GPU ~11 GB) | 4/50 goals never reached in 3 iters; upstream default is unbounded |
-| PointMaze (`plan_point_maze.yaml`) | 0.98 | _see below_ | | | needs mujoco-py |
+| PointMaze (`plan_point_maze.yaml`, goal_source=random_state, opt_steps=10) | 0.98 | **1.00** (iter 0 / 1 cumulative: 0.88 / 1.00; loop ends when all succeed) | `planner.max_iter=3` (2 used) | 39 min (~110 s per CEM step incl. serial rendering of 50 envs, GPU 29 GB) | mujoco-py via `scripts/setup_mujoco.sh`; `RSWM_SERIAL_VENV=1` (see dino_wm_patches.md) |
 
 Outputs land in `outputs/plan_outputs/<timestamp>_<model>_gHcfg/` (plan_<iter>_output_<step>.png, plan_targets.pkl, wandb/).
 
