@@ -121,4 +121,30 @@ decoder:   VQVAE(channel=384, quantize=False) on the visual 384 dims only → (B
 
 ## 7. Phase 0 reproduction log
 
-_(filled in below once the runs finish)_
+Machine: WSL2 Ubuntu 24.04, RTX 5090 32 GB, driver 591.44, torch 2.9.1+cu128, env from `environment.yaml` / `requirements.txt`.
+Datasets + author checkpoints via `scripts/download_data.sh` (~100 GB on disk after extraction).
+
+### 7.1 Vanilla training (PointMaze subset)
+| run | cmd | result |
+|---|---|---|
+| smoke test (ours) | `python -m rswm.train experiment=smoke_test` (40 rollouts, 1 epoch, batch 16) | ~90 s, train loss 2.3176 / val 2.0187, ckpt 361 MB → `outputs/smoke_test/2026-11-08_03-22-38/` |
+| unmodified upstream | `python scripts/upstream.py train env=point_maze env.dataset.n_rollout=40 training.epochs=1 training.batch_size=16` | loss 2.3178 / 2.0187 → `outputs/upstream/outputs/2026-11-08/03-26-42/` |
+
+Identical losses confirm the Hydra search-path plugin + compat shims do not change upstream behaviour.
+
+### 7.2 Planning with author checkpoints (`scripts/upstream.py plan`)
+Common: n_evals=50, goal_H=5, CEM 300 samples / topk 30 / 30 opt_steps, `WANDB_MODE=offline`, `SDL_VIDEODRIVER=dummy`.
+
+| env | paper | ours | MPC iters | wall-clock | notes |
+|---|---|---|---|---|---|
+| Push-T (`plan_pusht.yaml`, goal_source=dset) | 0.90 | **0.90** (iter 0), **0.92** (iter 1) | stopped manually in iter 2 | ~47 min / iter (93 s per CEM step, GPU 99 %, 30.5 GB) | upstream `max_iter: null` loops until all 50 succeed → may never terminate; cap it |
+| Wall (`plan_wall.yaml`, goal_source=random_state) | 0.96 | _see below_ | `planner.max_iter=3` | | |
+| PointMaze (`plan_point_maze.yaml`) | 0.98 | _see below_ | | | needs mujoco-py |
+
+Outputs land in `outputs/plan_outputs/<timestamp>_<model>_gHcfg/` (plan_<iter>_output_<step>.png, plan_targets.pkl, wandb/).
+
+### 7.3 Push-T training throughput
+_pending_
+
+### 7.4 A6000 server
+_pending (needs ssh access; run `bash scripts/setup_env.sh` there and fill the README version table)_
