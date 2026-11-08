@@ -143,8 +143,18 @@ Common: n_evals=50, goal_H=5, CEM 300 samples / topk 30 / 30 opt_steps, `WANDB_M
 
 Outputs land in `outputs/plan_outputs/<timestamp>_<model>_gHcfg/` (plan_<iter>_output_<step>.png, plan_targets.pkl, wandb/).
 
-### 7.3 Push-T training throughput
-_pending_
+### 7.3 Push-T training throughput (RTX 5090 32 GB, data on F: via drvfs)
+| config | s/it | GPU mem | notes |
+|---|---|---|---|
+| upstream batch 32, 16 workers | 4.7 s/it, then `CUDA error: misaligned address` at it 600 | 31.8 GB (full) | 16 decord workers also OOM-killed the 30 GB WSL VM once |
+| batch 32, 8 workers | **30 s/it** | 32.1 GB (full) | allocator thrashing; `expandable_segments:True` → hard OOM |
+| **batch 16, 8 workers** | **0.36 s/it** (2.8 it/s) | 21 GB | clean; `configs/experiment/local_5090.yaml` |
+| dataloader alone, 8 workers | 0.58 s/batch(32) from F:, 0.64 from ext4 | – | decoding, not the drive, is the loader cost |
+
+Dataset size: 1000 rollouts → 105 323 training slices (num_hist 3 + num_pred 1, frameskip 5); the full train split
+(0.9 × 18 685 rollouts) is ≈1.77 M slices → ≈110 k iterations/epoch at batch 16 → **≈11 h per epoch** locally.
+Upstream trains 100 epochs on H100s, so local Push-T runs must use `env.dataset.n_rollout` subsets / few epochs,
+and the A6000 (48 GB) should take batch 32.
 
 ### 7.4 A6000 server
 _pending (needs ssh access; run `bash scripts/setup_env.sh` there and fill the README version table)_

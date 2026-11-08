@@ -1,0 +1,10 @@
+# @package _global_
+# Settings for the local RTX 5090 (32 GB) + WSL2 box. Compose with any env/objective:
+#   python -m rswm.train env=pusht experiment=local_5090 ...
+# Upstream's batch 32 does not fit Push-T in 32 GB (allocator thrashes at 30 s/it, then OOM / CUDA faults);
+# batch 16 runs at ~0.36 s/it using ~21 GB. 16 dataloader workers OOM-killed the 30 GB WSL VM; 8 is safe.
+# Run under a memory cgroup, e.g.: systemd-run --user --scope -p MemoryMax=26G -p MemorySwapMax=0 python -m rswm.train ...
+training:
+  batch_size: 16
+env:
+  num_workers: 8

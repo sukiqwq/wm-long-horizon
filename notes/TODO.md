@@ -6,9 +6,9 @@
 - [ ] A6000 server: clone, `bash scripts/setup_env.sh`, confirm torch sees the GPU (note driver version in README)
 - [x] Push-T / PointMaze / Wall data downloaded (not in git)
 - [x] vanilla training runs on PointMaze subset (smoke test + unmodified upstream train.py via scripts/upstream.py)
-- [ ] vanilla training on Push-T (throughput check)
-- [~] plan.py reproduces paper-level success rate — Push-T done (0.90 @ MPC iter 0, 0.92 @ iter 1; see notes/experiments.md); Wall + PointMaze pending
-- [ ] notes/dino_wm_walkthrough.md
+- [x] vanilla training on Push-T (throughput check: batch 16 / 0.36 s/it on the 5090; see walkthrough §7.3)
+- [x] plan.py reproduces paper-level success rate — Push-T 0.90/0.92, Wall 0.92 (paper 0.96), PointMaze 1.00 (paper 0.98); see walkthrough §7.2
+- [x] notes/dino_wm_walkthrough.md (§7 reproduction log filled)
 
 ## Phase 1 — evaluation framework
 - [ ] rswm/eval/rollout.py
