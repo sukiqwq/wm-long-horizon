@@ -50,3 +50,6 @@ wandb_api_key*
 # large plots / videos (keep small pngs for notes if needed)
 *.mp4
 *.gif
+
+# local scratch copies of datasets (benchmarks)
+data_local/
