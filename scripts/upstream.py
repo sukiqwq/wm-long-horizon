@@ -9,10 +9,11 @@ Defaults injected unless you override them on the command line:
   train: ckpt_base_path=$RSWM_OUTPUT_DIR/upstream   -> runs in $RSWM_OUTPUT_DIR/upstream/outputs/<date>/<time>
   plan : ckpt_base_path=$RSWM_DATA_DIR/checkpoints/dino_wm  (where scripts/download_data.sh checkpoints puts
          the authors' models: <ckpt_base_path>/outputs/<model_name>/{hydra.yaml,checkpoints/})
-         hydra.run.dir=$RSWM_OUTPUT_DIR/plan_outputs/<timestamp>_<model_name>_gH<goal_H>
+         hydra.run.dir=$RSWM_OUTPUT_DIR/plan_outputs/<timestamp>_<model_name>_gH<goal_H or 'cfg'>
 """
 import runpy
 import sys
+import time
 
 from rswm import compat, paths
 
@@ -32,10 +33,17 @@ def main() -> None:
         add_default("ckpt_base_path", str(out / "upstream"))
     else:
         add_default("ckpt_base_path", str(data / "checkpoints" / "dino_wm"))
-        add_default(
-            "hydra.run.dir",
-            str(out / "plan_outputs") + "/${now:%Y%m%d%H%M%S}_${replace_slash:${model_name}}_gH${goal_H}",
-        )
+        # Hydra's CLI grammar rejects ${...} interpolations, so build the run dir here.
+        def value_of(key: str, default: str) -> str:
+            for o in overrides:
+                k, _, v = o.partition("=")
+                if k.lstrip("+") == key:
+                    return v
+            return default
+
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        model = value_of("model_name", "model").replace("/", "_")
+        add_default("hydra.run.dir", str(out / "plan_outputs" / f"{stamp}_{model}_gH{value_of('goal_H', 'cfg')}"))
 
     script = paths.UPSTREAM_ROOT / f"{which}.py"
     sys.argv = [str(script)] + overrides

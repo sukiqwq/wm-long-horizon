@@ -52,7 +52,9 @@ for name in "${TARGETS[@]}"; do
 import sys, zipfile
 src, dst = sys.argv[1], sys.argv[2]
 with zipfile.ZipFile(src) as zf:
-    zf.extractall(dst)
+    # skip macOS resource forks (__MACOSX/, .DS_Store) present in the authors' zips
+    members = [m for m in zf.namelist() if '__MACOSX' not in m and not m.endswith('.DS_Store')]
+    zf.extractall(dst, members=members)
 PY
   # If the archive wraps everything in a single top-level folder, unwrap it.
   shopt -s nullglob dotglob
