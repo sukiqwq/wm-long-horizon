@@ -33,6 +33,7 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 
 ## 2026-11-08 — Phase 0: Push-T vanilla training throughput (local 5090)
 - batch 32 (upstream default) does not fit in 32 GB: 4.7–30 s/it with the GPU full, one `misaligned address` crash, one OOM
-- batch 16, 8 workers: 0.36 s/it, 21 GB; 100 rollouts (5 630 slices) train in 3 min 20 s → `experiment=local_5090`
+- batch 16, 8 workers: 0.36 s/it, 21 GB; full 1-epoch run on 100 rollouts (5 630 slices): 5 min 9 s incl. validation + checkpoint,
+  train loss 1.7098 / val 1.3095 → `outputs/pusht/e0_dino/t0_onestep/0_e1_b16/` (`experiment=local_5090`)
 - full Push-T epoch at batch 16 ≈ 11 h locally → use rollout subsets locally, full runs on the A6000
 - logs: `outputs/phase0_logs/{train_pusht_tput,diag_b32,diag_b16,diag_b32exp,train_pusht_e1_b16}.log`
