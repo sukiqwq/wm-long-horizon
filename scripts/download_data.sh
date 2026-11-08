@@ -56,12 +56,14 @@ with zipfile.ZipFile(src) as zf:
     members = [m for m in zf.namelist() if '__MACOSX' not in m and not m.endswith('.DS_Store')]
     zf.extractall(dst, members=members)
 PY
-  # If the archive wraps everything in a single top-level folder, unwrap it.
+  # If the archive wraps everything in a single top-level folder, unwrap it — except for the
+  # checkpoints, whose top-level `outputs/` is part of the layout dino_wm's plan.py expects
+  # (<ckpt_base_path>/outputs/<model_name>/{hydra.yaml,checkpoints/}).
   shopt -s nullglob dotglob
   entries=("$tmp"/*)
   shopt -u nullglob dotglob
   rm -rf "$dest"; mkdir -p "$(dirname "$dest")"
-  if [ ${#entries[@]} -eq 1 ] && [ -d "${entries[0]}" ]; then
+  if [ "$name" != "checkpoints" ] && [ ${#entries[@]} -eq 1 ] && [ -d "${entries[0]}" ]; then
     mv "${entries[0]}" "$dest"; rmdir "$tmp"
   else
     mv "$tmp" "$dest"
