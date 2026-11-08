@@ -53,3 +53,6 @@ wandb_api_key*
 
 # local scratch copies of datasets (benchmarks)
 data_local/
+
+# Claude Code local state (never share sessions/permissions)
+.claude/

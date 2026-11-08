@@ -52,6 +52,20 @@ Run GPU jobs inside a cgroup so the kernel kills the job instead of the VM:
 (and consider `memory=48GB` in `%USERPROFILE%\.wslconfig`). Datasets live on `F:` (`RSWM_DATA_DIR=/mnt/f/...`)
 to keep the C: vhdx small; drvfs reads at ~150 MB/s, which is not the bottleneck.
 
+## Resuming on another machine (e.g. the A6000 server)
+```bash
+git clone --recurse-submodules git@github.com:sukiqwq/wm-long-horizon.git && cd wm-long-horizon
+bash scripts/setup_env.sh                      # micromamba env `rswm` from environment.yaml + requirements.txt
+cp .env.example .env && $EDITOR .env           # RSWM_DATA_DIR / RSWM_OUTPUT_DIR / WANDB_*
+bash scripts/download_data.sh                  # ~100 GB; idempotent via .extracted markers
+RSWM_FORCE_MUJOCO_STUB=1 python -m pytest -q   # 5 tests: submodule, upstream imports, Hydra composition
+python -m rswm.train experiment=smoke_test     # ~2 min on a GPU: PointMaze 40 rollouts, 1 epoch
+```
+Then read `notes/TODO.md` (what is done / next), `notes/experiments.md` (every run so far) and
+`notes/dino_wm_walkthrough.md` §7 (reproduction numbers). PointMaze *planning* additionally needs
+`bash scripts/setup_mujoco.sh` + `source scripts/mujoco_env.sh`. Batch 32 fits on 48 GB; use SLURM via
+`scripts/slurm/train.sbatch`. `.claude/`, `.env`, `data/`, `outputs/`, `wandb/` are git-ignored on purpose.
+
 ## Run an experiment
 Always from the repo root, as a module (the entry point adds `third_party/dino_wm` to `sys.path`):
 ```bash
