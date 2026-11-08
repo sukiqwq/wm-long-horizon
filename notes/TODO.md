@@ -3,7 +3,7 @@
 ## Phase 0 — environment & reproduction
 - [x] repo initialised per §7.1 (.gitignore, README, environment.yaml, scripts/download_data.sh, .env.example, smoke_test.yaml; dino_wm as submodule @ 0a9492f)
 - [x] local 5090: env built, torch sees the GPU
-- [ ] A6000 server: clone, `bash scripts/setup_env.sh`, confirm torch sees the GPU (note driver version in README)
+- [x] A6000 server: clone, `bash scripts/setup_env.sh` (uv backend), torch 2.9.1+cu128 sees 8 GPUs, driver 580.178.04 in README; pytest + smoke test pass; mujoco-py builds (2026-11-08)
 - [x] Push-T / PointMaze / Wall data downloaded (not in git)
 - [x] vanilla training runs on PointMaze subset (smoke test + unmodified upstream train.py via scripts/upstream.py)
 - [x] vanilla training on Push-T (throughput check: batch 16 / 0.36 s/it on the 5090; see walkthrough §7.3)

@@ -37,3 +37,10 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   train loss 1.7098 / val 1.3095 → `outputs/pusht/e0_dino/t0_onestep/0_e1_b16/` (`experiment=local_5090`)
 - full Push-T epoch at batch 16 ≈ 11 h locally → use rollout subsets locally, full runs on the A6000
 - logs: `outputs/phase0_logs/{train_pusht_tput,diag_b32,diag_b16,diag_b32exp,train_pusht_e1_b16}.log`
+
+## 2026-11-08 — Phase 0: A6000 server bring-up (wnlab-asimov2)
+- env: `bash scripts/setup_env.sh` → uv `.venv` (no conda on the node); torch 2.9.1+cu128 on driver 580.178.04, 8× A6000 visible
+- `RSWM_FORCE_MUJOCO_STUB=1 python -m pytest -q` → 5 passed; after `scripts/setup_mujoco.sh` the same 5 pass with the real mujoco-py
+- smoke test (`experiment=smoke_test`, GPU 4): train 2.3192 / val 2.0189, 4 min 13 s (1.01 s/it at batch 16 — slower than the 5090's ~90 s;
+  4 dataloader workers reading raw uint8 PointMaze tensors from the `/home` share, not yet profiled)
+- outputs: `outputs/smoke_test/2026-11-08_21-22-22/`, logs in `outputs/server_logs/`

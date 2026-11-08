@@ -156,5 +156,17 @@ Dataset size: 1000 rollouts → 105 323 training slices (num_hist 3 + num_pred 1
 Upstream trains 100 epochs on H100s, so local Push-T runs must use `env.dataset.n_rollout` subsets / few epochs,
 and the A6000 (48 GB) should take batch 32.
 
-### 7.4 A6000 server
-_pending (needs ssh access; run `bash scripts/setup_env.sh` there and fill the README version table)_
+### 7.4 A6000 server (wnlab-asimov2, 2026-11-08)
+Node: 8× RTX A6000 48 GB (sm_86), driver 580.178.04 / CUDA 13.0, Ubuntu 24.04, 255 cores, 1 TB RAM, no sudo,
+no conda, no SLURM, shared with other users (GPUs 0/1/3 busy at the time; **GPU 2 has faulty VRAM**, see README).
+Environment: `scripts/setup_env.sh` → uv-managed CPython 3.10 in `./.venv` + the locked `requirements.txt`;
+torch 2.9.1+cu128 / torchvision 0.24.1+cu128 see all 8 GPUs. mujoco-py via `scripts/setup_mujoco.sh`
+(GL/EGL packages in a separate micromamba env `rswm-gl`; EGL render test passes; NVIDIA libs in
+`/usr/lib/x86_64-linux-gnu` instead of `/usr/lib/nvidia`). Data: `scripts/download_data.sh` into the repo
+(`/home` is a 2.5 TB share; ZFS-style compression makes `du` report ~2 GB for PointMaze instead of 29 GB).
+
+| run | cmd | result |
+|---|---|---|
+| pytest (stubs and real mujoco-py) | `RSWM_FORCE_MUJOCO_STUB=1 python -m pytest -q` and `source scripts/mujoco_env.sh; python -m pytest -q` | 5 passed both ways |
+| smoke test | `CUDA_VISIBLE_DEVICES=4 python -m rswm.train experiment=smoke_test` | 4 min 13 s (183 it × 1.01 s/it + 27 s val), train 2.3192 / val 2.0189 (5090: 2.3176 / 2.0187) → `outputs/smoke_test/2026-11-08_21-22-22/` |
+| Push-T throughput, batch 32, 16 workers | `python -m rswm.train env=pusht env.dataset.n_rollout=1000 training.epochs=1 tag=_tput` | 1.02 it/s (0.98 s/it), 36 GB, GPU 99 %; 3292 it/epoch for 1000 rollouts → _see below once finished_ |
