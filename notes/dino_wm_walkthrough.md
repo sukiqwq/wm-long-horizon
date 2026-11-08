@@ -148,7 +148,7 @@ Outputs land in `outputs/plan_outputs/<timestamp>_<model>_gHcfg/` (plan_<iter>_o
 |---|---|---|---|
 | upstream batch 32, 16 workers | 4.7 s/it, then `CUDA error: misaligned address` at it 600 | 31.8 GB (full) | 16 decord workers also OOM-killed the 30 GB WSL VM once |
 | batch 32, 8 workers | **30 s/it** | 32.1 GB (full) | allocator thrashing; `expandable_segments:True` → hard OOM |
-| **batch 16, 8 workers** | **0.36 s/it** (2.8 it/s) | 21 GB | clean; `configs/experiment/local_5090.yaml` |
+| **batch 16, 8 workers** | **0.36 s/it** (2.8 it/s) | 21 GB | clean; 1 epoch on 100 rollouts = 5 min incl. val + ckpt (loss 1.7098 / 1.3095); `configs/experiment/local_5090.yaml` |
 | dataloader alone, 8 workers | 0.58 s/batch(32) from F:, 0.64 from ext4 | – | decoding, not the drive, is the loader cost |
 
 Dataset size: 1000 rollouts → 105 323 training slices (num_hist 3 + num_pred 1, frameskip 5); the full train split
