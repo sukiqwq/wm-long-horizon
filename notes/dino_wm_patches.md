@@ -1,0 +1,12 @@
+# Deviations from vanilla dino_wm
+
+dino_wm is a git submodule pinned at `0a9492fa` and is **never edited in place**. Everything
+below lives in `rswm/compat.py` (or env vars) and is applied by every rswm entry point.
+
+| # | What | Why | Where |
+|---|---|---|---|
+| 1 | `sys.path.insert(0, third_party/dino_wm)` | dino_wm uses top-level module names (`models`, `datasets`, `env`, `utils`, `planning`, `metrics`, `train`) | `compat.add_upstream_to_path` |
+| 2 | `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` | dino_wm checkpoints pickle whole `nn.Module`s; torch ≥ 2.6 defaults `torch.load(weights_only=True)` and refuses them | `compat.set_torch_load_compat`, `.env.example` |
+| 3 | stub `mujoco_py` / `d4rl` modules when not installed | `import env` registers all gym envs and imports PointMaze → `gym.envs.mujoco` → `mujoco_py` at import time, even for Push-T / Wall. Stubs only make the import succeed; PointMaze *planning* still needs real mujoco-py | `compat.install_mujoco_stubs` |
+| 4 | `DATASET_DIR` is set from `RSWM_DATA_DIR` | dino_wm `conf/env/*.yaml` interpolate `${oc.env:DATASET_DIR}` | `paths.export_env_defaults` |
+| 5 | Hydra search-path plugin appends `third_party/dino_wm/conf` | reuse upstream config groups without copying them; `hydra.job.chdir=true` restores the cwd behaviour the upstream Trainer relies on (Hydra ≥ 1.2 defaults to no chdir) | `hydra_plugins/rswm_searchpath`, `configs/train.yaml` |

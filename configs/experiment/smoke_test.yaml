@@ -1,0 +1,23 @@
+# @package _global_
+# Fast end-to-end check on a tiny PointMaze subset (a few minutes on one GPU).
+# Run it after ANY code change, before launching a real experiment:
+#   python -m rswm.train experiment=smoke_test
+defaults:
+  - override /env: point_maze
+
+tag: _smoke
+debug: true            # -> wandb project dino_wm_debug in the upstream trainer
+
+env:
+  dataset:
+    n_rollout: 40      # 36 train / 4 val trajectories
+  num_workers: 4
+
+training:
+  epochs: 1
+  batch_size: 16
+  reconstruct_every_x_batch: 1000
+
+hydra:
+  run:
+    dir: ${paths.output_dir}/smoke_test/${now:%Y-%m-%d_%H-%M-%S}

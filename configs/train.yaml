@@ -1,0 +1,77 @@
+# Primary training config. Config groups not found in configs/ (env/, predictor/, decoder/,
+# action_encoder/, proprio_encoder/) are resolved from third_party/dino_wm/conf via the
+# hydra_plugins/rswm_searchpath plugin. Top-level training hyper-parameters below are copied
+# from dino_wm/conf/train.yaml (pinned commit) and must stay identical across all variants.
+defaults:
+  - _self_
+  - env: point_maze
+  - encoder: e0_dino
+  - action_encoder: proprio
+  - proprio_encoder: proprio
+  - decoder: vqvae
+  - predictor: vit
+  - objective: t0_onestep
+  - experiment: null
+
+paths:
+  data_dir: ${oc.env:RSWM_DATA_DIR}
+  output_dir: ${oc.env:RSWM_OUTPUT_DIR}
+
+tag: ""   # free-form label appended to the run name (set by experiment configs)
+
+hydra:
+  job:
+    chdir: true   # dino_wm's Trainer writes checkpoints/ plots/ hydra.yaml into the cwd
+  run:
+    dir: ${paths.output_dir}/${env.name}/${encoder_tag}/${objective.name}/${training.seed}${tag}
+  sweep:
+    dir: ${paths.output_dir}/multirun/${now:%Y-%m-%d_%H-%M-%S}
+    subdir: ${hydra.job.num}
+
+# kept for dino_wm compatibility (only used by its optional in-training planning jobs)
+ckpt_base_path: ${paths.output_dir}
+
+training:
+  seed: 0
+  epochs: 100
+  batch_size: 32
+  save_every_x_epoch: 1
+  reconstruct_every_x_batch: 500
+  num_reconstruct_samples: 6
+  encoder_lr: 1e-6
+  decoder_lr: 3e-4
+  predictor_lr: 5e-4
+  action_encoder_lr: 5e-4
+
+img_size: 224
+frameskip: 5
+concat_dim: 1
+normalize_action: True
+
+action_emb_dim: 10
+num_action_repeat: 1
+proprio_emb_dim: 10
+num_proprio_repeat: 1
+
+num_hist: 3
+num_pred: 1
+has_predictor: True
+has_decoder: True
+
+model:
+  _target_: models.visual_world_model.VWorldModel
+  image_size: ${img_size}
+  num_hist: ${num_hist}
+  num_pred: ${num_pred}
+  train_encoder: False
+  train_predictor: True
+  train_decoder: True
+
+debug: False
+
+plan_settings:
+  plan_cfg_path: null
+  planner: ['gd', 'cem']
+  goal_source: ['dset', 'random_state']
+  goal_H: [5]
+  alpha: [0.1, 1]

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rswm"
+version = "0.1.0"
+description = "Rollout-stable latent world models on top of DINO-WM (CSCI 8945, Fall 2026)"
+requires-python = ">=3.10"
+# Runtime dependencies are pinned in requirements.txt (generated from requirements.in);
+# install them first, then `pip install -e . --no-deps`.
+dependencies = []
+
+[tool.setuptools]
+packages = ["rswm", "rswm.data", "rswm.models", "rswm.objectives", "rswm.eval", "hydra_plugins.rswm_searchpath"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

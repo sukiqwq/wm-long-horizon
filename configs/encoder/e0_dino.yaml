@@ -1,0 +1,9 @@
+# @package _global_
+# E0: frozen DINOv2 ViT-S/14 patch tokens (the original DINO-WM encoder).
+# `encoder` is instantiated by dino_wm, so it may only contain constructor args;
+# the run-name label lives in encoder_tag.
+encoder_tag: e0_dino
+encoder:
+  _target_: models.dino.DinoV2Encoder
+  name: "dinov2_vits14"
+  feature_key: "x_norm_patchtokens"
