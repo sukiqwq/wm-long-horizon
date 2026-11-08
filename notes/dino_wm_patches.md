@@ -17,3 +17,10 @@ below lives in `rswm/compat.py` (or env vars) and is applied by every rswm entry
 (b) `MUJOCO_PY_NVIDIA_LIB_DIR` overrides the NVIDIA lib dir lookup (WSL2 keeps it in `/usr/lib/wsl/lib`).
 mujoco-py's CPU (OSMesa) builder cannot compile against mesa ≥ 24 from conda-forge, hence EGL.
 Runtime env vars live in `scripts/mujoco_env.sh`. Nothing in `third_party/dino_wm` is touched.
+
+## Serial eval envs for planning (`RSWM_SERIAL_VENV=1`, `rswm/serial_venv.py`)
+Upstream `plan.py` hard-codes `SubprocVectorEnv` (one process per eval env) and only `SubprocEnvWorker`
+implements rollout/prepare/sample_random_init_goal_states/eval_state/update_env. With 50 mujoco-py EGL
+contexts on WSL2 every worker deadlocks in `dxgkio_wait_sync_obj`. `scripts/upstream.py plan` swaps
+`env.venv.SubprocVectorEnv` for `rswm.serial_venv.SerialVectorEnv` (same API, same process) when
+`RSWM_SERIAL_VENV=1`. Results are identical (same env code, deterministic seeds); only wall-clock differs.
