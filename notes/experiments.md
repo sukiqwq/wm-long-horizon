@@ -22,3 +22,11 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - two earlier attempts of the same run died with the whole WSL VM at the end of iter 2 (C: drive nearly full); the recovered
   wandb histories also showed 0.92 at that point, so the number is stable across 3 runs
 - outputs: `outputs/plan_outputs/20261108_125401_wall_single_gHcfg/`
+
+## 2026-11-08 — Phase 0: upstream plan.py on PointMaze (author checkpoint)
+- cmd: `source scripts/mujoco_env.sh; RSWM_SERIAL_VENV=1 SDL_VIDEODRIVER=dummy WANDB_MODE=offline python scripts/upstream.py plan --config-name plan_point_maze.yaml model_name=point_maze planner.max_iter=3`
+- config: n_evals=50, goal_H=5, goal_source=random_state, CEM 300 / topk 30 / 10 opt_steps
+- cumulative success after MPC iter 0 / 1 = 0.88 / **1.00** (paper 0.98) → loop terminated after 2 iterations
+- runtime on RTX 5090 + WSL2: 39 min (~110 s per CEM step; eval envs rendered serially in-process because the
+  upstream 50-subprocess EGL setup deadlocks on WSL), GPU ~29 GB
+- outputs: `outputs/plan_outputs/20261108_133733_point_maze_gHcfg/`
