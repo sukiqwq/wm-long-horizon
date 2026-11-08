@@ -32,7 +32,7 @@ Versions are locked in `environment.yaml` (python 3.10) and `requirements.txt`
 
 | machine | GPU | driver | torch | status |
 |---|---|---|---|---|
-| local (WSL2) | RTX 5090 32 GB, sm_120 | 591.44 (CUDA 13.1) | 2.9.1+cu128 | works |
+| local (WSL2) | RTX 5090 32 GB, sm_120 | 591.44 (CUDA 13.1) | 2.9.1+cu128 | works (`experiment=local_5090`: batch 16, 8 workers) |
 | server | A6000 48 GB, sm_86 | needs ≥ 525 for cu128 wheels | 2.9.1+cu128 | _todo_ |
 
 Disk: the zips are small but `obses/` are stored as raw uint8 tensors — PointMaze ≈ 29 GB,
@@ -45,6 +45,12 @@ mujoco-py's `builder.py` so the headless EGL renderer is selected; verified on W
 Then `source scripts/mujoco_env.sh` in any shell that runs PointMaze planning. Push-T and Wall
 planning need nothing extra. If mujoco-py is installed but broken, `RSWM_FORCE_MUJOCO_STUB=1`
 makes `import env` fall back to the stub (training/tests keep working).
+
+**WSL2 memory**: the VM has 30 GB RAM + 8 GB swap; 16 dataloader workers on Push-T filled it and reset the VM.
+Run GPU jobs inside a cgroup so the kernel kills the job instead of the VM:
+`systemd-run --user --scope -p MemoryMax=26G -p MemorySwapMax=0 python -m rswm.train ...`
+(and consider `memory=48GB` in `%USERPROFILE%\.wslconfig`). Datasets live on `F:` (`RSWM_DATA_DIR=/mnt/f/...`)
+to keep the C: vhdx small; drvfs reads at ~150 MB/s, which is not the bottleneck.
 
 ## Run an experiment
 Always from the repo root, as a module (the entry point adds `third_party/dino_wm` to `sys.path`):
