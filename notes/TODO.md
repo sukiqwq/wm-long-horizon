@@ -43,3 +43,12 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
 3. PointMaze planning: mujoco-py now works locally (`scripts/setup_mujoco.sh` + `source scripts/mujoco_env.sh`, EGL renderer, 2026-11-08).
    `python scripts/upstream.py plan --config-name plan_point_maze.yaml model_name=point_maze planner.max_iter=3`
 4. Then fill notes/dino_wm_walkthrough.md §7, README version table, and tick the items above.
+
+### Local machine notes (2026-11-08 afternoon)
+- Datasets + author checkpoints moved to `F:` → `.env` sets `RSWM_DATA_DIR=/mnt/f/wm-long-horizon-data` (drvfs, cold read ~150 MB/s).
+  `data/` in the repo is gone; `scripts/download_data.sh` is still idempotent via the `.extracted` markers that moved with it.
+- Two WSL VM resets (11:32, 12:26) hit while Wall planning was finishing; most likely cause: C: drive down to <50 GB
+  with the WSL vhdx at 187 GB. uv cache (31 GB) and download zips (5.8 GB) were deleted; vhdx needs `Optimize-VHD` from Windows.
+- Remaining GPU jobs are queued in `outputs/phase0_logs/phase0_queue.sh` (Wall plan → PointMaze plan → Push-T throughput);
+  run `nohup setsid bash outputs/phase0_logs/phase0_queue.sh > outputs/phase0_logs/phase0_queue.log 2>&1 &` when the machine is free.
+- Partial results so far: Wall 0.92 after 3 MPC iters (recovered from wandb, twice); PointMaze 5-eval smoke plan 1.0 (1 iter).
