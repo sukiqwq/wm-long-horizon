@@ -10,6 +10,7 @@ below lives in `rswm/compat.py` (or env vars) and is applied by every rswm entry
 | 3 | stub `mujoco_py` / `d4rl` modules when not installed | `import env` registers all gym envs and imports PointMaze → `gym.envs.mujoco` → `mujoco_py` at import time, even for Push-T / Wall. Stubs only make the import succeed; PointMaze *planning* still needs real mujoco-py | `compat.install_mujoco_stubs` |
 | 4 | `DATASET_DIR` is set from `RSWM_DATA_DIR` | dino_wm `conf/env/*.yaml` interpolate `${oc.env:DATASET_DIR}` | `paths.export_env_defaults` |
 | 5 | Hydra search-path plugin appends `third_party/dino_wm/conf` | reuse upstream config groups without copying them; `hydra.job.chdir=true` restores the cwd behaviour the upstream Trainer relies on (Hydra ≥ 1.2 defaults to no chdir) | `hydra_plugins/rswm_searchpath`, `configs/train.yaml` |
+| 6 | `Trainer.val` wrapped in `torch.no_grad()` (subclass `RswmTrainer`) | upstream validates with autograd enabled; at batch 32 the decoder's graph OOMs a 48 GB A6000 right after the training epoch (val it 3/67, 44 GB allocated). No backward happens in `val`, so results are unchanged | `rswm/train.py` |
 
 ## mujoco-py (site-packages, not the submodule)
 `scripts/setup_mujoco.sh` patches `mujoco_py/builder.py` (backup `builder.py.orig`) so that

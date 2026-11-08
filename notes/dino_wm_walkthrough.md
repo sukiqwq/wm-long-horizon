@@ -169,4 +169,10 @@ torch 2.9.1+cu128 / torchvision 0.24.1+cu128 see all 8 GPUs. mujoco-py via `scri
 |---|---|---|
 | pytest (stubs and real mujoco-py) | `RSWM_FORCE_MUJOCO_STUB=1 python -m pytest -q` and `source scripts/mujoco_env.sh; python -m pytest -q` | 5 passed both ways |
 | smoke test | `CUDA_VISIBLE_DEVICES=4 python -m rswm.train experiment=smoke_test` | 4 min 13 s (183 it × 1.01 s/it + 27 s val), train 2.3192 / val 2.0189 (5090: 2.3176 / 2.0187) → `outputs/smoke_test/2026-11-08_21-22-22/` |
-| Push-T throughput, batch 32, 16 workers | `python -m rswm.train env=pusht env.dataset.n_rollout=1000 training.epochs=1 tag=_tput` | 1.02 it/s (0.98 s/it), 36 GB, GPU 99 %; 3292 it/epoch for 1000 rollouts → _see below once finished_ |
+| Push-T throughput, batch 32, 16 workers | `python -m rswm.train env=pusht env.dataset.n_rollout=1000 training.epochs=1 tag=_tput` | **1.0 s/it** (1.02 it/s), 36 GB, GPU 99 %; 3292 it = **55 min 10 s** per epoch on 1000 rollouts; then **OOM in validation** (val it 3/67, 44 GB allocated): upstream `Trainer.val` runs the model with autograd enabled → patch #6 in dino_wm_patches.md (`RswmTrainer.val` under `torch.no_grad()`) |
+| Push-T 100 rollouts, batch 32 (with patch #6) | `python -m rswm.train env=pusht env.dataset.n_rollout=100 training.epochs=1 tag=_e1_b32` | 282 it × 1.0 s/it = 5 min 02 s train + 55 s val (1.2 it/s, no OOM) + ckpt; train 2.0128 / val 1.7350 → `outputs/pusht/e0_dino/t0_onestep/0_e1_b32/` |
+
+Throughput: 32 samples/s at batch 32 (5090: 44 samples/s at batch 16, §7.3), i.e. the A6000 is ~1.4× slower per sample and
+GPU-bound (99 % with 16 workers). Full Push-T train split (≈1.77 M slices → ≈55 k it at batch 32) ≈ **15.5 h per epoch**,
+so 100 upstream epochs are out of reach on one A6000; budget runs by rollout subset / epoch count (PROJECT_BRIEF §9).
+Upstream's 100-epoch H100 schedule is the reference, not a target.
