@@ -1,0 +1,14 @@
+# conda / micromamba environment for rollout-stable world models (rswm).
+#   micromamba env create -f environment.yaml      (or: conda env create -f environment.yaml)
+#   micromamba activate rswm
+# Python/torch/CUDA are locked here + in requirements.txt (generated from requirements.in).
+# Tested: RTX 5090 (driver 591, CUDA 13.1 capable) with torch 2.9.1+cu128; see README for the A6000.
+name: rswm
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10.*
+  - pip>=24
+  - ffmpeg>=6          # decord / imageio video IO
+  - pip:
+      - -r requirements.txt

@@ -1,0 +1,124 @@
+# DINO-WM walkthrough (submodule @ `0a9492f`, 2025-03-24)
+
+What the pinned code actually does, so we can build on it without reading it again.
+Shapes below were verified on the smoke test / data files (Phase 0, 2026-11-08).
+
+## 1. Data on disk (`$RSWM_DATA_DIR`, from OSF `bmw48`)
+
+| env | dir | trajectories | length | obs file format | states | actions | extra |
+|---|---|---|---|---|---|---|---|
+| PointMaze | `point_maze/` | 2000 | 100 (all) | `obses/episode_%03d.pth`: uint8 `(100, 224, 224, 3)` THWC | `(2000, 100, 4)` f64 = (x, y, vx, vy) | `(2000, 100, 2)` f64 in [-1, 1] | `seq_lengths.pth` |
+| Push-T | `pusht_noise/{train,val}/` | 18685 / 21 | 49–246, mean 125 | `obses/episode_%03d.mp4` (decord → uint8 THWC) | `(N, 246, 5)` = (agent_x, agent_y, T_x, T_y, T_angle) padded to 246 | `rel_actions.pth` `(N, 246, 2)` (pixels/step; used by default), `abs_actions.pth` | `velocities.pth` `(N, 246, 2)`, `seq_lengths.pkl`, `tokens.pth` (unused) |
+| Wall | `wall_single/` | 1920 | 50 | `obses/episode_%03d.pth`: float32 `(51, 3, 224, 224)` TCHW, 0–255 | `(1920, 50, 2)` f32 (x, y) | `(1920, 50, 2)` f32 | `door_locations.pth`, `wall_locations.pth` (constant 30 / 32) |
+
+Sizes after extraction: PointMaze ≈ 29 GB, Wall ≈ 55 GB (raw tensors), Push-T ≈ 7 GB (mp4).
+
+**Push-T long trajectories**: the official `val` split has only 21 trajectories, all < 200 steps.
+`train` contains 505 trajectories with ≥ 200 steps (none ≥ 250). For the ≥ 200-step long-horizon
+test set required by the brief we must carve trajectories out of `train` by index (Phase 1,
+`rswm/data`), and exclude them from training.
+
+Per-trajectory tuple returned by every `TrajDataset.__getitem__(i)`:
+`obs = {"visual": float (T, 3, 224, 224) in [0, 1], "proprio": float (T, P) z-scored}`, `act (T, A)` z-scored,
+`state (T, S)` raw, `env_info` (Push-T: `{'shape': 'T'}`, Wall: door/wall location, PointMaze: `{}`).
+
+| env | proprio P | state S | action A | normalisation |
+|---|---|---|---|---|
+| PointMaze | 4 (= state) | 4 | 2 | mean/std computed from the data |
+| Push-T | 4 = (agent_x, agent_y, vx, vy) | 7 = state ⊕ velocity | 2 | hard-coded constants in `datasets/pusht_dset.py`; `rel_actions / 100` first |
+| Wall | 2 (= state) | 2 | 2 | mean/std computed from the data |
+
+## 2. Slicing, splits, frameskip
+
+`TrajSlicerDataset(dset, num_frames = num_hist + num_pred, frameskip)` enumerates **every** window
+`[start, start + num_frames * frameskip)` of every trajectory (stride 1), shuffles them once with
+`np.random.permutation` (so set the seed before building it), and returns
+`obs[::frameskip]` (num_frames frames), `state[::frameskip]`, and the actions of all skipped frames
+concatenated: `act (num_frames, frameskip * A)`. With the defaults (`num_hist=3, num_pred=1, frameskip=5`)
+one sample = 4 frames spanning 16 raw steps, each frame paired with the 5 raw actions that follow it.
+
+Splits: PointMaze / Wall use `split_traj_datasets(train_fraction=0.9, random_seed=42)` — a
+**trajectory-level** random split with a fixed seed (val = 200 / 192 trajectories). Push-T uses
+the on-disk `train/` and `val/` folders. `n_rollout` truncates to the first n trajectories
+(used by `configs/experiment/smoke_test.yaml`).
+
+## 3. Model (`models/visual_world_model.py: VWorldModel`)
+
+```
+obs["visual"] (B, T, 3, 224, 224) ─ DinoV2Encoder (dinov2_vits14, frozen, patch tokens) ─► (B, T, 196, 384)
+obs["proprio"] (B, T, P)          ─ ProprioceptiveEmbedding (Conv1d, k=1) ────────────► (B, T, 10)   tiled over 196 patches
+act (B, T, 5·A)                   ─ ProprioceptiveEmbedding (Conv1d, k=1) ────────────► (B, T, 10)   tiled over 196 patches
+                                   concat_dim=1 → z (B, T, 196, 404) = [visual 384 | proprio 10 | action 10]
+predictor: ViTPredictor(num_patches=196, num_frames=num_hist, dim=404, depth=6, heads=16, mlp_dim=2048)
+           input  z[:, :num_hist] flattened to (B, num_hist·196, 404) + learned pos-emb
+           block-causal attention mask: frame t attends to frames ≤ t (all patches within a frame)
+           output (B, num_hist, 196, 404): position i is the prediction of frame i+1 (shifted by num_pred=1)
+decoder:   VQVAE(channel=384, quantize=False) on the visual 384 dims only → (B·T, 3, 224, 224); diff term is 0
+```
+- Encoder resize: `encoder_image_size = (224 // 16) * 14 = 196` px, so DINOv2 sees 196×196 → 14×14 = 196 patches.
+- `forward(obs, act)`: `z_src = z[:, :num_hist]`, `z_tgt = z[:, num_pred:]` (**all** `num_hist` output positions get a target, i.e.
+  the loss is over predictions of frames 1..num_hist given the causal prefix, not only the last one).
+  Loss = `MSE(z_pred[..., :-10], z_tgt[..., :-10])` (visual + proprio dims, action dims excluded)
+  `+ decoder loss on z.detach()` (decoder never shapes the latent). Reported components:
+  `z_loss`, `z_visual_loss`, `z_proprio_loss`, `decoder_recon_loss_*`.
+- `rollout(obs_0, act)`: encodes the context (`obs_0` has `num_hist` or 1 frame(s)), then loops
+  `z_pred = predict(z[:, -num_hist:]); z_new = z_pred[:, -1:]; replace_actions_from_z(z_new, next action)`
+  and appends — **this is the autoregressive rollout we will instrument** (its gradient is not cut, so
+  multi-step unroll for T1/T2 can reuse it). Returns `z_obses = {"visual": (B, T_ctx + T_act + 1, 196, 384), "proprio": ...}`
+  (context encodings + one extra prediction after the last action) and the full `z`.
+- `separate_emb(z)` splits the 404-dim token into visual / proprio / action; `replace_actions_from_z` overwrites the action slice.
+- Trainable parameters (E0/T0): predictor (~15 M) + decoder + the two Conv1d embeddings; encoder frozen (`train_encoder=False`,
+  its Adam optimiser is created but never stepped).
+
+## 4. Training loop (`train.py: Trainer`)
+
+- Hydra config `conf/train.yaml`; the run dir **is** the cwd (`cfg.saved_folder = os.getcwd()`): `checkpoints/model_{epoch}.pth`,
+  `checkpoints/model_latest.pth`, `hydra.yaml` (resolved config, also used by `plan.py` to rebuild the model),
+  `train/`, `valid/` sample grids, `rollout_plots/`. We set `hydra.job.chdir=true` to keep this behaviour.
+- `accelerate` wraps models/optimisers (single GPU here); optimisers: AdamW(predictor, 5e-4), AdamW(action+proprio emb, 5e-4),
+  Adam(decoder, 3e-4). No LR schedule, no grad clipping, no AMP. `batch_size=32`, `epochs=100` by default.
+- Every epoch: `train()` → `val()`: (a) `openloop_rollout` on 10 random train and 10 val trajectories with random start and
+  random horizon (≥ 2 + num_hist frames), context = `num_hist` frames **and** 1 frame; logs the latent MSE of the **last**
+  rollout frame vs. the encoded ground truth (`*_z_visual_err_rollout`, `*_1framestart`); (b) one-step val loss over all slices.
+  Image metrics (SSIM/PSNR/LPIPS-VGG) only on the first batch per epoch.
+- Checkpoints store whole `nn.Module` objects (`torch.save({"predictor": module, ...})`) → needs
+  `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1` with torch ≥ 2.6.
+- wandb: `project="dino_wm"` (`"dino_wm_debug"` if `debug=true`) hard-coded; run name = relative run dir.
+  Use `WANDB_MODE=offline` without a key.
+
+## 5. Planning (`plan.py`, `planning/`)
+
+- Loads `<ckpt_base_path>/outputs/<model_name>/hydra.yaml` + `checkpoints/model_<epoch>.pth`, rebuilds `VWorldModel`,
+  loads the dataset's **val** split for initial/goal sampling, and creates `n_evals` gym envs
+  (`SubprocVectorEnv` for Push-T / PointMaze, `SerialVectorEnv` for Wall).
+- Goal sources: `dset` (replay `goal_H * frameskip` dataset actions from a dataset state → goal obs),
+  `random_state` (env-specific random init/goal), `random_action`.
+- Planner configs: `plan_pusht.yaml` / `plan_point_maze.yaml` / `plan_wall.yaml` = MPC (`n_taken_actions = goal_H`)
+  with a CEM sub-planner (`num_samples=300, topk=30, opt_steps=30 (10 for maze)`), objective = MSE between the
+  **last** imagined latent and the encoded goal (`alpha` weights the proprio term). Success is decided by the real env
+  after executing the planned actions (`env.eval_state`; Push-T: T-block position error < 20 px and angle < π/9).
+- Outputs in `hydra.run.dir` (`plan_outputs/...` by default; `scripts/upstream.py` redirects to `$RSWM_OUTPUT_DIR/plan_outputs/`):
+  `logs.json` (one line per MPC iteration + `final_eval/success_rate`), `plan_targets.pkl`, `output_final.png` / `.mp4`.
+- Envs: Push-T = pymunk/pygame (`env/pusht`), Wall = numpy/torch (`env/wall`), PointMaze = mujoco-py via d4rl's `MazeEnv`
+  (`env/pointmaze`) — the only one that needs a compiled dependency.
+
+## 6. Key config knobs (our `configs/train.yaml` copies the upstream values)
+
+| key | default | meaning |
+|---|---|---|
+| `num_hist` / `num_pred` | 3 / 1 | context frames / predicted frames (only 1 supported) |
+| `frameskip` | 5 | raw env steps per world-model step; actions are concatenated |
+| `img_size` | 224 | must be a multiple of 224 (decoder stride 16 → 14 patches of 14 px) |
+| `concat_dim` | 1 | 1 = concat proprio/action embeddings to every patch's feature dim; 0 = extra tokens |
+| `action_emb_dim`, `proprio_emb_dim` | 10, 10 | embedding sizes → predictor dim 384 + 20 |
+| `num_action_repeat`, `num_proprio_repeat` | 1, 1 | tile the embeddings to give them more weight |
+| `model.train_encoder/predictor/decoder` | F / T / T | which parts get gradients |
+| `has_decoder` | True | set False to skip the decoder (faster; no pixel metrics) |
+| `training.*` | see §4 | seed, epochs, batch_size, LRs, save/plot frequency |
+| `env.dataset.n_rollout` | null | truncate to the first n trajectories (smoke tests) |
+| `env.num_workers` | 16 | dataloader workers (Push-T decodes mp4 in workers; keep high) |
+| `plan_settings.plan_cfg_path` | null | upstream's in-training SLURM planning jobs; keep null |
+
+## 7. Phase 0 reproduction log
+
+_(filled in below once the runs finish)_

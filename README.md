@@ -1,0 +1,64 @@
+# Rollout-Stable Latent World Models (CSCI 8945, Fall 2026)
+
+Does rollout-aware training (multi-step unroll, overlapping-trajectory consistency) reduce
+error accumulation in latent world models, and does the answer depend on the encoder?
+Architecture is fixed to [DINO-WM](https://github.com/gaoyuezhou/dino_wm) (pinned submodule);
+we only vary the **training objective** (T0–T3) and the **encoder** (E0 frozen DINOv2, E1 trained CNN).
+Full spec: [PROJECT_BRIEF.md](PROJECT_BRIEF.md). Task list: [notes/TODO.md](notes/TODO.md).
+
+## Layout
+```
+third_party/dino_wm/   pinned submodule, never edited (deviations: notes/dino_wm_patches.md)
+rswm/                  our package: data/ models/ objectives/ eval/ train.py compat.py paths.py
+configs/               Hydra: train.yaml + env/ encoder/ objective/ experiment/ (upstream groups are visible via hydra_plugins/)
+scripts/               download_data.sh setup_env.sh slurm/
+notes/                 walkthrough, interfaces, experiment log (committed)
+data/ outputs/         gitignored; locations set by RSWM_DATA_DIR / RSWM_OUTPUT_DIR
+```
+
+## Setup (both machines)
+```bash
+git clone --recurse-submodules <repo-url> wm-long-horizon && cd wm-long-horizon
+bash scripts/setup_env.sh          # micromamba/conda env "rswm" from environment.yaml + locked requirements.txt
+cp .env.example .env               # set RSWM_DATA_DIR, RSWM_OUTPUT_DIR, WANDB_* for this machine
+micromamba activate rswm           # or: conda activate rswm
+bash scripts/download_data.sh      # point_maze, pusht_noise, wall_single  (~6 GB zips -> ~90 GB extracted, see below)
+bash scripts/download_data.sh checkpoints   # optional: the authors' pretrained Push-T / PointMaze / Wall models
+```
+Versions are locked in `environment.yaml` (python 3.10) and `requirements.txt`
+(torch 2.9.1+cu128, torchvision 0.24.1, numpy 1.26, hydra 1.3.2, gym 0.23.1, decord 0.6.0).
+`requirements.txt` is generated from `requirements.in`; edit the `.in`, then
+`uv pip compile requirements.in -o requirements.txt --python-version 3.10 --emit-index-url`.
+
+| machine | GPU | driver | torch | status |
+|---|---|---|---|---|
+| local (WSL2) | RTX 5090 32 GB, sm_120 | 591.44 (CUDA 13.1) | 2.9.1+cu128 | works |
+| server | A6000 48 GB, sm_86 | needs ≥ 525 for cu128 wheels | 2.9.1+cu128 | _todo_ |
+
+Disk: the zips are small but `obses/` are stored as raw uint8 tensors — PointMaze ≈ 29 GB,
+Wall ≈ 55 GB, Push-T (mp4) ≈ 3 GB. Plan ≈ 100 GB per machine.
+
+**PointMaze planning** (not training) needs `mujoco-py`, which must compile against MuJoCo 2.1
+and GL/GLEW headers; this is not in the lock. Push-T and Wall planning need nothing extra.
+
+## Run an experiment
+Always from the repo root, as a module (the entry point adds `third_party/dino_wm` to `sys.path`):
+```bash
+python -m rswm.train experiment=smoke_test                      # ~minutes, run after every code change
+python -m rswm.train env=pusht objective=t0_onestep training.seed=0
+python -m rswm.train env=point_maze objective=t0_onestep training.seed=1 training.epochs=50
+```
+One variant = one config: `env/` (point_maze | pusht | wall, from dino_wm), `encoder/` (e0_dino, …),
+`objective/` (t0_onestep, …), `experiment/` (global overrides). Outputs land in
+`$RSWM_OUTPUT_DIR/<env>/<encoder>/<objective>/<seed>/` with `checkpoints/model_{epoch}.pth`,
+`hydra.yaml` (resolved config) and sample plots; metrics go to wandb (`WANDB_MODE=offline` works, then `wandb sync`).
+
+## Evaluate
+Phase 1 (`rswm/eval/`): `python -m rswm.eval.rollout run_dir=... ` → `metrics.json` + curves + figures.
+Until then, the upstream planner can be run on any checkpoint with
+`python scripts/upstream.py plan --config-name plan_pusht.yaml model_name=<run>` (see notes/dino_wm_walkthrough.md).
+
+## Workflow
+`main` always runs. Work on branches (`feat/…`, `exp/…`), merge via PR. Log every run in
+[notes/experiments.md](notes/experiments.md) with its wandb link. Interfaces between the two
+work streams are fixed in [notes/interfaces.md](notes/interfaces.md).

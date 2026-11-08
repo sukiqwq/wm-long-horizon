@@ -1,0 +1,52 @@
+# data & outputs
+data/
+outputs/
+checkpoints/
+plan_outputs/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.npz
+*.h5
+*.hdf5
+*.zarr/
+
+# experiment tracking
+wandb/
+runs/
+tensorboard/
+mlruns/
+*.log
+
+# hydra
+outputs/
+multirun/
+.hydra/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# secrets
+.env
+*.key
+wandb_api_key*
+
+# large plots / videos (keep small pngs for notes if needed)
+*.mp4
+*.gif

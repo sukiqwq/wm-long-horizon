@@ -1,0 +1,2 @@
+# T0: one-step teacher forcing (vanilla DINO-WM). Baseline; no extra parameters.
+name: t0_onestep
