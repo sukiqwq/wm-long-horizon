@@ -40,11 +40,6 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
 2. Push-T training throughput:
    `WANDB_MODE=offline python -m rswm.train env=pusht env.dataset.n_rollout=1000 training.epochs=1 tag=_tput`
    → write s/epoch estimate for the full 18 685-trajectory set into notes/dino_wm_walkthrough.md §7.
-3. PointMaze planning needs mujoco-py. Status: `scripts/dev/try_mujoco_egl.sh` (EGL builder, env-var
-   patches to site-packages mujoco_py/builder.py, backup builder.py.orig) got past compilation and failed
-   only because `patchelf` was not on PATH; the script now prepends the env's bin dir — rerun it:
-   `bash scripts/dev/try_mujoco_egl.sh > /tmp/try_mujoco_egl.log 2>&1; tail -5 /tmp/try_mujoco_egl.log`
-   If it prints `render OK`, run `plan --config-name plan_point_maze.yaml model_name=point_maze planner.max_iter=3`
-   with the same env vars the script exports. If it fails: `uv pip uninstall mujoco-py` (or keep
-   `RSWM_FORCE_MUJOCO_STUB=1`) and do PointMaze planning on the A6000 server.
+3. PointMaze planning: mujoco-py now works locally (`scripts/setup_mujoco.sh` + `source scripts/mujoco_env.sh`, EGL renderer, 2026-11-08).
+   `python scripts/upstream.py plan --config-name plan_point_maze.yaml model_name=point_maze planner.max_iter=3`
 4. Then fill notes/dino_wm_walkthrough.md §7, README version table, and tick the items above.

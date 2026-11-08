@@ -38,8 +38,13 @@ Versions are locked in `environment.yaml` (python 3.10) and `requirements.txt`
 Disk: the zips are small but `obses/` are stored as raw uint8 tensors — PointMaze ≈ 29 GB,
 Wall ≈ 55 GB, Push-T (mp4) ≈ 3 GB. Plan ≈ 100 GB per machine.
 
-**PointMaze planning** (not training) needs `mujoco-py`, which must compile against MuJoCo 2.1
-and GL/GLEW headers; this is not in the lock. Push-T and Wall planning need nothing extra.
+**PointMaze planning** (not training) needs `mujoco-py`, which is not in the lock because it
+compiles against MuJoCo 2.1 + GL headers. `bash scripts/setup_mujoco.sh` does it without sudo
+(MuJoCo 2.1 binaries, conda-forge GL/EGL/patchelf, `mujoco-py==2.1.2.14`, a two-line patch to
+mujoco-py's `builder.py` so the headless EGL renderer is selected; verified on WSL2 + 5090).
+Then `source scripts/mujoco_env.sh` in any shell that runs PointMaze planning. Push-T and Wall
+planning need nothing extra. If mujoco-py is installed but broken, `RSWM_FORCE_MUJOCO_STUB=1`
+makes `import env` fall back to the stub (training/tests keep working).
 
 ## Run an experiment
 Always from the repo root, as a module (the entry point adds `third_party/dino_wm` to `sys.path`):
