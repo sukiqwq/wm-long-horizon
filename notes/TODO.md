@@ -17,20 +17,35 @@
 - [ ] rswm/eval/plots.py
 - [ ] full error-accumulation curves for T0+E0 (RQ1)
 
+## Final scope (decided 2026-11-09; supersedes the matrix in PROJECT_BRIEF §4 and the Phase 2–4 lists below)
+Push-T main matrix, 8 runs, every run ≤ 10 h on one A6000, all with `experiment=pusht_budget`
+(first 2000 rollouts, 2 epochs, batch 32; T0 ≈ 3.7 h):
+
+| variant | seeds | runs | role |
+|---|---|---|---|
+| T0 one-step baseline | 0, 1, 2 | 3 | baseline (statistics: T0 vs T2, 3 vs 3) |
+| T2 unroll + overlap consistency (main method) | 0, 1, 2 | 3 | main result |
+| T1 multi-step unroll | 0 | 1 | "intermediate method" marker on the plots |
+| T3 perturbation injection | 0 | 1 | "existing method" marker on the plots |
+
+Wall check: T0 and T2, 1 seed each (budget TBD after a 1-epoch throughput run; expected 2–4 h each).
+K is fixed to 10 (no K ablation; say so in the report). Cut: E1, PointMaze experiments, T4, planning-horizon sweep
+(planning: only T0 vs T2 success rate at the default horizon).
+Server rules: at most two GPUs at a time, jobs go through `scripts/server/queue.sh` so they outlive the session.
+
 ## Phase 2 — training objectives
-- [ ] T1 multi-step unroll (K, w_k, curriculum)
-- [ ] T2 overlap consistency (k, m, stop-grad, λ)
-- [ ] T3 perturbation injection
-- [ ] Push-T {T0,T1,T2,T3} × E0 × 3 seeds
+- [ ] T0 Push-T × 3 seeds (`experiment=pusht_budget`, queued 2026-11-09 on GPUs 4/5, see experiments.md)
+- [ ] T1 multi-step unroll (K = 10, w_k uniform; curriculum only if time permits) × 1 seed
+- [ ] T2 overlap consistency (K = 10; k, m, stop-grad, λ per interfaces.md) × 3 seeds
+- [ ] T3 perturbation injection × 1 seed
+- [ ] Wall: 1-epoch throughput run → fix `experiment=wall_budget`; then T0, T2 × 1 seed
 
 ## Phase 3 — representation axis
-- [ ] E1 trainable CNN encoder/decoder + reconstruction loss
-- [ ] Push-T {T0,T1,T2,T3} × E1
-- [ ] Maze/Wall {T0,T2} × E0
+- cut (E1 dropped in the final scope)
 
 ## Phase 4 — planning & write-up
-- [ ] planning success rate + planning-horizon sweep for all variants
-- [ ] figures, tables, report
+- [ ] planning success rate T0 vs T2 at the default horizon (Push-T, Wall)
+- [ ] figures, tables, report (note K fixed to 10, E1/PointMaze/T4 cut)
 
 ## Paused 2026-11-08 05:20 — how to resume (local 5090)
 All background jobs were stopped at the user's request. Nothing is running; GPU is free.
