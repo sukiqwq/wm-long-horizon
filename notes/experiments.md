@@ -97,3 +97,29 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - batch 32 should need ≈ 17 GiB for T1/T2 (activation checkpointing per predictor call); the Push-T cost per epoch is unknown
   until T2 seed 0 runs (queued right after T0 seed 0 on GPU 4) — if it exceeds the 10 h cap, decide between fewer epochs
   (equal wall-clock, PROJECT_BRIEF §9) and accepting longer runs.
+
+## 2026-11-09 — RQ1 reference: open-loop rollout error of the authors' Push-T checkpoint (E0 + T0, 100 epochs, all rollouts)
+- `python -m rswm.eval.rollout run_dir=$RSWM_DATA_DIR/checkpoints/dino_wm/outputs/pusht ...` on two sets (GPU 5, 17 s / 79 s):
+  `valid` (14 trajectories ≥ 111 raw steps, horizon 20 = 100 raw steps; clean held-out) and `train` index ≥ 1000, length ≥ 211
+  (50 trajectories, horizon 40 = 200 raw steps; these ARE training data of this checkpoint, but the same protocol as for our runs)
+- figures / tables: `outputs/figures/author_pusht/{curves.png,summary.md}`; raw: `<ckpt>/eval/{valid_h20_n14,train_h40_n50}_elatest/`
+
+| set | step | latent MSE | PSNR (dB) | decoder ceiling PSNR | LPIPS | PSNR gain vs repeat-last | action sens. |
+|---|---|---|---|---|---|---|---|
+| valid h20 | 1 / 5 / 10 / 20 | 0.054 / 0.153 / 0.326 / 0.554 | 35.9 / 29.2 / 25.7 / 24.2 | 39–43 | 0.007 / 0.023 / 0.057 / 0.094 | 7.7 / 5.5 / 4.7 / 2.9 | 0 / 0.58 / 0.97 / 1.33 |
+| train-heldout h40 | 1 / 5 / 10 / 20 / 40 | 0.037 / 0.059 / 0.105 / 0.341 / 0.557 | 44.9 / 33.4 / 28.7 / 27.9 / 23.7 | 41–49 | 0.001 / 0.006 / 0.020 / 0.041 / 0.116 | 16.4 / 4.9 / 8.0 / 7.5 / 2.9 | 0 / 0.17 / 0.47 / 0.52 / 0.90 |
+
+- divergence step (τ = c × own step-1 MSE): valid c=3/5/10 → 7.8 / 12.0 / 16.2 steps (7 % / 21 % / 57 % never within 20);
+  train-heldout c=3/5/10 → 8.7 / 13.4 / 15.8 steps (none "never" within 40).
+- reading: error accumulates smoothly, ≈ 10× in latent MSE over 20 steps on held-out data; by step 20 the model is still better than
+  the repeat-last-frame baseline (+2.9 dB) and the pixel decoder is not the bottleneck (ceiling ≥ 39 dB). Action sensitivity grows from 0
+  to ≈ 1 (predictions under foreign actions diverge about as much as the real trajectories do), so the model does not ignore actions.
+  Training trajectories (train-heldout set) are ≈ 1.5× less erroneous than held-out ones at the same step (memorisation gap of the authors' model).
+- state probe v1 (mean/max-pooled MLP) looked good in its own validation (5 px) but gave 20–45 px on never-fitted trajectories and 60 px
+  at episode starts → replaced by a spatial-softmax keypoint probe fitted on 400 trajectories spread over the dataset (every 40th index,
+  eval indices excluded), see below.
+- state probe v2 (`rswm/eval/probe.py`, spatial-softmax keypoints): fit on 400 trajectories (every 40th index, eval indices 2929–2978
+  excluded), 10 105 frames, 130 s on an A6000 → `outputs/probes/pusht_e0/`. Held-out trajectories: 4.0 px position (median 3.5),
+  0.043 rad angle, R² ≥ 0.994; never-fitted check set 1000–1019: 3.8 px / 0.045 rad. Applied to the two reference evals:
+  position error valid h1/5/10/20 = 4.4 / 8.5 / 18.2 / 30.3 px (floor on true latents 4.7), train-heldout h1/5/10/20/40 =
+  3.4 / 6.3 / 9.5 / 11.8 / 37.9 px (floor 1.7). Push-T positions are in the 512 px world frame; the T block is ≈ 100 px wide.

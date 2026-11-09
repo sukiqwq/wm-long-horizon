@@ -35,6 +35,9 @@ Status: **draft from Phase 0** — edit freely, then both of us commit to it.
 - Action sensitivity pairs trajectory i with trajectory i-1 of the eval set (same context actions, foreign
   future actions) and normalises by the distance between the two trajectories' real latents.
 - Outputs per run: `<run_dir>/eval/<split>_h<H>_n<n>_e<epoch>/{metrics.json, curves.npz, latents.pt, qualitative.png}`.
+- State probe (`rswm.eval.probe`): one probe per encoder (E0 → `outputs/probes/pusht_e0/probe.pt`), spatial-softmax keypoint
+  read-out fitted on real-frame latents of trajectories spread over the dataset (eval indices excluded). `apply` adds
+  `state_pos` / `state_angle` (+ `_floor` on true latents) to an eval dir; units: Push-T 512-px world frame, radians.
 
 ## Metrics (rswm/eval/metrics.py, Phase 1)
 Every metric is a pure function on tensors, returns per-trajectory values so mean±std is done by the caller:
