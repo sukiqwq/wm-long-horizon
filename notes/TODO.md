@@ -67,3 +67,8 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
 - Remaining GPU jobs are queued in `outputs/phase0_logs/phase0_queue.sh` (Wall plan → PointMaze plan → Push-T throughput);
   run `nohup setsid bash outputs/phase0_logs/phase0_queue.sh > outputs/phase0_logs/phase0_queue.log 2>&1 &` when the machine is free.
 - Partial results so far: Wall 0.92 after 3 MPC iters (recovered from wandb, twice); PointMaze 5-eval smoke plan 1.0 (1 iter).
+
+## Queue state 2026-11-09 03:00 (see `scripts/server/queue.sh status`)
+GPU 4: T0 s0 (running, ~9.5 h) → eval+probe → T2 s0 → eval+probe → T0 s2 → eval+probe → T2 s2 → eval+probe → planning T0 s0, T2 s0, T0 s2, T2 s2
+GPU 5: T0 s1 (running) → Wall 1-epoch tput → eval+probe → T2 s1 → eval+probe → T1 s0 → eval+probe → T3 s0 → eval+probe → planning T0 s1, T2 s1, T1, T3
+Open decisions: T2 cost per epoch (first T2 epoch on GPU 4 ≈ 2026-11-09 11:30); Wall budget (`experiment=wall_budget`) after the tput run.
