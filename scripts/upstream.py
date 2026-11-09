@@ -25,6 +25,9 @@ def main() -> None:
         raise SystemExit(__doc__)
     which, overrides = sys.argv[1], sys.argv[2:]
     compat.setup_upstream()
+    # plan.py's final decode needs one large contiguous block after hours of CEM allocations; without this
+    # the A6000 run OOMed at 35 GB of 48 GB through fragmentation (notes/experiments.md 2026-11-08).
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     out, data = paths.output_dir(), paths.data_dir()
 
     def add_default(key: str, value: str) -> None:

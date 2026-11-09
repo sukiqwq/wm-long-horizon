@@ -64,7 +64,9 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   inside `eval_actions` → `VQVAE.decode` (needs a 7.2 GiB block; 6.8 GiB free + 6.1 GiB reserved-but-fragmented). The success
   numbers and `logs.json` (3 rows) are complete; only the last decoded visualisation is missing.
 - outputs: `outputs/plan_outputs/20261108_213743_point_maze_gHcfg/` (plan{0,1,2}.png, plan_*_output_*.png, 30 mp4, logs.json)
-- re-run with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` started 23:50 (`outputs/server_logs/plan_point_maze_run2.log`) — _result pending_
+- re-run with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (23:44 → 01:54, 2 h 10 min): identical 0.86 / 0.96 / **1.00**
+  (deterministic), final eval 1.00, no OOM → `outputs/plan_outputs/20261108_234439_point_maze_gHcfg/`. `scripts/upstream.py`
+  now sets that allocator flag by default.
 
 ## 2026-11-09 — Phase 2 start: Push-T T0 baselines queued (A6000, detached queues)
 - budget for every Push-T run of the final matrix: `experiment=pusht_budget` = first 2000 rollouts, 2 epochs, batch 32 (T0 ≈ 3.7 h;
@@ -86,3 +88,12 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - Queued: authors' checkpoint on `valid` (h20, 14 traj) and `train`-heldout (h40, 50 traj) on GPU 5; our T0 seed 0 eval on GPU 4 after training.
 - probe.py / plots.py smoke-tested on CPU (`outputs/probe_smoke`, `outputs/figures_smoke`); the E0 state probe (400 train
   rollouts, 10 % trajectories held out) is queued on GPU 5 after the authors' evals and applied to every Push-T eval dir.
+
+## 2026-11-09 — Phase 2: objectives T1/T2/T3 implemented, PointMaze smoke runs (GPU 5, `experiment=smoke_test`)
+- `rswm/objectives/{t1_unroll,t2_consistency,t3_perturb}.py` + `RswmTrainer` (rswm/train.py, patches.md #7); 6 unit tests.
+- smoke (40 PointMaze rollouts, 1 epoch): T3 batch 8 train 2.0974 / val 1.6496 (5.6 min); T2 batch 16 train 3.2197 / val 2.7339,
+  peak 8.5 GiB, 8.5 min; T1 batch 16 train 3.1268 / val 2.6153, peak 8.5 GiB, 10.5 min (GPU shared with the authors' eval jobs,
+  so timings are upper bounds). Unroll losses are sums over 10 steps and not comparable to T0's one-step loss.
+- batch 32 should need ≈ 17 GiB for T1/T2 (activation checkpointing per predictor call); the Push-T cost per epoch is unknown
+  until T2 seed 0 runs (queued right after T0 seed 0 on GPU 4) — if it exceeds the 10 h cap, decide between fewer epochs
+  (equal wall-clock, PROJECT_BRIEF §9) and accepting longer runs.

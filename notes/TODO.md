@@ -15,7 +15,7 @@
 - [x] rswm/eval/metrics.py (+ tests/test_metrics.py, 7 tests)
 - [x] rswm/eval/probe.py (fit on real-frame latents, trajectory-level hold-out; apply adds state_pos/state_angle + probe floor to an eval dir)
 - [x] rswm/eval/plots.py (curves.png with std bands + decoder/probe floors, summary.md/csv, divergence.csv with τ from the baseline label)
-- [ ] full error-accumulation curves for T0+E0 (RQ1) — authors' checkpoint queued on GPU 5 (valid h20 n14, train-heldout h40 n50); our T0 seeds after training
+- [x] RQ1 reference curves on the authors' checkpoint done (`outputs/figures/author_pusht/`, experiments.md 2026-11-09) — [ ] same for our T0 seeds after training
 
 ## Final scope (decided 2026-11-09; supersedes the matrix in PROJECT_BRIEF §4 and the Phase 2–4 lists below)
 Push-T main matrix, 8 runs, every run ≤ 10 h on one A6000, all with `experiment=pusht_budget`
@@ -34,10 +34,10 @@ K is fixed to 10 (no K ablation; say so in the report). Cut: E1, PointMaze exper
 Server rules: at most two GPUs at a time, jobs go through `scripts/server/queue.sh` so they outlive the session.
 
 ## Phase 2 — training objectives
-- [ ] T0 Push-T × 3 seeds (`experiment=pusht_budget`, queued 2026-11-09 on GPUs 4/5, see experiments.md)
-- [ ] T1 multi-step unroll (K = 10, w_k uniform; curriculum only if time permits) × 1 seed
-- [ ] T2 overlap consistency (K = 10; k, m, stop-grad, λ per interfaces.md) × 3 seeds
-- [ ] T3 perturbation injection × 1 seed
+- [ ] T0 Push-T × 3 seeds (`experiment=pusht_budget`, running since 2026-11-09 01:08 on GPUs 4/5; evals + probe queued behind each run)
+- [x] T1 multi-step unroll implemented (`rswm/objectives/t1_unroll.py`, K = 10, uniform weights, activation checkpointing; smoke OK) — [ ] Push-T × 1 seed queued (GPU 5)
+- [x] T2 overlap consistency implemented (`t2_consistency.py`: K = 10, k_offset = 5, λ = 1, stop-grad on the short branch; smoke OK) — [ ] Push-T × 3 seeds queued (seed 0 next on GPU 4)
+- [x] T3 perturbation injection implemented (`t3_perturb.py`: Gaussian noise 0.1 × latent std on visual+proprio inputs; smoke OK) — [ ] Push-T × 1 seed queued (GPU 5)
 - [ ] Wall: 1-epoch throughput run → fix `experiment=wall_budget`; then T0, T2 × 1 seed
 
 ## Phase 3 — representation axis

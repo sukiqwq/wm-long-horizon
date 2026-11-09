@@ -1,0 +1,10 @@
+# T2: T1 + overlapping-trajectory consistency (main method).
+name: t2_consistency
+K: 10
+k_offset: 5        # second branch starts from the real context k_offset steps later; overlap = K - k_offset steps
+lambda: 1.0        # weight of the consistency term
+stop_grad: true    # gradient only through the long branch (the short branch is the target)
+weights: uniform
+decay: 0.9
+detach_every: null
+checkpoint: true

@@ -1,0 +1,7 @@
+# T1: multi-step unroll — K autoregressive steps from the real context, loss on every step.
+name: t1_unroll
+K: 10              # fixed for the final matrix (no K ablation)
+weights: uniform   # uniform | decay (w_k = decay^k)
+decay: 0.9
+detach_every: null # truncated BPTT period; null = full backprop through all K steps
+checkpoint: true   # activation checkpointing per predictor call (memory of one step instead of K; ~1.3x compute)
