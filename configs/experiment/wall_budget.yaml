@@ -1,0 +1,21 @@
+# @package _global_
+# Fixed budget for the Wall check (notes/TODO.md "Final scope"): all 1920 rollouts (random 90/10 split, seed 42 in dino_wm),
+# 6 epochs, batch 32, num_hist 1 as in the DINO-WM Wall model. Wall trajectories are 50 raw steps = 10 frame-skipped frames,
+# so the unroll objectives use K = 5 (k_offset 2) instead of Push-T's K = 10 — a 1 + 10 frame window would not fit.
+# T0 ≈ 3 h on an A6000 (30 min/epoch). Decided 2026-11-09.
+#   python -m rswm.train env=wall objective=t0_onestep experiment=wall_budget training.seed=0
+#   python -m rswm.train env=wall objective=t2_consistency experiment=wall_budget training.seed=0
+defaults:
+  - override /env: wall
+
+tag: _full_e6
+num_hist: 1
+
+training:
+  epochs: 6
+  batch_size: 32
+  save_every_x_epoch: 1
+
+objective:
+  K: 5
+  k_offset: 2
