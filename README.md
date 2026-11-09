@@ -73,6 +73,10 @@ therefore builds `./.venv` with uv (system python has no `Python.h`). Activate w
 Pick an idle GPU with `nvidia-smi` and pin it via `CUDA_VISIBLE_DEVICES`; **GPU 2 has faulty VRAM** (silent NaNs,
 ECC off), never use it. `/home` is a 2.5 TB share, so data and outputs live in the repo (`.env` points there).
 `WANDB_MODE=offline` on the server; `wandb sync outputs/...` later.
+Use **at most two GPUs at a time**, and run everything through the detached job queue so that jobs outlive the SSH /
+Claude session: `scripts/server/queue.sh start <gpu> <queue-file>` (one runner per GPU, one bash command per line,
+done/failed markers next to the queue file), `scripts/server/queue.sh status`, `... retry <queue-file>`, `... stop <gpu>`.
+Queue files live in `outputs/server_logs/queues/`; per-job logs in `<queue-file>.state/<job-id>.log`.
 
 ## Run an experiment
 Always from the repo root, as a module (the entry point adds `third_party/dino_wm` to `sys.path`):

@@ -65,3 +65,12 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   numbers and `logs.json` (3 rows) are complete; only the last decoded visualisation is missing.
 - outputs: `outputs/plan_outputs/20261108_213743_point_maze_gHcfg/` (plan{0,1,2}.png, plan_*_output_*.png, 30 mp4, logs.json)
 - re-run with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` started 23:50 (`outputs/server_logs/plan_point_maze_run2.log`) — _result pending_
+
+## 2026-11-09 — Phase 2 start: Push-T T0 baselines queued (A6000, detached queues)
+- budget for every Push-T run of the final matrix: `experiment=pusht_budget` = first 2000 rollouts, 2 epochs, batch 32 (T0 ≈ 3.7 h;
+  ≤ 10 h cap leaves ≈ 2.7× headroom for T1/T2 with K = 10). Train/val split is `random_seed=42` inside dino_wm, so the val
+  trajectories are identical across `training.seed`.
+- queued via `scripts/server/queue.sh` (two runners, GPUs 4 and 5, at most two GPUs by project rule):
+  GPU 4: T0 seed 0 → T0 seed 2; GPU 5: (wait for the PointMaze planning re-run) → T0 seed 1 → Wall 1-epoch throughput run (`tag=_tput`)
+- run dirs: `outputs/pusht/e0_dino/t0_onestep/{0,1,2}_r2000e2/`; logs: `outputs/server_logs/queues/gpu{4,5}.queue.state/<id>.log`
+- _results pending_
