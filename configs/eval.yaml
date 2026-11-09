@@ -1,0 +1,27 @@
+# Open-loop rollout evaluation (rswm/eval/rollout.py). Run from the repo root:
+#   python -m rswm.eval.rollout run_dir=/abs/path/to/run [epoch=latest split=train min_index=1000 horizon=40 ...]
+# Horizons are MODEL steps: one step = `frameskip` raw env steps (Push-T: 40 steps = 200 raw steps).
+run_dir: ???
+epoch: latest            # checkpoints/model_{epoch}.pth
+split: train             # train | valid  (dino_wm's trajectory datasets; Push-T "valid" has only 21 short trajectories)
+min_index: 1000          # use only trajectories with index >= min_index (Push-T: the first 1000 train rollouts are our training subset)
+n_traj: 50               # first n_traj trajectories (after min_index) that are long enough for the horizon
+horizon: 40              # rollout steps after the context
+start: 0                 # raw frame index where the context starts
+summary_horizons: [1, 5, 10, 20, 40]
+div_c: [3, 5, 10]        # divergence threshold = c * step-1 latent MSE (of tau_ref run, default: this run)
+tau_ref: null            # optional path to a baseline metrics.json whose step-1 MSE defines the divergence thresholds
+batch_size: 10
+decode: true             # pixel metrics via the run's decoder (PSNR / SSIM / LPIPS / psnr gain)
+lpips_net: alex
+action_sensitivity: true # second rollout with the actions of another evaluation trajectory
+save_latents: true       # latents.pt (fp16 predicted + true patch latents, states, proprio) for the state probe
+n_qual: 4                # qualitative figure: first n_qual trajectories
+qual_steps: [1, 5, 10, 20, 40]
+device: cuda
+out_dir: null            # default: <run_dir>/eval/<split>_h<horizon>_n<n_traj>_e<epoch>
+hydra:
+  run:
+    dir: ${oc.env:RSWM_OUTPUT_DIR}/eval_logs/${now:%Y-%m-%d_%H-%M-%S}
+  job:
+    chdir: false

@@ -11,11 +11,11 @@
 - [x] notes/dino_wm_walkthrough.md (§7 reproduction log filled)
 
 ## Phase 1 — evaluation framework
-- [ ] rswm/eval/rollout.py
-- [ ] rswm/eval/metrics.py (+ tests/)
+- [x] rswm/eval/rollout.py (2026-11-09: load_world_model, held-out windows, latent/pixel/action-sensitivity metrics, curves.npz, latents.pt, qualitative.png)
+- [x] rswm/eval/metrics.py (+ tests/test_metrics.py, 7 tests)
 - [ ] rswm/eval/probe.py
 - [ ] rswm/eval/plots.py
-- [ ] full error-accumulation curves for T0+E0 (RQ1)
+- [ ] full error-accumulation curves for T0+E0 (RQ1) — authors' checkpoint queued on GPU 5 (valid h20 n14, train-heldout h40 n50); our T0 seeds after training
 
 ## Final scope (decided 2026-11-09; supersedes the matrix in PROJECT_BRIEF §4 and the Phase 2–4 lists below)
 Push-T main matrix, 8 runs, every run ≤ 10 h on one A6000, all with `experiment=pusht_budget`
