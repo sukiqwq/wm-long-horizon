@@ -84,3 +84,5 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - Conventions fixed in notes/interfaces.md: images are in [-1, 1] after dino_wm's transform (mapped to [0, 1] for pixel metrics);
   horizons are model steps (×5 raw steps); Push-T eval set = train rollouts ≥ 1000 with ≥ 211 raw steps (50 of 202).
 - Queued: authors' checkpoint on `valid` (h20, 14 traj) and `train`-heldout (h40, 50 traj) on GPU 5; our T0 seed 0 eval on GPU 4 after training.
+- probe.py / plots.py smoke-tested on CPU (`outputs/probe_smoke`, `outputs/figures_smoke`); the E0 state probe (400 train
+  rollouts, 10 % trajectories held out) is queued on GPU 5 after the authors' evals and applied to every Push-T eval dir.

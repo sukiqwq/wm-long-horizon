@@ -1,0 +1,216 @@
+"""Phase 1: physical-state probe (PROJECT_BRIEF §5.2 metric 5, `state_err`).
+
+A small probe maps the encoder's patch latents (N, E) of ONE frame to the dataset's physical state
+(Push-T: agent x/y, block x/y, block angle). It is trained only on latents of REAL frames and is
+frozen afterwards; applied to predicted latents it turns latent error into position / angle error.
+Because every variant of the final matrix uses the same frozen DINOv2 encoder (E0), one probe per
+environment serves all runs.
+
+    python -m rswm.eval.probe fit   --run_dir <any run with that encoder> --out <probe_dir> [--n_traj 400 --device cuda]
+    python -m rswm.eval.probe apply --probe <probe_dir>/probe.pt --eval_dir <run_dir>/eval/<...>  [more eval dirs]
+
+`fit` writes probe.pt + probe_fit.json (held-out R² / errors on real latents = the probe's own noise floor);
+`apply` reads latents.pt of an evaluation directory and adds state_pos / state_angle curves to curves.npz and
+metrics.json (and the probe floor on the true latents as state_pos_floor / state_angle_floor).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import time
+from pathlib import Path
+from typing import Dict, List, Sequence
+
+import numpy as np
+import torch
+import torch.nn as nn
+
+from rswm import compat
+from rswm.eval import metrics as M
+
+compat.setup_upstream()
+
+# which state dimensions the probe predicts, per environment: (name, index, kind)
+STATE_SPEC = {
+    "pusht": [("agent_x", 0, "pos"), ("agent_y", 1, "pos"), ("block_x", 2, "pos"), ("block_y", 3, "pos"), ("block_angle", 4, "angle")],
+    "wall": [("x", 0, "pos"), ("y", 1, "pos")],
+    "point_maze": [("x", 0, "pos"), ("y", 1, "pos")],
+}
+POS_PAIRS = {"pusht": ((0, 1), (2, 3)), "wall": ((0, 1),), "point_maze": ((0, 1),)}
+ANGLE_DIMS = {"pusht": (4,), "wall": (), "point_maze": ()}
+
+
+class StateProbe(nn.Module):
+    """Per-patch linear map -> mean & max pooling over patches -> 2-layer MLP. Angles are predicted
+    as (sin, cos). Outputs are de-standardised to dataset units (pixels / radians) in `predict`."""
+
+    def __init__(self, emb_dim: int, spec: Sequence, hidden: int = 256, patch_dim: int = 64):
+        super().__init__()
+        self.spec = list(spec)
+        self.n_out = sum(2 if k == "angle" else 1 for _, _, k in self.spec)
+        self.patch = nn.Linear(emb_dim, patch_dim)
+        self.mlp = nn.Sequential(nn.Linear(2 * patch_dim, hidden), nn.GELU(), nn.Linear(hidden, hidden), nn.GELU(), nn.Linear(hidden, self.n_out))
+        self.register_buffer("mean", torch.zeros(len(self.spec)))
+        self.register_buffer("std", torch.ones(len(self.spec)))
+
+    def forward(self, z: torch.Tensor) -> torch.Tensor:  # z: (..., N, E) -> (..., n_out)
+        h = torch.nn.functional.gelu(self.patch(z))
+        return self.mlp(torch.cat([h.mean(-2), h.amax(-2)], -1))
+
+    def targets(self, state: torch.Tensor) -> torch.Tensor:
+        """dataset state (..., D) -> standardised regression targets (..., n_out)"""
+        cols = []
+        for j, (_, idx, kind) in enumerate(self.spec):
+            v = state[..., idx]
+            if kind == "angle":
+                cols += [torch.sin(v), torch.cos(v)]
+            else:
+                cols.append((v - self.mean[j]) / self.std[j])
+        return torch.stack(cols, -1)
+
+    @torch.no_grad()
+    def predict(self, z: torch.Tensor, chunk: int = 512) -> torch.Tensor:
+        """latents (..., N, E) -> state in dataset units (..., len(spec)), angle wrapped to [0, 2π)"""
+        flat = z.reshape(-1, *z.shape[-2:])
+        outs = [self(flat[i : i + chunk].float()) for i in range(0, flat.shape[0], chunk)]
+        y = torch.cat(outs).reshape(*z.shape[:-2], self.n_out)
+        cols, c = [], 0
+        for j, (_, idx, kind) in enumerate(self.spec):
+            if kind == "angle":
+                cols.append(torch.remainder(torch.atan2(y[..., c], y[..., c + 1]), 2 * math.pi)); c += 2
+            else:
+                cols.append(y[..., c] * self.std[j] + self.mean[j]); c += 1
+        return torch.stack(cols, -1)
+
+
+# ----------------------------------------------------------------------------- fit
+@torch.no_grad()
+def encode_dataset_frames(model, dset, traj_ids: Sequence[int], frameskip: int, max_frames_per_traj: int, device: str):
+    """Real-frame latents (n_frames, N, E) fp16, states (n_frames, D) and the owning trajectory index of every frame."""
+    zs, ss, owner = [], [], []
+    for k, i in enumerate(traj_ids):
+        obs, _, state, _ = dset[i]
+        sel = torch.arange(0, obs["visual"].shape[0], frameskip)[:max_frames_per_traj]
+        o = {kk: v[sel].unsqueeze(0).to(device).float() for kk, v in obs.items()}
+        zs.append(model.encode_obs(o)["visual"][0].half().cpu()); ss.append(state[sel]); owner.append(torch.full((len(sel),), k))
+        if (k + 1) % 50 == 0:
+            print(f"[probe] encoded {k + 1}/{len(traj_ids)} trajectories")
+    return torch.cat(zs), torch.cat(ss), torch.cat(owner)
+
+
+def fit(args) -> None:
+    from rswm.eval.rollout import load_traj_datasets, load_world_model
+
+    t0 = time.time()
+    device = args.device if torch.cuda.is_available() else "cpu"
+    model, train_cfg, _ = load_world_model(args.run_dir, args.epoch, device)
+    env = str(train_cfg.env.name)
+    spec = STATE_SPEC[env]
+    dset = load_traj_datasets(train_cfg)["train"]
+    ids = list(range(args.first_index, min(args.first_index + args.n_traj, len(dset))))
+    z, s, owner = encode_dataset_frames(model, dset, ids, int(train_cfg.frameskip), args.max_frames_per_traj, device)
+    n = z.shape[0]
+    g = torch.Generator().manual_seed(0)
+    # hold out whole trajectories (10 %) so the reported error measures generalisation to unseen trajectories
+    n_val_traj = max(1, len(ids) // 10)
+    val_traj = set(torch.randperm(len(ids), generator=g)[:n_val_traj].tolist())
+    is_val = torch.tensor([o in val_traj for o in owner.tolist()])
+    val_i, tr_i = torch.nonzero(is_val).flatten(), torch.nonzero(~is_val).flatten()
+    print(f"[probe] {env}: {n} frames from {len(ids)} trajectories ({len(tr_i)} train / {len(val_i)} val frames, "
+          f"{n_val_traj} held-out trajectories), {time.time() - t0:.0f} s")
+
+    probe = StateProbe(z.shape[-1], spec, args.hidden, args.patch_dim).to(device)
+    pos_j = [j for j, (_, _, k) in enumerate(spec) if k == "pos"]
+    s_tr = s[tr_i]
+    probe.mean[pos_j] = torch.stack([s_tr[:, spec[j][1]].mean() for j in pos_j]).to(device)
+    probe.std[pos_j] = torch.stack([s_tr[:, spec[j][1]].std() for j in pos_j]).to(device).clamp_min(1e-6)
+    opt = torch.optim.AdamW(probe.parameters(), lr=args.lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.epochs)
+    zt, st = z.to(device), s.to(device)
+    for ep in range(args.epochs):
+        probe.train()
+        idx = tr_i[torch.randperm(len(tr_i), generator=g)]
+        tot = 0.0
+        for b in range(0, len(idx), args.batch_size):
+            bi = idx[b : b + args.batch_size].to(device)
+            loss = torch.nn.functional.mse_loss(probe(zt[bi].float()), probe.targets(st[bi]))
+            opt.zero_grad(); loss.backward(); opt.step(); tot += loss.item() * len(bi)
+        sched.step()
+        if (ep + 1) % 10 == 0 or ep == 0:
+            probe.eval()
+            with torch.no_grad():
+                vl = torch.nn.functional.mse_loss(probe(zt[val_i.to(device)].float()), probe.targets(st[val_i.to(device)])).item()
+            print(f"[probe] epoch {ep + 1}/{args.epochs} train {tot / len(idx):.4f} val {vl:.4f}")
+
+    probe.eval()
+    pred = probe.predict(zt[val_i.to(device)]).cpu()
+    true = st[val_i.to(device)].cpu()[:, [idx for _, idx, _ in spec]]
+    err = M.state_err(pred.unsqueeze(0), true.unsqueeze(0), POS_PAIRS[env], ANGLE_DIMS[env] if env in ANGLE_DIMS else ())
+    report = {"env": env, "n_frames": n, "n_traj": len(ids), "first_index": args.first_index, "epochs": args.epochs,
+              "val_pos_err": err["pos"].mean().item(), "val_pos_err_median": err["pos"].median().item()}
+    if "angle" in err:
+        report["val_angle_err"] = err["angle"].mean().item()
+    for j, (name, idx, kind) in enumerate(spec):
+        if kind == "pos":
+            report[f"val_r2_{name}"] = 1 - ((pred[:, j] - true[:, j]) ** 2).mean().item() / true[:, j].var().item()
+    out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    torch.save({"state_dict": probe.state_dict(), "spec": spec, "emb_dim": z.shape[-1], "hidden": args.hidden, "patch_dim": args.patch_dim,
+                "env": env, "run_dir": str(args.run_dir), "report": report}, out / "probe.pt")
+    (out / "probe_fit.json").write_text(json.dumps(report, indent=1))
+    print(f"[probe] saved {out / 'probe.pt'} — val pos err {report['val_pos_err']:.2f} (median {report['val_pos_err_median']:.2f})"
+          + (f", angle err {report['val_angle_err']:.3f} rad" if "val_angle_err" in report else "") + f", {time.time() - t0:.0f} s")
+
+
+# ----------------------------------------------------------------------------- apply
+def load_probe(path, device="cpu") -> StateProbe:
+    ck = torch.load(path, map_location=device, weights_only=False)
+    probe = StateProbe(ck["emb_dim"], ck["spec"], ck["hidden"], ck["patch_dim"])
+    probe.load_state_dict(ck["state_dict"]); probe.env = ck["env"]
+    return probe.to(device).eval()
+
+
+def apply(args) -> None:
+    device = args.device if torch.cuda.is_available() else "cpu"
+    probe = load_probe(args.probe, device)
+    env = probe.env
+    cols = [idx for _, idx, _ in probe.spec]
+    for d in args.eval_dir:
+        d = Path(d)
+        lat = torch.load(d / "latents.pt", map_location="cpu", weights_only=False)
+        n_ctx = int(json.load(open(d / "metrics.json"))["meta"]["num_hist"])
+        state_true = lat["state"][:, n_ctx:, :][..., cols].float()                      # (n, H, k)
+        pred_from_pred = probe.predict(lat["z_pred"].to(device)).cpu()                # (n, H, k)
+        pred_from_true = probe.predict(lat["z_true"][:, n_ctx:].to(device)).cpu()     # probe floor on real latents
+        e_pred = M.state_err(pred_from_pred, state_true, POS_PAIRS[env], ANGLE_DIMS[env])
+        e_true = M.state_err(pred_from_true, state_true, POS_PAIRS[env], ANGLE_DIMS[env])
+        curves = dict(np.load(d / "curves.npz"))
+        summary = json.load(open(d / "metrics.json"))
+        horizons = [int(h) for h in summary["latent_mse"].keys()]
+        for name, e in [("state_pos", e_pred["pos"]), ("state_pos_floor", e_true["pos"])] + (
+            [("state_angle", e_pred["angle"]), ("state_angle_floor", e_true["angle"])] if "angle" in e_pred else []):
+            curves[name] = e.numpy(); summary[name] = M.summarize(e, horizons)
+        summary["meta"]["probe"] = str(args.probe)
+        np.savez(d / "curves.npz", **curves)
+        (d / "metrics.json").write_text(json.dumps(summary, indent=1))
+        print(f"[probe] {d}: state_pos " + "  ".join(f"h{h}={v['mean']:.2f}" for h, v in summary["state_pos"].items())
+              + f"  (floor h1={summary['state_pos_floor']['1']['mean']:.2f})")
+
+
+def main(argv: List[str] | None = None) -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    f = sub.add_parser("fit")
+    f.add_argument("--run_dir", required=True); f.add_argument("--epoch", default="latest"); f.add_argument("--out", required=True)
+    f.add_argument("--n_traj", type=int, default=400); f.add_argument("--first_index", type=int, default=0)
+    f.add_argument("--max_frames_per_traj", type=int, default=60)
+    f.add_argument("--epochs", type=int, default=60); f.add_argument("--batch_size", type=int, default=256); f.add_argument("--lr", type=float, default=1e-3)
+    f.add_argument("--hidden", type=int, default=256); f.add_argument("--patch_dim", type=int, default=64); f.add_argument("--device", default="cuda")
+    a = sub.add_parser("apply")
+    a.add_argument("--probe", required=True); a.add_argument("eval_dir", nargs="+"); a.add_argument("--device", default="cuda")
+    args = p.parse_args(argv)
+    fit(args) if args.cmd == "fit" else apply(args)
+
+
+if __name__ == "__main__":
+    main()

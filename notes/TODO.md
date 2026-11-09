@@ -13,8 +13,8 @@
 ## Phase 1 — evaluation framework
 - [x] rswm/eval/rollout.py (2026-11-09: load_world_model, held-out windows, latent/pixel/action-sensitivity metrics, curves.npz, latents.pt, qualitative.png)
 - [x] rswm/eval/metrics.py (+ tests/test_metrics.py, 7 tests)
-- [ ] rswm/eval/probe.py
-- [ ] rswm/eval/plots.py
+- [x] rswm/eval/probe.py (fit on real-frame latents, trajectory-level hold-out; apply adds state_pos/state_angle + probe floor to an eval dir)
+- [x] rswm/eval/plots.py (curves.png with std bands + decoder/probe floors, summary.md/csv, divergence.csv with τ from the baseline label)
 - [ ] full error-accumulation curves for T0+E0 (RQ1) — authors' checkpoint queued on GPU 5 (valid h20 n14, train-heldout h40 n50); our T0 seeds after training
 
 ## Final scope (decided 2026-11-09; supersedes the matrix in PROJECT_BRIEF §4 and the Phase 2–4 lists below)
