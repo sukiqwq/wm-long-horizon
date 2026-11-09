@@ -73,4 +73,7 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - queued via `scripts/server/queue.sh` (two runners, GPUs 4 and 5, at most two GPUs by project rule):
   GPU 4: T0 seed 0 → T0 seed 2; GPU 5: (wait for the PointMaze planning re-run) → T0 seed 1 → Wall 1-epoch throughput run (`tag=_tput`)
 - run dirs: `outputs/pusht/e0_dino/t0_onestep/{0,1,2}_r2000e2/`; logs: `outputs/server_logs/queues/gpu{4,5}.queue.state/<id>.log`
+- 2026-11-09 01:10 budget changed to **1000 rollouts × 10 epochs** (`tag=_r1000e10`, T0 ≈ 9 h) — the user asked for 10 epochs and
+  kept the ≤ 10 h cap for T0. GPU 4 runner restarted (seed 0 relaunched; the partial `0_r2000e2` dir is dead); GPU 5 queue
+  picks up the new config automatically.
 - _results pending_
