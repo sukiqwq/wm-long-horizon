@@ -143,3 +143,8 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - **T2 cost on Push-T**: 7.1 s/it, 1886 it/epoch → 3 h 43 min per epoch (T0: 55 min), 16.4 GiB peak → **≈ 37 h per 10-epoch run**
   (seeds 0 and 1 running since 11:04 / 12:33; epoch-1 loss 1.235 / 0.684 and 1.236 / 0.642). Over the 10 h cap; checkpoints are saved
   every epoch, so an equal-wall-clock variant (epoch-3 checkpoint ≈ 11 h) can be evaluated from the same runs with `epoch=3`.
+
+## 2026-11-09 17:30 — decisions after the T2 cost measurement
+- 10 epochs kept for all Push-T runs; each run is evaluated at epoch 10 and epoch 3 (`epoch=3` → `eval/train_h40_n50_e3/`).
+- Wall budget fixed: `configs/experiment/wall_budget.yaml` (all rollouts, 6 epochs, num_hist 1, K = 5 / k_offset 2 for T2).
+- Queues rewritten (see TODO.md); final `rswm.eval.plots` jobs produce `outputs/figures/{pusht_e10,pusht_e3,wall_e10,wall_e3}/`.

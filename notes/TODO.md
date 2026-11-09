@@ -68,7 +68,17 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
   run `nohup setsid bash outputs/phase0_logs/phase0_queue.sh > outputs/phase0_logs/phase0_queue.log 2>&1 &` when the machine is free.
 - Partial results so far: Wall 0.92 after 3 MPC iters (recovered from wandb, twice); PointMaze 5-eval smoke plan 1.0 (1 iter).
 
-## Queue state 2026-11-09 03:00 (see `scripts/server/queue.sh status`)
-GPU 4: T0 s0 (running, ~9.5 h) → eval+probe → T2 s0 → eval+probe → T0 s2 → eval+probe → T2 s2 → eval+probe → planning T0 s0, T2 s0, T0 s2, T2 s2
-GPU 5: T0 s1 (running) → Wall 1-epoch tput → eval+probe → T2 s1 → eval+probe → T1 s0 → eval+probe → T3 s0 → eval+probe → planning T0 s1, T2 s1, T1, T3
-Open decisions: T2 cost per epoch (first T2 epoch on GPU 4 ≈ 2026-11-09 11:30); Wall budget (`experiment=wall_budget`) after the tput run.
+## Decisions 2026-11-09 17:30 (user)
+- Keep 10 epochs for every Push-T run (equal data); evaluate every run at **epoch 10** (equal samples) and **epoch 3** (≈ equal
+  wall-clock to a 10 h T0 run); plots in two groups. Report: all conclusions are relative under the same budget; T0 is under-trained
+  relative to the authors' model.
+- Queue order: T2 s0/s1 (running) → T0 s2 → T3 s0 → Wall T0 → Wall T2 → T2 s2 → T1 s0 → planning → figures. No downgrades;
+  deadline ≈ 2026-11-20.
+- Wall: `experiment=wall_budget` = all rollouts, 6 epochs, num_hist 1 (as the authors), **K = 5, k_offset 2** (10-frame trajectories
+  cannot hold a 1 + 10 window); report notes the different K per environment and why.
+- After training: hand over T0-vs-T2 latent-error curves + divergence tables for the epoch-10 and epoch-3 groups before any re-runs.
+
+## Queue state 2026-11-09 17:30 (see `scripts/server/queue.sh status`)
+GPU 4: T2 s0 (running, 3 h 43 min/epoch, ends ≈ 11-11 00:00) → evals e10+e3 → T0 s2 → Wall T0 + wall probe → T2 s2 → planning (T0 s0/s2, T2 s0/s2, Wall T0) → final figures (waits for GPU 5)
+GPU 5: T2 s1 (running, ends ≈ 11-11 01:30) → evals → T3 s0 → Wall T2 → T1 s0 → planning (T0 s1, T2 s1, T1, T3, Wall T2)
+Expected end of training ≈ 2026-11-13, planning ≈ 2026-11-14.
