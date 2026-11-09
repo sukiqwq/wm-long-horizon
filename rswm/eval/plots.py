@@ -83,7 +83,11 @@ def plot_curves(runs: Dict[str, Dict[str, np.ndarray]], out: Path) -> None:
         ax.margins(x=0.08)
     for ax in list(axes.flat)[len(panels):]:
         ax.axis("off")
-    handles, lbls = axes.flat[0].get_legend_handles_labels()
+    handles, lbls = [], []
+    for ax in axes.flat:  # one legend for the figure: every variant once, plus the floor line if any panel has it
+        for h, l in zip(*ax.get_legend_handles_labels()):
+            if l not in lbls:
+                handles.append(h); lbls.append(l)
     fig.legend(handles, lbls, loc="lower center", ncol=min(len(lbls), 5), frameon=False, fontsize=9, bbox_to_anchor=(0.5, -0.01))
     fig.suptitle("Open-loop rollout error vs. step (mean ± std over trajectories × seeds)", fontsize=11)
     fig.tight_layout(rect=(0, 0.04, 1, 0.97))

@@ -1,0 +1,4 @@
+# T3: perturbation injection — one-step teacher forcing with Gaussian noise on the input latents.
+name: t3_perturb
+noise_std: 0.1                 # relative to the batch std of the visual latents (DINOv2 patch tokens: std ≈ 2.5)
+noise_on: visual_proprio       # visual | visual_proprio (action channels are never perturbed)

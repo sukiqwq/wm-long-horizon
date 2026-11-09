@@ -11,6 +11,7 @@ below lives in `rswm/compat.py` (or env vars) and is applied by every rswm entry
 | 4 | `DATASET_DIR` is set from `RSWM_DATA_DIR` | dino_wm `conf/env/*.yaml` interpolate `${oc.env:DATASET_DIR}` | `paths.export_env_defaults` |
 | 5 | Hydra search-path plugin appends `third_party/dino_wm/conf` | reuse upstream config groups without copying them; `hydra.job.chdir=true` restores the cwd behaviour the upstream Trainer relies on (Hydra ≥ 1.2 defaults to no chdir) | `hydra_plugins/rswm_searchpath`, `configs/train.yaml` |
 | 6 | `Trainer.val` wrapped in `torch.no_grad()` (subclass `RswmTrainer`) | upstream validates with autograd enabled; at batch 32 the decoder's graph OOMs a 48 GB A6000 right after the training epoch (val it 3/67, 44 GB allocated). No backward happens in `val`, so results are unchanged | `rswm/train.py` |
+| 7 | `RswmTrainer` (T1/T2/T3): `cfg.num_pred` is set to K while upstream `__init__` builds datasets + model, then reset to 1 (`model.num_pred = 1`, `hydra.yaml` re-written) | dino_wm sizes a training slice as `num_hist + num_pred` frames; unroll objectives need `num_hist + K`. The model stays a one-step predictor for plan.py / eval. `train`/`val` are replaced for these objectives (loss from `rswm.objectives.compute_loss`, same optimiser steps, upstream `openloop_rollout` kept; no sample plots) | `rswm/train.py` |
 
 ## mujoco-py (site-packages, not the submodule)
 `scripts/setup_mujoco.sh` patches `mujoco_py/builder.py` (backup `builder.py.orig`) so that
