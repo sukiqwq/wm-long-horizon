@@ -77,3 +77,10 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   kept the ≤ 10 h cap for T0. GPU 4 runner restarted (seed 0 relaunched; the partial `0_r2000e2` dir is dead); GPU 5 queue
   picks up the new config automatically.
 - _results pending_
+
+## 2026-11-09 — Phase 1: rollout evaluation pipeline (rswm/eval/rollout.py + metrics.py)
+- CPU smoke run on the authors' Push-T checkpoint, `split=valid n_traj=2 horizon=5`: 43 s, all outputs written
+  (`outputs/eval_smoke/`). Step-1 numbers: latent MSE 0.040, PSNR 35.1 dB (decoder ceiling 40.1), psnr_gain +6.6 dB, LPIPS 0.008.
+- Conventions fixed in notes/interfaces.md: images are in [-1, 1] after dino_wm's transform (mapped to [0, 1] for pixel metrics);
+  horizons are model steps (×5 raw steps); Push-T eval set = train rollouts ≥ 1000 with ≥ 211 raw steps (50 of 202).
+- Queued: authors' checkpoint on `valid` (h20, 14 traj) and `train`-heldout (h40, 50 traj) on GPU 5; our T0 seed 0 eval on GPU 4 after training.
