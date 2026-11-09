@@ -1,18 +1,18 @@
 # @package _global_
 # Fixed training budget for EVERY Push-T variant of the final matrix (notes/TODO.md "Final scope"):
-# first 2000 expert rollouts (≈210 k train slices at num_hist 3 + num_pred 1, frameskip 5), 2 epochs, batch 32.
-# T0 takes ≈3.7 h on one A6000 (1.0 s/it); the ≤10 h cap per run leaves ≈2.7× headroom for T1/T2 (K=10).
+# first 1000 expert rollouts (105 323 train slices at num_hist 3 + num_pred 1, frameskip 5), 10 epochs, batch 32.
+# T0 takes ≈ 9 h on one A6000 (3292 it/epoch × 1.0 s/it); decided 2026-11-09 (10 epochs requested, ≤ 10 h cap kept for T0).
 #   python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_budget training.seed=0
 defaults:
   - override /env: pusht
 
-tag: _r2000e2
+tag: _r1000e10
 
 env:
   dataset:
-    n_rollout: 2000
+    n_rollout: 1000
 
 training:
-  epochs: 2
+  epochs: 10
   batch_size: 32
   save_every_x_epoch: 1

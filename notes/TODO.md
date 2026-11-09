@@ -19,7 +19,7 @@
 
 ## Final scope (decided 2026-11-09; supersedes the matrix in PROJECT_BRIEF §4 and the Phase 2–4 lists below)
 Push-T main matrix, 8 runs, every run ≤ 10 h on one A6000, all with `experiment=pusht_budget`
-(first 2000 rollouts, 2 epochs, batch 32; T0 ≈ 3.7 h):
+(first 1000 rollouts, 10 epochs, batch 32; T0 ≈ 9 h; changed from 2000×2 on 2026-11-09):
 
 | variant | seeds | runs | role |
 |---|---|---|---|
