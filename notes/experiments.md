@@ -123,3 +123,23 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   0.043 rad angle, R² ≥ 0.994; never-fitted check set 1000–1019: 3.8 px / 0.045 rad. Applied to the two reference evals:
   position error valid h1/5/10/20 = 4.4 / 8.5 / 18.2 / 30.3 px (floor on true latents 4.7), train-heldout h1/5/10/20/40 =
   3.4 / 6.3 / 9.5 / 11.8 / 37.9 px (floor 1.7). Push-T positions are in the 512 px world frame; the T block is ≈ 100 px wide.
+
+## 2026-11-09 — Push-T T0 seeds 0/1 done (`experiment=pusht_budget`, 1000 rollouts × 10 epochs, A6000)
+- 55 min/epoch, 9.5 h per run; train/val loss per epoch (seed 0): 0.616/0.172, 0.090/0.152, 0.076/0.147, 0.069/0.143, 0.065/0.140,
+  0.061/0.139, 0.058/0.139, 0.056/0.137, 0.054/0.136, 0.053/0.135 (seed 1 within ±0.002) — val loss still creeping down at epoch 10.
+- rollout eval (train-heldout h40 n50, pooled over the 2 seeds; `outputs/figures/pusht_t0_vs_author/`):
+
+| variant | latent MSE h1 / 5 / 10 / 20 / 40 | PSNR h1 / 20 | psnr gain h5 | state pos h1 / 20 (px) | divergence c=5 |
+|---|---|---|---|---|---|
+| T0 r1000e10 (2 seeds) | 0.077 / 0.207 / 0.645 / 1.23 / 0.97 | 30.7 / 21.8 | −2.2 dB | 8 / 67 | 8.9 ± 0.4 |
+| authors (100 ep, all data) | 0.037 / 0.059 / 0.105 / 0.34 / 0.56 | 44.9 / 27.9 | +4.9 dB | 3 / 12 | 13.4 ± 1.7 |
+
+- reading: with the budget the baseline is clearly under-trained relative to the authors' model (2× step-1 error, 3.6× at step 20,
+  decoded frames fall below the repeat-last-frame baseline around step 5), and seeds differ a lot in action sensitivity
+  (seed 0: 1.7 at h20; seed 1: 0.09) → the 3-seed design is needed. Everything is relative T0-vs-T2 under the same budget.
+- Wall 1-epoch throughput (`env=wall`, full 1920 rollouts, batch 32): 30 min/epoch incl. 2 min validation, train 1.19 / val 0.34.
+  Wall trajectories are 50 raw steps = 10 frame-skipped frames, so a K=10 unroll window (1 + 10 frames) does not fit: Wall T2 needs
+  K ≤ 8 (K=5 → 6-frame windows, 21 slices per trajectory). Proposal: `experiment=wall_budget` = full data, 6 epochs (T0 ≈ 3 h), K=5.
+- **T2 cost on Push-T**: 7.1 s/it, 1886 it/epoch → 3 h 43 min per epoch (T0: 55 min), 16.4 GiB peak → **≈ 37 h per 10-epoch run**
+  (seeds 0 and 1 running since 11:04 / 12:33; epoch-1 loss 1.235 / 0.684 and 1.236 / 0.642). Over the 10 h cap; checkpoints are saved
+  every epoch, so an equal-wall-clock variant (epoch-3 checkpoint ≈ 11 h) can be evaluated from the same runs with `epoch=3`.
