@@ -78,6 +78,13 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
   cannot hold a 1 + 10 window); report notes the different K per environment and why.
 - After training: hand over T0-vs-T2 latent-error curves + divergence tables for the epoch-10 and epoch-3 groups before any re-runs.
 
+## Queue state 2026-11-11 17:45 UTC (see `scripts/server/queue.sh status`)
+Done: T0 s0/s1/s2, T2 s0/s1, T3 s0, Wall T0 (+ wall probe), Wall T2, all with e10+e3 evals and probes. No failures.
+GPU 4: T2 s2 (running, epoch 2, ends ≈ 11-13 01:30 UTC) → evals → planning (T0 s0/s2, T2 s0/s2, Wall T0) → final figures (waits for GPU 5)
+GPU 5: T1 s0 (running, epoch 1, 6.4 s/it, ends ≈ 11-13 01:00 UTC) → evals → planning (T0 s1, T2 s1, T1, T3, Wall T2)
+Preliminary comparison written to notes/experiments.md (2026-11-11 entry); figures in `outputs/figures/prelim_*`.
+Open decision (user): T2 looks collapsed/action-insensitive on Push-T — re-run with a weaker consistency term / no stop-grad / smaller K, or report as is?
+
 ## Queue state 2026-11-09 17:30 (see `scripts/server/queue.sh status`)
 GPU 4: T2 s0 (running, 3 h 43 min/epoch, ends ≈ 11-11 00:00) → evals e10+e3 → T0 s2 → Wall T0 + wall probe → T2 s2 → planning (T0 s0/s2, T2 s0/s2, Wall T0) → final figures (waits for GPU 5)
 GPU 5: T2 s1 (running, ends ≈ 11-11 01:30) → evals → T3 s0 → Wall T2 → T1 s0 → planning (T0 s1, T2 s1, T1, T3, Wall T2)

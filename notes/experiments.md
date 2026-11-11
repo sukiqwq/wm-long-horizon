@@ -148,3 +148,37 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - 10 epochs kept for all Push-T runs; each run is evaluated at epoch 10 and epoch 3 (`epoch=3` → `eval/train_h40_n50_e3/`).
 - Wall budget fixed: `configs/experiment/wall_budget.yaml` (all rollouts, 6 epochs, num_hist 1, K = 5 / k_offset 2 for T2).
 - Queues rewritten (see TODO.md); final `rswm.eval.plots` jobs produce `outputs/figures/{pusht_e10,pusht_e3,wall_e10,wall_e3}/`.
+
+## 2026-11-11 — preliminary Push-T / Wall results (T0 ×3, T2 ×2, T3 ×1, Wall T0/T2; T2 s2 and T1 s0 still training)
+- Wall-clock of the finished runs on an A6000: T0 9.5 h, T2 37.5 h, T3 11.2 h (Push-T, 10 epochs); Wall T0 1 h 38 min,
+  Wall T2 2 h 25 min (6 epochs, K=5). T2 s2 (GPU 4) and T1 s0 (GPU 5, 6.4 s/it ≈ 3 h 20 min/epoch) end ≈ 2026-11-13 01:30 UTC.
+- T2 training/validation loss (its own multi-step objective, not comparable to T0's one-step loss), seeds 0 / 1: val minimum at
+  epoch 3 (0.538 / 0.529), then rising to 0.653 / 0.59 at epoch 10 while train loss keeps falling (0.297 → 0.205): T2 overfits
+  the 1000-rollout set after epoch 3.
+- Preliminary figures (CPU, `outputs/figures/prelim_{pusht_elatest,pusht_e3,wall_elatest,wall_e3}/`; the final ones with T2 s2
+  and T1 are produced by the queue). Push-T, train-heldout set, h40 n50, pooled over seeds:
+
+| group | variant | latent MSE h1 / 5 / 10 / 20 / 40 | state pos h1 / 20 (px) | action sens h20 | div. c=3 / 5 / 10 (τ from T0) |
+|---|---|---|---|---|---|
+| epoch 10 | T0 (3 seeds) | 0.079 / 0.19 / 0.82 / 1.38 / 1.24 | 8 / 78 | 0.82 ± 2.0 | 6.4 / 9.0 / 11.9 |
+| epoch 10 | T2 (2 seeds) | 0.187 / 0.29 / 0.81 / 1.46 / 1.24 | 35 / 147 | 0.008 | 4.3 / 9.0 / 10.5 |
+| epoch 10 | T3 (1 seed) | 0.079 / 0.12 / 0.59 / 0.93 / 0.45 | 10 / 45 | 0.17 | 7.2 / 9.0 / 16.6 |
+| epoch 3 | T0 (3 seeds) | 0.097 / 0.26 / 0.78 / 1.35 / 1.22 | 9 / 84 | 0.11 | 6.2 / 9.0 / 12.5 |
+| epoch 3 | T2 (2 seeds) | 0.215 / 0.32 / 0.64 / 1.29 / 1.17 | 46 / 115 | 0.001 | 3.1 / 9.0 / 14.3 |
+| epoch 3 | T3 (1 seed) | 0.100 / 0.17 / 0.69 / 1.66 / 1.25 | 10 / 108 | 0.05 | 9.0 / 9.0 / 13.0 |
+
+- Reading (Push-T): **T2 does not improve long-horizon latent error over T0 under this budget**. Its step-1 error is 2.4× T0's
+  (0.19 vs 0.08) and the curves meet T0's from step ≈ 10 on; the only clear gain is a much smaller spread over seeds/trajectories.
+  Two symptoms point at a collapsed, action-insensitive predictor: action sensitivity ≈ 0.01 at every horizon (T0: 0.1–1.7,
+  authors' model: 1.3) and the probe position error at step 1 is already 35 px (T0: 8 px). The consistency target (stop-grad short
+  branch) seems to pull the long branch towards a trajectory-average latent. Per seed the T2 numbers are tight (s0/s1 state pos
+  h20 = 144 / 149 px; T0 seeds 44 / 90 / 101 px), so this is not a seed effect. The epoch-3 checkpoints (T2's val-loss minimum)
+  show the same picture with a slightly lower h10–h40 MSE but worse h1.
+- T3 (input noise) is the best single run at epoch 10 on every metric (h20 MSE 0.93, state pos 45 px, PSNR gain stays ≥ 2 dB),
+  but with one seed it sits inside T0's seed range on state error (T0 s0 = 44 px), so it is suggestive, not established; at epoch 3
+  it is indistinguishable from T0.
+- Wall (valid, h8, one seed each, K=5): epoch 6: T0 latent MSE h1/8 = 0.028 / 0.095, T2 = 0.062 / 0.122; divergence c=3 T0 6.7
+  (50 % never) vs T2 4.1 (20 % never); state pos h8 10.3 vs 10.7 px; action sensitivity T0 0.87 vs T2 0.60. Epoch 3: T2 catches up
+  at h8 (0.143 vs 0.162) and has better SSIM/PSNR gain, but the ordering at h1 is the same. Wall errors are tiny for both
+  (PSNR ≥ 36 dB), so the environment barely discriminates.
+- Everything is a relative comparison under the same budget (T0 under-trained vs the authors' model, see 2026-11-09 entry).
