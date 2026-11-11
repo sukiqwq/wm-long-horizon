@@ -190,7 +190,7 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   frames whose short-branch step count m ≥ 5. With K = 10, k_offset = 5 the overlap has m = 1..5, so **only the last
   overlap frame (m = 5, long branch step 10) carries the consistency loss**. Model, K, unroll loss, branch structure,
   short branch from the real context with stop-grad, decoder losses and budget are unchanged.
-- `objective=t4_noise_consistency` (`t4_noise_consistency.py`): T3's noise (0.1 × latent std on visual+proprio) + all T2-v2
+- `objective=t4_noise_consistency` (`t4_noise_consistency.py`; **cut by the user 2026-11-11, code kept, never run**): T3's noise (0.1 × latent std on visual+proprio) + all T2-v2
   settings. Choice made: the noise is added to the real context window fed to the long branch (the predictor inputs, as
   in T3); targets, decoder losses and the stop-grad short branch stay clean; validation is noise-free.
 - Monitoring: `train_unroll_loss`, `train_consistency_loss` (unweighted), `train_consistency_lambda` and the val terms are

@@ -83,7 +83,7 @@ Done: T0 s0/s1/s2, T2 s0/s1, T3 s0, Wall T0 (+ wall probe), Wall T2, all with e1
 GPU 4: T2 s2 (running, epoch 2, ends ≈ 11-13 01:30 UTC) → evals → planning (T0 s0/s2, T2 s0/s2, Wall T0) → final figures (waits for GPU 5)
 GPU 5: T1 s0 (running, epoch 1, 6.4 s/it, ends ≈ 11-13 01:00 UTC) → evals → planning (T0 s1, T2 s1, T1, T3, Wall T2)
 Preliminary comparison written to notes/experiments.md (2026-11-11 entry); figures in `outputs/figures/prelim_*`.
-User decision 2026-11-11: add T2-v2 (`objective=t2v2_consistency`: λ 0.1, warm-up 2+1 epochs, consistency only on short-branch steps m ≥ 5) and T4 (`t4_noise_consistency` = T3 noise + T2-v2); per-epoch monitor + suspected-collapse check at epoch 3, no early stop. Smoke on PointMaze first (`scripts/server/smoke_v2.sh`), then queue on Push-T with `experiment=pusht_budget`.
+User decision 2026-11-11: add T2-v2 (`objective=t2v2_consistency`: λ 0.1, warm-up 2+1 epochs, consistency only on short-branch steps m ≥ 5) (T4 = T3 noise + T2-v2 was implemented but **cut by the user on 2026-11-11 — not run**); per-epoch monitor + suspected-collapse check at epoch 3, no early stop. Smoke on PointMaze first (`scripts/server/smoke_v2.sh`), then queue on Push-T with `experiment=pusht_budget`.
 
 ## Queue state 2026-11-09 17:30 (see `scripts/server/queue.sh status`)
 GPU 4: T2 s0 (running, 3 h 43 min/epoch, ends ≈ 11-11 00:00) → evals e10+e3 → T0 s2 → Wall T0 + wall probe → T2 s2 → planning (T0 s0/s2, T2 s0/s2, Wall T0) → final figures (waits for GPU 5)
