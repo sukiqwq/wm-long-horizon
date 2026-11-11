@@ -32,7 +32,7 @@ def consistency_loss(model, z: torch.Tensor, act: torch.Tensor, preds_a, K: int,
     return model.emb_criterion(za, zb.detach() if stop_grad else zb)
 
 
-def compute_loss(model, obs, act, cfg, train: bool = True) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+def compute_loss(model, obs, act, cfg, train: bool = True, t_epoch: float | None = None) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
     o = cfg.objective
     K, k_off = int(o.K), int(o.k_offset)
     z = model.encode(obs, act)

@@ -43,14 +43,17 @@ def predict_next(model, seq: torch.Tensor, act_next: torch.Tensor, checkpoint: b
     return z_pred, z_new
 
 
-def unroll(model, z: torch.Tensor, act: torch.Tensor, n_ctx_start: int, K: int, detach_every: int | None = None, checkpoint: bool = False):
+def unroll(model, z: torch.Tensor, act: torch.Tensor, n_ctx_start: int, K: int, detach_every: int | None = None, checkpoint: bool = False,
+           z_ctx: torch.Tensor | None = None):
     """Autoregressive unroll from the real context z[:, start : start + num_hist] for K steps using
     the real actions of the predicted frames. Returns the list of predictor outputs
     [(B, num_hist, N, D)] * K; output k predicts frames start+k+1 .. start+k+num_hist.
     `detach_every` = truncated BPTT: cut the gradient through the fed-back latent every n steps.
-    `checkpoint` = activation checkpointing of every predictor call (see predict_next)."""
+    `checkpoint` = activation checkpointing of every predictor call (see predict_next).
+    `z_ctx` (B, num_hist, N, D): optional replacement for the real context window fed to the predictor
+    (T4: perturbed context; targets elsewhere still come from the clean z)."""
     H = model.num_hist
-    seq = z[:, n_ctx_start : n_ctx_start + H]
+    seq = z[:, n_ctx_start : n_ctx_start + H] if z_ctx is None else z_ctx
     preds = []
     for k in range(K):
         next_frame = n_ctx_start + H + k

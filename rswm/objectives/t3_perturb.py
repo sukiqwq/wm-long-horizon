@@ -25,7 +25,7 @@ def perturb(model, z_src: torch.Tensor, noise_std: float, noise_on: str = "visua
     return z_src + noise * mask
 
 
-def compute_loss(model, obs, act, cfg, train: bool = True) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+def compute_loss(model, obs, act, cfg, train: bool = True, t_epoch: float | None = None) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
     """train=False (validation) evaluates the clean one-step loss, i.e. the same quantity as T0."""
     o = cfg.objective
     H = model.num_hist

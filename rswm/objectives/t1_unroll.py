@@ -21,11 +21,12 @@ def step_weights(K: int, kind: str = "uniform", decay: float = 0.9, device=None)
     return w / w.sum()
 
 
-def unroll_loss(model, z: torch.Tensor, act: torch.Tensor, K: int, weights: torch.Tensor, detach_every=None, prefix: str = "", checkpoint: bool = False):
+def unroll_loss(model, z: torch.Tensor, act: torch.Tensor, K: int, weights: torch.Tensor, detach_every=None, prefix: str = "", checkpoint: bool = False,
+                z_ctx: torch.Tensor | None = None):
     """Weighted sum over the K unroll steps of dino_wm's z_loss between the predictor output of step k
     (frames k+1 .. k+num_hist, the last of which is the fully autoregressive one) and the real latents."""
     H = model.num_hist
-    preds = unroll(model, z, act, 0, K, detach_every, checkpoint)
+    preds = unroll(model, z, act, 0, K, detach_every, checkpoint, z_ctx=z_ctx)
     comps: Dict[str, torch.Tensor] = {}
     total = torch.zeros((), device=z.device)
     for k, z_pred in enumerate(preds):
@@ -40,7 +41,7 @@ def unroll_loss(model, z: torch.Tensor, act: torch.Tensor, K: int, weights: torc
     return total, comps, preds
 
 
-def compute_loss(model, obs, act, cfg, train: bool = True) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+def compute_loss(model, obs, act, cfg, train: bool = True, t_epoch: float | None = None) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
     o = cfg.objective
     z = model.encode(obs, act)
     w = step_weights(int(o.K), o.get("weights", "uniform"), float(o.get("decay", 0.9)), z.device)

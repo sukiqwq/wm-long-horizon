@@ -1,0 +1,20 @@
+# T2-v2: T2 with three changes to the consistency term only (2026-11-11); see rswm/objectives/t2v2_consistency.py.
+name: t2v2_consistency
+K: 10
+k_offset: 5            # overlap = K - k_offset = 5 frames (short branch steps m = 1..5)
+lambda: 0.1            # 1/10 of T2's λ = 1.0
+warmup:
+  zero_epochs: 2       # λ = 0 in epochs 1-2
+  ramp_epochs: 1       # linear 0 -> λ inside epoch 3, constant from epoch 4 on
+min_short_steps: 5     # consistency only on overlap frames with short-branch steps m >= 5 (K=10/k_offset=5: the last frame only)
+stop_grad: true
+weights: uniform
+decay: 0.9
+detach_every: null
+checkpoint: true
+monitor:               # per-epoch validation monitor (rswm/eval/monitor.py), logged as mon_* and in the train log
+  every_epoch: true
+  n_traj: 20
+  horizon: 10
+  batch_size: 10
+  probe: ${paths.output_dir}/probes/${env.name}_e0/probe.pt   # missing file -> state error skipped with a warning

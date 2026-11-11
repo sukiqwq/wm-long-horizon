@@ -76,10 +76,12 @@ def _trainer_cls():
             self.logs_update({f"{phase}_{k}": [v.mean().item()] for k, v in components.items()})
 
         def _train_objective(self):
-            for data in tqdm(self.dataloaders["train"], desc=f"Epoch {self.epoch} Train"):
+            n_batches = max(len(self.dataloaders["train"]), 1)
+            for i, data in enumerate(tqdm(self.dataloaders["train"], desc=f"Epoch {self.epoch} Train")):
                 obs, act, _ = data
                 self.model.train()
-                loss, comps = objectives.compute_loss(self.model, obs, act, self.cfg, train=True)
+                t_epoch = (self.epoch - 1) + i / n_batches  # continuous training time for scheduled objectives (T2-v2 / T4)
+                loss, comps = objectives.compute_loss(self.model, obs, act, self.cfg, train=True, t_epoch=t_epoch)
                 self._step_optimizers(loss)
                 self._log_components(loss, comps, "train")
             if torch.cuda.is_available():
@@ -96,8 +98,36 @@ def _trainer_cls():
             self.accelerator.wait_for_everyone()
             for data in tqdm(self.dataloaders["valid"], desc=f"Epoch {self.epoch} Valid"):
                 obs, act, _ = data
-                loss, comps = objectives.compute_loss(self.model, obs, act, self.cfg, train=False)
+                loss, comps = objectives.compute_loss(self.model, obs, act, self.cfg, train=False, t_epoch=float(self.epoch))
                 self._log_components(loss, comps, "val")
+            self._monitor_epoch()
+
+        # ---- per-epoch collapse monitor (objective.monitor.every_epoch; T2-v2 / T4) --------------------
+        def _monitor_epoch(self):
+            mon = self.cfg.objective.get("monitor")
+            if not mon or not mon.get("every_epoch", False) or not self.accelerator.is_main_process:
+                return
+            from rswm.eval.monitor import format_monitor, monitor_validation
+
+            probe = mon.get("probe")
+            if probe and not os.path.exists(str(probe)):
+                log.warning(f"monitor: probe {probe} not found; state error skipped")
+                probe = None
+            m = monitor_validation(self.model, self.val_traj_dset, int(self.cfg.num_hist), int(self.cfg.frameskip),
+                                   int(mon.get("horizon", 10)), int(mon.get("n_traj", 20)), probe, str(self.device),
+                                   int(mon.get("batch_size", 10)))
+            log.info(f"Epoch {self.epoch} monitor (valid) " + format_monitor(m))
+            self.logs_update({f"mon_{k}": [v] for k, v in m.items() if k not in ("n_traj", "horizon")})
+
+        def logs_flash(self, step):
+            if self.cfg.objective.name in objectives.CONSISTENCY_OBJECTIVES:  # unroll and consistency terms, separately
+                parts = []
+                for k in ("train_unroll_loss", "train_consistency_loss", "train_consistency_lambda", "val_unroll_loss", "val_consistency_loss"):
+                    if k in self.epoch_log:
+                        count, total = self.epoch_log[k]
+                        parts.append(f"{k}={total / count:.4f}")
+                log.info(f"Epoch {self.epoch} components: " + "  ".join(parts))
+            return super().logs_flash(step)
 
     return RswmTrainer
 

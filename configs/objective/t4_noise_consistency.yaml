@@ -1,0 +1,22 @@
+# T4: T3's input-noise parameters + all of T2-v2's settings (2026-11-11); see rswm/objectives/t4_noise_consistency.py.
+name: t4_noise_consistency
+noise_std: 0.1                 # T3
+noise_on: visual_proprio       # T3
+K: 10                          # ---- everything below = T2-v2 ----
+k_offset: 5
+lambda: 0.1
+warmup:
+  zero_epochs: 2
+  ramp_epochs: 1
+min_short_steps: 5
+stop_grad: true
+weights: uniform
+decay: 0.9
+detach_every: null
+checkpoint: true
+monitor:
+  every_epoch: true
+  n_traj: 20
+  horizon: 10
+  batch_size: 10
+  probe: ${paths.output_dir}/probes/${env.name}_e0/probe.pt
