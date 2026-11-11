@@ -80,7 +80,7 @@ def _trainer_cls():
             for i, data in enumerate(tqdm(self.dataloaders["train"], desc=f"Epoch {self.epoch} Train")):
                 obs, act, _ = data
                 self.model.train()
-                t_epoch = (self.epoch - 1) + i / n_batches  # continuous training time for scheduled objectives (T2-v2 / T4)
+                t_epoch = (self.epoch - 1) + i / n_batches  # continuous training time for scheduled objectives (T2-v2)
                 loss, comps = objectives.compute_loss(self.model, obs, act, self.cfg, train=True, t_epoch=t_epoch)
                 self._step_optimizers(loss)
                 self._log_components(loss, comps, "train")
@@ -102,7 +102,7 @@ def _trainer_cls():
                 self._log_components(loss, comps, "val")
             self._monitor_epoch()
 
-        # ---- per-epoch collapse monitor (objective.monitor.every_epoch; T2-v2 / T4) --------------------
+        # ---- per-epoch collapse monitor (objective.monitor.every_epoch; T2-v2) --------------------
         def _monitor_epoch(self):
             mon = self.cfg.objective.get("monitor")
             if not mon or not mon.get("every_epoch", False) or not self.accelerator.is_main_process:

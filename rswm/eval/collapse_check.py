@@ -1,5 +1,5 @@
 """Suspected-collapse check on a finished rollout evaluation (rule of 2026-11-11, applied to the epoch-3
-checkpoint of T2-v2 / T4): the run is flagged "suspected collapse" when
+checkpoint of T2-v2): the run is flagged "suspected collapse" when
 
     action sensitivity at h=<asens_h>  <  asens_min   (default 0.3)
 or  probe position error at h=1       >  pos_factor × T0's mean h=1 error   (default 2×)

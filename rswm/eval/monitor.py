@@ -1,4 +1,4 @@
-"""Per-epoch collapse monitor for the training loop (T2-v2 / T4): on a fixed set of validation trajectories,
+"""Per-epoch collapse monitor for the training loop (T2-v2): on a fixed set of validation trajectories,
 roll the model out `horizon` steps and report the action sensitivity (metrics.action_sensitivity, foreign actions
 from the previous trajectory of the set) and the probe position error at h=1 (and h=horizon) — the two quantities
 that exposed T2's collapse (action sensitivity ≈ 0.01, 35 px at step 1). Same conventions as rswm.eval.rollout

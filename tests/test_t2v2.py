@@ -1,4 +1,4 @@
-"""T2-v2 / T4 objectives (λ/10, warm-up schedule, min_short_steps) and the suspected-collapse check."""
+"""T2-v2 objective (λ/10, warm-up schedule, min_short_steps) and the suspected-collapse check."""
 import json
 
 import torch
@@ -76,21 +76,6 @@ def test_v2_min_short_steps_uses_only_late_overlap_frames():
         assert False, "min_short_steps > overlap must fail"
     except ValueError:
         pass
-
-
-def test_t4_equals_v2_without_noise_and_noise_only_on_context_inputs():
-    m, (obs, act) = FakeWM(), make_batch(F=2 + 6)
-    cfg0 = cfg_for("t4_noise_consistency", noise_std=0.0, **V2)
-    cfg1 = cfg_for("t4_noise_consistency", noise_std=0.5, **V2)
-    l_v2, c_v2 = objectives.compute_loss(m, obs, act, cfg_for("t2v2_consistency", **V2), t_epoch=5.0)
-    l_0, _ = objectives.compute_loss(m, obs, act, cfg0, t_epoch=5.0)
-    assert torch.allclose(l_v2, l_0)
-    l_1, c_1 = objectives.compute_loss(m, obs, act, cfg1, t_epoch=5.0)
-    assert not torch.allclose(l_1, l_v2)                                   # noise changes the training loss
-    l_val, _ = objectives.compute_loss(m, obs, act, cfg1, train=False, t_epoch=5.0)
-    assert torch.allclose(l_val, l_v2)                                      # validation is clean
-    assert objectives.window_pred_frames(cfg1) == 6
-    l_1.backward(); assert m.lin.weight.grad is not None
 
 
 def _write_eval(tmp_path, asens, pos1):

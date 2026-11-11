@@ -48,7 +48,7 @@ def overlap_steps(K: int, k_offset: int, min_short_steps: int) -> list:
 def consistency_loss(model, z: torch.Tensor, act: torch.Tensor, preds_a, K: int, k_offset: int, stop_grad: bool = True,
                      checkpoint: bool = False, min_short_steps: int = 1) -> torch.Tensor:
     """As T2's consistency loss, restricted to the overlap frames selected by overlap_steps(). Branch B is
-    always unrolled from the clean real context at k_offset (also for T4)."""
+    always unrolled from the clean real context at k_offset."""
     js = overlap_steps(K, k_offset, min_short_steps)
     m = K - k_offset
     if stop_grad:
@@ -63,8 +63,8 @@ def consistency_loss(model, z: torch.Tensor, act: torch.Tensor, preds_a, K: int,
 
 def compute_loss_with_ctx(model, obs, act, cfg, train: bool = True, t_epoch: Optional[float] = None,
                           z_ctx_fn=None) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
-    """Shared body of T2-v2 and T4. z_ctx_fn(model, z_ctx_clean) -> perturbed context for the long branch
-    (T4, training only); None = clean context (T2-v2)."""
+    """Body of T2-v2. z_ctx_fn(model, z_ctx_clean) -> replacement context for the long branch (training only);
+    None = clean context (always, since the noise variant T4 was cut on 2026-11-11)."""
     o = cfg.objective
     K, k_off = int(o.K), int(o.k_offset)
     wu = o.get("warmup", {}) or {}
