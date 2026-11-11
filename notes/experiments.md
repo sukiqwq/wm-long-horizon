@@ -182,3 +182,26 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   at h8 (0.143 vs 0.162) and has better SSIM/PSNR gain, but the ordering at h1 is the same. Wall errors are tiny for both
   (PSNR ≥ 36 dB), so the environment barely discriminates.
 - Everything is a relative comparison under the same budget (T0 under-trained vs the authors' model, see 2026-11-09 entry).
+
+## 2026-11-11 — T2-v2 and T4 designed (user decision after the T2 collapse), smoke-tested on PointMaze
+- `objective=t2v2_consistency` (`rswm/objectives/t2v2_consistency.py`, `configs/objective/t2v2_consistency.yaml`): T2 with
+  three changes to the consistency term only — (1) λ = 0.1 (T2's λ was 1.0); (2) warm-up: λ = 0 in epochs 1–2, linear 0 → λ
+  inside epoch 3 (continuous time t = epoch − 1 + batch/n_batches), constant from epoch 4; (3) consistency only on overlap
+  frames whose short-branch step count m ≥ 5. With K = 10, k_offset = 5 the overlap has m = 1..5, so **only the last
+  overlap frame (m = 5, long branch step 10) carries the consistency loss**. Model, K, unroll loss, branch structure,
+  short branch from the real context with stop-grad, decoder losses and budget are unchanged.
+- `objective=t4_noise_consistency` (`t4_noise_consistency.py`): T3's noise (0.1 × latent std on visual+proprio) + all T2-v2
+  settings. Choice made: the noise is added to the real context window fed to the long branch (the predictor inputs, as
+  in T3); targets, decoder losses and the stop-grad short branch stay clean; validation is noise-free.
+- Monitoring: `train_unroll_loss`, `train_consistency_loss` (unweighted), `train_consistency_lambda` and the val terms are
+  logged separately (wandb + one "components:" line per epoch in the train log). `rswm/eval/monitor.py` runs at every
+  epoch end on the first 20 validation trajectories (horizon 10): action sensitivity (h1/5/10) and probe position error
+  at h1/h10 → "monitor (valid)" line in the log and `mon_*` wandb keys. The probe is `outputs/probes/<env>_e0/probe.pt`
+  (PointMaze probe fitted 2026-11-11 from the authors' checkpoint for the smoke test).
+- Suspected-collapse rule (`rswm/eval/collapse_check.py`, applied to the epoch-3 eval after rollout + probe): flag when
+  action_sens h20 < 0.3 or state_pos h1 > 2 × T0's mean h1 error (T0 epoch-3 group: 9.47 px → limit 18.9 px). The run is
+  never stopped; the verdict goes to `<eval_dir>/collapse_check.json` and one line in this file. Caveat: T0's own epoch-3
+  action sensitivity at h20 is 0.11 (seeds 0.02–0.20), i.e. T0 itself would trip the 0.3 rule; the position criterion is
+  the discriminative one (T2 collapsed: 46 px vs T0 9.5 px).
+- Unit tests: `tests/test_t2v2.py` (7 tests: schedule, overlap selection, v2 == T2 with full overlap and λ, warm-up,
+  min_short_steps, T4 == v2 without noise / clean validation, collapse check); 25 tests pass.
