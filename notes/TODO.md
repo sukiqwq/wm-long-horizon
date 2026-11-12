@@ -84,8 +84,8 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
 - [x] E2 implemented: `encoder=e2_dino_ctrl` (rswm/models/e2_dino_ctrl.py, notes/e2_design.md), residual penalty in
   `objectives.compute_loss`, per-epoch monitor (rel residual, latent frame variance, action sens, probe h1) for every
   objective; `objective=t0_onestep` registered for the rswm loop (E2+T0). Transfer test: `encoder=e2_frozen
-  encoder.from_run=<E2 run>` (rswm/models/e2_frozen.py). 30 unit tests pass. — [ ] PointMaze smoke
-  (`scripts/server/smoke_e2.sh`, GPU 5, started 2026-11-12 02:55 UTC): E2+T0 → transfer → E2+T1 → E2+T2-v2.
+  encoder.from_run=<E2 run>` (rswm/models/e2_frozen.py). 31 unit tests pass. — [x] PointMaze smoke
+  (`scripts/server/smoke_e2.sh`, GPU 5, 2026-11-12 02:55–04:04 UTC): E2+T0 → transfer → E2+T1 → E2+T2-v2 all passed (experiments.md).
 - [x] Gated queues (`scripts/server/e2_chain.sh`, decisions in `outputs/server_logs/decisions/`, verdicts appended to
   experiments.md; no early stop):
   GPU 4: (T2 s2 evals) → E2+T0 s0 → gate(T1 e10) E2+T1 | E2+T3 → transfer(E2 encoder of that run) → E2+T0 s1 → planning → figures

@@ -234,3 +234,22 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - PointMaze smoke of E2 (`scripts/server/smoke_e2.sh`, GPU 5 shared with the T1 run, started 02:55 UTC): E2+T0 batch 16:
   1.55 s/it (E0+T0 smoke: 1.0 s/it → ≈ 1.5× as designed), peak 14.6 GiB; epoch 1 train/val rel residual 0.009 / 0.004,
   penalty 3e-4; monitor OK. _(rest of the smoke: see the next entry)_
+
+## 2026-11-12 — E2 PointMaze smoke passed (`scripts/server/smoke_e2.sh`, GPU 5 shared with the T1 run, 02:55–04:04 UTC)
+| step | epochs | s/it (batch 16) | peak GiB | rel residual (train / val, last epoch) | eval latent MSE h1/5/10 | notes |
+|---|---|---|---|---|---|---|
+| E2+T0 | 2 | 1.55 (E0+T0: 1.0) | 14.6 | 0.004 / 0.004 | 1.70 / 1.79 / 2.13 | checkpoint holds `encoder: DinoV2CtrlEncoder`; probe fitted on E2 latents (val 0.10) |
+| transfer(E2+T0) | 1 | ≈ E0+T0 | – | (frozen) | 2.09 / 2.22 / 2.50 | frozen encoder re-loaded in a fresh process; loss 2.33 / 2.04 ≈ E2+T0 epoch 1 (2.39 / 2.05) |
+| E2+T1 | 1 | 7.3 (E0+T1: ≈ 7.8) | 11.9 | 0.041 / 0.018 | 2.62 / 2.81 / 2.81 | unroll objectives: no measurable E2 overhead (predictor unroll dominates) |
+| E2+T2-v2 | 3 | ≈ E0+T2-v2 | 11.9 | 0.018 / 0.014 (val 0.012 → 0.030 → 0.014) | 1.98 / 2.02 / 2.02 | λ 0 → 0 → 0.049 as scheduled; components logged incl. residual terms |
+- First attempt died at the checkpoint check: a pickled E2 encoder needs `dinov2.*` importable (torch.hub adds the repo to
+  sys.path only while `hub.load` runs) → `compat.ensure_dinov2_importable()` (called by `setup_upstream` and by the E2 module);
+  unit test with a fresh subprocess added (`tests/test_e2.py`, 7 tests; 31 pass). Smoke resumed from the saved E2+T0 run.
+- Memory: 11.9 GiB at batch 16 for the unroll objectives → ≈ 24 GiB at batch 32 on Push-T (E0+T2 peak was 16.4 GiB); fits
+  without `encoder.checkpoint`. Expected Push-T cost: E2+T0 ≈ 14 h, E2+T1 ≈ 35 h, E2+T2-v2 ≈ 40 h.
+- ρ = 1.0 kept: the residual stayed ≤ 4 % in every smoke run (multi-step objectives move it faster than T0: 0.04 vs 0.009 after
+  one epoch); H5's 10 % bound is checked on Push-T. All four smoke evals are flagged by the 0.3 action-sensitivity rule exactly
+  like the E0 smokes (40-rollout PointMaze, 1–3 epochs: not diagnostic), the position criterion never fires.
+- Queues are armed: GPU 4 reaches `e2_chain.sh train_eval e2_dino_ctrl t0_onestep 0` after the T2 s2 evals (T2 s2 at epoch 5,
+  4.4 h/epoch on the loaded node → ≈ 11-13 06:00 UTC); GPU 5 reaches `train_eval e0_dino t2v2_consistency 0` after the T1
+  evals (T1 at epoch 4, 3.35 h/epoch → ≈ 11-13 02:00 UTC).
