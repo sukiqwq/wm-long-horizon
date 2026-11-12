@@ -61,5 +61,21 @@ def setup_upstream(mujoco_stubs: bool = True) -> None:
     paths.export_env_defaults()
     set_torch_load_compat()
     add_upstream_to_path()
+    ensure_dinov2_importable()
     if mujoco_stubs:
         install_mujoco_stubs()
+
+
+def ensure_dinov2_importable() -> None:
+    """Make torch.hub's cached DINOv2 repo importable as `dinov2` (patches.md #8). torch.hub.load adds it to sys.path
+    only while it runs; a checkpoint that pickles a DINOv2 module (E2 encoders, `model.train_encoder=true`) needs
+    `dinov2.models.vision_transformer` resolvable before torch.load. No-op when the hub cache is absent."""
+    import sys
+
+    try:
+        import torch
+    except ImportError:
+        return
+    hub = os.path.join(torch.hub.get_dir(), "facebookresearch_dinov2_main")
+    if os.path.isdir(hub) and hub not in sys.path:
+        sys.path.append(hub)

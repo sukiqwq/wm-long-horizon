@@ -147,11 +147,14 @@ def run(cfg: DictConfig) -> Dict[str, object]:
     bs = int(cfg.batch_size)
 
     # pass 1: true latents of every window (needed for action sensitivity across trajectories) ----
-    z_true_vis, z_true_pro = [], []
+    z_true_vis, z_true_pro, rel_res = [], [], []
     for b in range(0, n, bs):
         obs = {k: v[b : b + bs].to(device).float() for k, v in obs_all.items()}
         z = model.encode_obs(obs)
         z_true_vis.append(z["visual"].half().cpu()); z_true_pro.append(z["proprio"].cpu())
+        r = getattr(model.encoder, "last_rel_residual", None)  # E2 (and frozen E2): ‖Δ‖/‖z_dino‖ of this batch
+        if r is not None:
+            rel_res.append(float(r))
     z_true_vis, z_true_pro = torch.cat(z_true_vis), torch.cat(z_true_pro)  # (n, n_frames, N, E), (n, n_frames, P)
     perm = torch.roll(torch.arange(n), shifts=1)  # partner trajectory for action sensitivity
 
@@ -208,6 +211,8 @@ def run(cfg: DictConfig) -> Dict[str, object]:
                                            "frac_never": float((d > H).float().mean()), "tau": c * ref}
         curves_t[f"divergence_step_c{c}"] = d
     summary["tau_ref_step1_mse"] = ref
+    if rel_res:
+        summary["rel_residual"] = {"mean": float(np.mean(rel_res)), "n_batches": len(rel_res)}
     summary["meta"] = {"run_dir": str(cfg.run_dir), "epoch": ckpt_epoch, "env": str(train_cfg.env.name), "split": cfg.split,
                        "n_traj": n, "traj_idx": traj_idx, "num_hist": n_ctx, "frameskip": fs, "horizon": H,
                        "start": int(cfg.start), "seconds": round(time.time() - t0, 1)}

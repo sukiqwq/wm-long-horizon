@@ -69,6 +69,13 @@ model:
 
 debug: False
 
+monitor:              # per-epoch collapse monitor (rswm/eval/monitor.py); objective.monitor (T2-v2) takes precedence.
+  every_epoch: false  # encoder/e2_dino_ctrl.yaml switches it on for every objective
+  n_traj: 20
+  horizon: 10
+  batch_size: 10
+  probe: ${paths.output_dir}/probes/${env.name}_e0/probe.pt
+
 plan_settings:
   plan_cfg_path: null
   planner: ['gd', 'cem']

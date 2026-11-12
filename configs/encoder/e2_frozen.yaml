@@ -1,0 +1,13 @@
+# @package _global_
+# Transfer test (plan 2026-11-11 §3): the frozen encoder of a finished E2 run under a fresh T0 predictor.
+#   python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_budget training.seed=0 \
+#       encoder=e2_frozen encoder.from_run=<abs E2 run dir> encoder_tag=e2frozen_<tag>
+# Set encoder_tag on the command line so the output dir says which E2 run the encoder came from.
+encoder_tag: e2_frozen
+encoder:
+  _target_: rswm.models.e2_frozen.FrozenEncoderFromRun
+  from_run: ???
+  epoch: latest
+
+model:
+  train_encoder: False

@@ -78,7 +78,26 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
   cannot hold a 1 + 10 window); report notes the different K per environment and why.
 - After training: hand over T0-vs-T2 latent-error curves + divergence tables for the epoch-10 and epoch-3 groups before any re-runs.
 
-## Queue state 2026-11-11 17:45 UTC (see `scripts/server/queue.sh status`)
+## Plan 2026-11-11 evening (user; supersedes every earlier queue arrangement) — implemented 2026-11-12
+- **Deadlines**: progress presentation before 2026-11-18 (research question, data so far, why continue). Data cut-off
+  **2026-11-17 12:00 UTC**; later results are marked pending; unfinished runs are evaluated at epoch 3 and flagged.
+- [x] E2 implemented: `encoder=e2_dino_ctrl` (rswm/models/e2_dino_ctrl.py, notes/e2_design.md), residual penalty in
+  `objectives.compute_loss`, per-epoch monitor (rel residual, latent frame variance, action sens, probe h1) for every
+  objective; `objective=t0_onestep` registered for the rswm loop (E2+T0). Transfer test: `encoder=e2_frozen
+  encoder.from_run=<E2 run>` (rswm/models/e2_frozen.py). 30 unit tests pass. — [ ] PointMaze smoke
+  (`scripts/server/smoke_e2.sh`, GPU 5, started 2026-11-12 02:55 UTC): E2+T0 → transfer → E2+T1 → E2+T2-v2.
+- [x] Gated queues (`scripts/server/e2_chain.sh`, decisions in `outputs/server_logs/decisions/`, verdicts appended to
+  experiments.md; no early stop):
+  GPU 4: (T2 s2 evals) → E2+T0 s0 → gate(T1 e10) E2+T1 | E2+T3 → transfer(E2 encoder of that run) → E2+T0 s1 → planning → figures
+  GPU 5: (T1 evals) → E0+T2-v2 s0 → gate(E0+T2-v2 e3) E2+T2-v2 | E2+T3 → transfer → planning
+  Gate rule = collapse_check: action_sens h20 < 0.3 or h1 pos err > 2 × T0 ⇒ fallback. Caveat: T0's own seeds have
+  action_sens 0.09–1.7 at h20, so the 0.3 threshold can trip without a collapse (T3 s0: 0.17, flagged).
+- [x] notes/hypotheses.md (H1, H3 verified; H2, H4–H7 pending), notes/presentation_data.md (4-number rows, appended
+  automatically by the chain; `python -m rswm.eval.report`).
+- [ ] presentation figures: `rswm/eval/presentation.py` → `outputs/figures/presentation/` (daily from 11-13)
+- [ ] 11-17 12:00 UTC: freeze the tables, evaluate unfinished runs at epoch 3, write verdicts into hypotheses.md
+
+## Queue state 2026-11-11 17:45 UTC (superseded by the plan above) (see `scripts/server/queue.sh status`)
 Done: T0 s0/s1/s2, T2 s0/s1, T3 s0, Wall T0 (+ wall probe), Wall T2, all with e10+e3 evals and probes. No failures.
 GPU 4: T2 s2 (running, epoch 2, ends ≈ 11-13 01:30 UTC) → evals → planning (T0 s0/s2, T2 s0/s2, Wall T0) → final figures (waits for GPU 5)
 GPU 5: T1 s0 (running, epoch 1, 6.4 s/it, ends ≈ 11-13 01:00 UTC) → evals → planning (T0 s1, T2 s1, T1, T3, Wall T2)

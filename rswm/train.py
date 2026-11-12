@@ -4,9 +4,9 @@
     python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_budget training.seed=0
     python -m rswm.train env=pusht objective=t2_consistency experiment=pusht_budget training.seed=0
 
-`RswmTrainer` subclasses dino_wm's Trainer. T0 (objective=t0_onestep) runs the unmodified upstream
-loop; T1/T2/T3 replace the per-batch loss by rswm.objectives.compute_loss and feed the trainer
-windows of num_hist + K frames. Everything else (datasets, model, optimisers, checkpoints, wandb,
+`RswmTrainer` subclasses dino_wm's Trainer. E0+T0 (objective=t0_onestep, frozen encoder) runs the unmodified
+upstream loop; T1/T2/T3 (and T0 on a trainable encoder, E2) replace the per-batch loss by
+rswm.objectives.compute_loss and feed the trainer windows of num_hist + K frames. Everything else (datasets, model, optimisers, checkpoints, wandb,
 open-loop rollout validation) is upstream's. Deviations are listed in notes/dino_wm_patches.md.
 """
 import os
@@ -102,9 +102,9 @@ def _trainer_cls():
                 self._log_components(loss, comps, "val")
             self._monitor_epoch()
 
-        # ---- per-epoch collapse monitor (objective.monitor.every_epoch; T2-v2) --------------------
+        # ---- per-epoch collapse monitor (objective.monitor or top-level monitor; T2-v2, E2) -------------
         def _monitor_epoch(self):
-            mon = self.cfg.objective.get("monitor")
+            mon = self.cfg.objective.get("monitor") or self.cfg.get("monitor")
             if not mon or not mon.get("every_epoch", False) or not self.accelerator.is_main_process:
                 return
             from rswm.eval.monitor import format_monitor, monitor_validation
@@ -120,12 +120,16 @@ def _trainer_cls():
             self.logs_update({f"mon_{k}": [v] for k, v in m.items() if k not in ("n_traj", "horizon")})
 
         def logs_flash(self, step):
+            keys = []
             if self.cfg.objective.name in objectives.CONSISTENCY_OBJECTIVES:  # unroll and consistency terms, separately
-                parts = []
-                for k in ("train_unroll_loss", "train_consistency_loss", "train_consistency_lambda", "val_unroll_loss", "val_consistency_loss"):
-                    if k in self.epoch_log:
-                        count, total = self.epoch_log[k]
-                        parts.append(f"{k}={total / count:.4f}")
+                keys += ["train_unroll_loss", "train_consistency_loss", "train_consistency_lambda", "val_unroll_loss", "val_consistency_loss"]
+            keys += ["train_residual_penalty", "train_rel_residual", "val_rel_residual"]  # E2 only
+            parts = []
+            for k in keys:
+                if k in self.epoch_log:
+                    count, total = self.epoch_log[k]
+                    parts.append(f"{k}={total / count:.4f}")
+            if parts:
                 log.info(f"Epoch {self.epoch} components: " + "  ".join(parts))
             return super().logs_flash(step)
 

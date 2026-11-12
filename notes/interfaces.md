@@ -8,7 +8,7 @@ Status: **draft from Phase 0** — edit freely, then both of us commit to it.
   against these normalised images, so pixel metrics map both sides back to [0, 1] with `(x + 1) / 2`
   (`rswm.eval.rollout.to_unit`). `obs["proprio"]` `(B, T, P)` z-scored.
 - Encoder output `z_visual`: `(B, T, N, E)` with `N = 196` patches (14×14 grid for 224 px
-  input, DINOv2 ViT-S/14) and `E = 384`. E1 must produce the same `(N, E)` shape.
+  input, DINOv2 ViT-S/14) and `E = 384`. E1 must produce the same `(N, E)` shape (E1 cut; E2 = `rswm/models/e2_dino_ctrl.py` keeps it: z = z_dino + Δ, same (N, E) = (256, 384)).
 - Predictor token = concat along the feature dim (`concat_dim=1`):
   `[z_visual (384) | proprio_emb (10) | action_emb (10)]` → `D = 404`, tiled over all N patches.
   `VWorldModel.separate_emb(z)` splits it back.

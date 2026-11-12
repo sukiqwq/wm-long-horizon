@@ -1,0 +1,28 @@
+# @package _global_
+# E2: frozen DINOv2 ViT-S/14 + ControlNet-style zero-initialised bypass (notes/e2_design.md, 2026-11-12).
+# `encoder` is instantiated by dino_wm, so it may only contain constructor args (rswm/models/e2_dino_ctrl.py).
+# z = z_dino + Δ with Δ = W_zero(g(x_mid)); g = trainable copy of the last n_bypass_blocks blocks; Δ = 0 at step 0.
+# Loss = objective loss (unchanged) + rho * mean(Δ²)/mean(z_dino²)  (added in rswm.objectives.compute_loss).
+# Works with every objective (t0_onestep, t1_unroll, t2v2_consistency, t3_perturb); T0 then runs through
+# RswmTrainer's own loop instead of the upstream one (same loss, patches.md #8).
+encoder_tag: e2_dino_ctrl
+encoder:
+  _target_: rswm.models.e2_dino_ctrl.DinoV2CtrlEncoder
+  name: "dinov2_vits14"
+  feature_key: "x_norm_patchtokens"
+  n_bypass_blocks: 3
+  rho: 1.0              # residual penalty weight (rho * r², r = ‖Δ‖/‖z_dino‖); tuned on the PointMaze smoke
+  checkpoint: false     # activation checkpointing of the bypass blocks (set true if the unroll objectives run out of memory)
+
+model:
+  train_encoder: True   # dino_wm then builds encoder_optimizer (Adam, training.encoder_lr) and saves `encoder`
+
+training:
+  encoder_lr: 1.0e-4    # bypass + W_zero (upstream's 1e-6 was meant for full DINOv2 fine-tuning)
+
+monitor:                # per-epoch collapse monitor for every objective on E2 (rswm/eval/monitor.py)
+  every_epoch: true
+  n_traj: 20
+  horizon: 10
+  batch_size: 10
+  probe: ${paths.output_dir}/probes/${env.name}_e0/probe.pt   # E0 probe: exact at step 0 (Δ = 0), a proxy once Δ grows

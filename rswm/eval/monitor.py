@@ -1,4 +1,4 @@
-"""Per-epoch collapse monitor for the training loop (T2-v2): on a fixed set of validation trajectories,
+"""Per-epoch collapse monitor for the training loop (T2-v2, E2): on a fixed set of validation trajectories,
 roll the model out `horizon` steps and report the action sensitivity (metrics.action_sensitivity, foreign actions
 from the previous trajectory of the set) and the probe position error at h=1 (and h=horizon) — the two quantities
 that exposed T2's collapse (action sensitivity ≈ 0.01, 35 px at step 1). Same conventions as rswm.eval.rollout
@@ -6,7 +6,11 @@ that exposed T2's collapse (action sensitivity ≈ 0.01, 35 px at step 1). Same 
 
     monitor_validation(model, dset, num_hist, frameskip, horizon=10, n_traj=20, probe_path=None, device, batch_size)
         -> {"action_sens_h1": .., "action_sens_h5": .., "action_sens_h<H>": .., "state_pos_h1": .., "state_pos_h<H>": ..,
-            "state_pos_floor_h1": .., "n_traj": n, "horizon": H}   (state keys only when a probe is given and found)
+            "state_pos_floor_h1": .., "latent_frame_var": .., ["rel_residual": ..,] "n_traj": n, "horizon": H}
+           (state keys only when a probe is given and found; rel_residual only for E2 encoders)
+    latent_frame_var: variance of the real-frame visual latents across the frames of a trajectory, averaged over
+    trajectories, tokens and channels (E2 design §5: a trainable encoder can collapse all frames to one vector;
+    this tends to 0 then. E0's value is the reference since its latents never change).
 """
 from __future__ import annotations
 
@@ -51,6 +55,8 @@ def monitor_validation(model, dset, num_hist: int, frameskip: int, horizon: int 
         obs = {k: v[b : b + batch_size].to(device).float() for k, v in obs_all.items()}
         z_true.append(model.encode_obs(obs)["visual"].cpu())
     z_true_t = torch.cat(z_true)                                   # (n, n_frames, N, E)
+    latent_frame_var = z_true_t.float().var(dim=1, unbiased=False).mean().item()
+    rel_residual = getattr(getattr(model, "encoder", None), "last_rel_residual", None)
 
     sens, z_pred = [], []
     for b in range(0, n, batch_size):
@@ -68,6 +74,9 @@ def monitor_validation(model, dset, num_hist: int, frameskip: int, horizon: int 
     out: Dict[str, float] = {"n_traj": float(n), "horizon": float(horizon)}
     for h in sorted({1, min(5, horizon), horizon}):
         out[f"action_sens_h{h}"] = sens_t[:, h - 1].mean().item()
+    out["latent_frame_var"] = latent_frame_var
+    if rel_residual is not None:
+        out["rel_residual"] = float(rel_residual)
 
     probe = _probe(probe_path, device)
     if probe is not None:
@@ -87,5 +96,5 @@ def monitor_validation(model, dset, num_hist: int, frameskip: int, horizon: int 
 
 
 def format_monitor(m: Dict[str, float]) -> str:
-    keys = [k for k in m if k.startswith("action_sens") or k.startswith("state_pos")]
+    keys = [k for k in m if k.startswith(("action_sens", "state_pos", "latent_frame_var", "rel_residual"))]
     return f"n={int(m['n_traj'])} h={int(m['horizon'])}: " + "  ".join(f"{k}={m[k]:.4g}" for k in keys)

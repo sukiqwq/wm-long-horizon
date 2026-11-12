@@ -204,3 +204,33 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   the discriminative one (T2 collapsed: 46 px vs T0 9.5 px).
 - Unit tests: `tests/test_t2v2.py` (7 tests: schedule, overlap selection, v2 == T2 with full overlap and λ, warm-up,
   min_short_steps, T4 == v2 without noise / clean validation, collapse check); 25 tests pass.
+- collapse check E0+T3 s0 elatest: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.166 (min 0.3), state_pos h1 = 9.63 px (limit 2.0 x T0 8.27 = 16.5); reasons: action_sens h20 = 0.166 < 0.3
+- collapse check E0+T3 s0 e3: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0455 (min 0.3), state_pos h1 = 9.78 px (limit 2.0 x T0 9.47 = 18.9); reasons: action_sens h20 = 0.0455 < 0.3
+
+## 2026-11-12 — plan of 2026-11-11 implemented: E2 bypass encoder, transfer test, gated queues, hypotheses, presentation data
+- **E2** (`encoder=e2_dino_ctrl`, `rswm/models/e2_dino_ctrl.py`, design in notes/e2_design.md): frozen DINOv2 ViT-S/14 +
+  trainable copy of its last 3 blocks (+ final norm) fed from block 9's output, zero-initialised linear W_zero, z = z_dino + Δ.
+  At step 0 z == E0's latent exactly (unit test, atol 1e-6). Trainable: bypass 5.3 M params + W_zero; DINOv2 itself frozen and
+  run under no_grad. Loss = objective loss + ρ · mean(Δ²)/mean(z_dino²) (ρ = 1.0; = ρ r² with r = ‖Δ‖/‖z_dino‖), added in
+  `rswm.objectives.compute_loss` for every objective; `training.encoder_lr = 1e-4` (Adam, upstream's encoder optimiser).
+  T0 on E2 runs through `objectives.t0_onestep` in RswmTrainer's loop (same loss as upstream `forward`; E0+T0 unchanged).
+  Per-epoch monitor for every objective on E2: action sensitivity, probe h1/h10 (E0 probe = exact at step 0, proxy later),
+  latent cross-frame variance, rel residual. `rswm.eval.rollout` records `rel_residual` (mean over the eval batches) in metrics.json.
+- **Transfer test** (`encoder=e2_frozen encoder.from_run=<E2 run> encoder_tag=e2frozen_<src>`, `rswm/models/e2_frozen.py`):
+  the pickled E2 encoder of the source checkpoint, frozen, under a fresh T0 predictor with `experiment=pusht_budget`.
+- Unit tests: `tests/test_e2.py` (6; equality with E0 at init, gradient only into the bypass, penalty / rel-residual bookkeeping,
+  frozen re-load, t0_onestep == T3 without noise, penalty added in every objective); 30 tests pass.
+- **Queues rewritten** (`scripts/server/e2_chain.sh`; planning jobs moved behind the chain; final-figure jobs unchanged):
+  GPU 4: T2 s2 evals → E2+T0 s0 → gate(T1 e10) E2+T1 | E2+T3 → transfer(E2 run of that gate) → E2+T0 s1 → planning → figures;
+  GPU 5: T1 evals → E0+T2-v2 s0 → gate(E0+T2-v2 e3) E2+T2-v2 | E2+T3 → transfer → planning. Each chain step: train (resumable),
+  eval e10 + e3, probe (fitted on the run's own latents for E2, 400 trajectories as for the E0 probe; the source run's probe for
+  transfer runs), collapse check with the T0 refs of the same epoch group (verdict lines below), compact rows → notes/presentation_data.md.
+  Gate decisions are cached in `outputs/server_logs/decisions/<gate>.txt` and logged here. Caveat (also in hypotheses.md): the
+  gate's action-sensitivity threshold 0.3 is above T0's own seeds 1/2 (0.09 / 0.66 at h20) and T3 s0 (0.17), so "suspected
+  collapse" can fire without a T2-like collapse; the rule is applied as specified.
+- notes/hypotheses.md (H1, H3 verified; rest pending), notes/presentation_data.md (baseline rows), `rswm/eval/report.py`
+  (4-number rows), `rswm/eval/presentation.py` (fig1 error accumulation, fig2 h20 bars written to outputs/figures/presentation/;
+  fig3–5 appear once E2 / T2-v2 / transfer evals exist).
+- PointMaze smoke of E2 (`scripts/server/smoke_e2.sh`, GPU 5 shared with the T1 run, started 02:55 UTC): E2+T0 batch 16:
+  1.55 s/it (E0+T0 smoke: 1.0 s/it → ≈ 1.5× as designed), peak 14.6 GiB; epoch 1 train/val rel residual 0.009 / 0.004,
+  penalty 3e-4; monitor OK. _(rest of the smoke: see the next entry)_

@@ -3,7 +3,8 @@
 Does rollout-aware training (multi-step unroll, overlapping-trajectory consistency) reduce
 error accumulation in latent world models, and does the answer depend on the encoder?
 Architecture is fixed to [DINO-WM](https://github.com/gaoyuezhou/dino_wm) (pinned submodule);
-we only vary the **training objective** (T0–T3) and the **encoder** (E0 frozen DINOv2, E1 trained CNN).
+we only vary the **training objective** (T0–T3, T2-v2) and the **encoder** (E0 frozen DINOv2; E2 = frozen DINOv2 +
+zero-initialised trainable bypass, `notes/e2_design.md`; E1 was cut).
 Full spec: [PROJECT_BRIEF.md](PROJECT_BRIEF.md). Task list: [notes/TODO.md](notes/TODO.md).
 
 ## Layout
