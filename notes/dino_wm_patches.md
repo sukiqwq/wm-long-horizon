@@ -27,3 +27,12 @@ implements rollout/prepare/sample_random_init_goal_states/eval_state/update_env.
 contexts on WSL2 every worker deadlocks in `dxgkio_wait_sync_obj`. `scripts/upstream.py plan` swaps
 `env.venv.SubprocVectorEnv` for `rswm.serial_venv.SerialVectorEnv` (same API, same process) when
 `RSWM_SERIAL_VENV=1`. Results are identical (same env code, deterministic seeds); only wall-clock differs.
+
+## 9. Decoder loss in the rswm loop includes `decoder_loss_pred` (found 2026-11-13 by the K = 1 twin check)
+`VWorldModel.forward` computes `decoder_loss_pred` (reconstruction of the detached one-step prediction) but adds
+only `decoder_loss_reconstructed` to the total loss. `rswm.objectives.common.decoder_losses` returns the sum of both,
+so every rswm-loop run (T1, T2, T2-v2, T3, all E2 runs, and T0 through `t0_onestep`) trains the decoder additionally
+on predicted latents. Both terms use detached latents → predictor, action/proprio encoders and every latent-space
+metric (latent MSE, probe, action sensitivity, divergence) are unaffected; only the decoder (pixel PSNR / LPIPS)
+differs from an upstream-loop run. Not changed, so that the runs stay comparable; the diagnostic
+`scripts/diag/unroll_k1_vs_t0.py` verifies that the rswm total equals the upstream total plus this term.

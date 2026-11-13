@@ -83,6 +83,8 @@ def decoder_losses(model, z: torch.Tensor, z_pred1: torch.Tensor, obs_visual: to
     comps["decoder_recon_loss_reconstructed"] = recon_rec
     comps["decoder_vq_loss_reconstructed"] = diff_rec
     comps["decoder_loss_reconstructed"] = recon_rec + model.decoder_latent_loss_weight * diff_rec
-    # dino_wm adds only the reconstruction term to the total loss (decoder_loss_pred is logged;
-    # it reaches the decoder through the detached pred latents in the same backward pass)
+    # Deviation from dino_wm (notes/dino_wm_patches.md #9): upstream's total loss adds only decoder_loss_reconstructed
+    # (decoder_loss_pred is computed and logged but not optimised); every rswm objective adds both. Both terms see
+    # detached latents, so only the decoder is affected (it also learns to decode predicted latents); the predictor
+    # and all latent-space metrics are identical. Kept as is since every rswm-loop run (T1/T2/T3/T2-v2/E2) used it.
     return comps["decoder_loss_pred"] + comps["decoder_loss_reconstructed"], comps

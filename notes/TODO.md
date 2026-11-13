@@ -95,6 +95,7 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
 - [x] notes/hypotheses.md (H1, H3 verified; H2, H4–H7 pending), notes/presentation_data.md (4-number rows, appended
   automatically by the chain; `python -m rswm.eval.report`).
 - [ ] presentation figures: `rswm/eval/presentation.py` → `outputs/figures/presentation/` (daily from 11-13; 11-13: fig1/2/4 written, fig3/5 wait for E2 runs)
+- [x] 11-13: unroll implementation audit (K=1 twin run bit-exact, alignment unit test, diag_unroll.png): no bug; H2 verdict written; notes/presentation_outline.md
 - [x] 11-13: T1 s0 + T2 s2 evaluated; T1 gate pre-computed → **E2+T3** (collapse_check.json in the T1 e10 eval dir, same thresholds as the gate; H2 不成立)
 - [ ] 11-17 12:00 UTC: freeze the tables, evaluate unfinished runs at epoch 3, write verdicts into hypotheses.md
 

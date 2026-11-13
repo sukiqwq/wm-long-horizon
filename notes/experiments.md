@@ -274,3 +274,35 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   08:00) → transfer. Everything lands before the 11-17 12:00 UTC cut-off if the node stays at this speed.
 - Presentation: `python -m rswm.eval.presentation` → fig1 (error accumulation, now with T1/T2 s2), fig2 (h20 bars), fig4 (E0+T1
   panel; E2+T1 will never exist → the panel stays E0-only, E2+T3 goes to fig3/H7); fig3/fig5 pending on E2 runs.
+
+## 2026-11-13 — Unroll implementation audit after the T1 collapse (user request; presentation prerequisite). Verdict: **no bug**
+1. **K = 1 twin training** (`scripts/diag/unroll_k1_vs_t0.py`, GPU 7, Push-T 150 rollouts = one epoch of 456 batches at batch 32,
+   same init / batches / dropout seeds): `objective=t1_unroll objective.K=1` against `objective=t0_onestep` (rswm loop) and
+   dino_wm's own `VWorldModel.forward` evaluated on the same parameters. Result: the one-step latent loss `z_loss` is
+   **bit-identical** on all 456 steps (max |Δ| = 0) for T0 vs K = 1 and for T0 vs upstream, and the predictor parameters of the
+   two trained copies are identical after 456 steps (max |Δ| = 0). The total losses differ by ≤ 1.5e-3 (relative; median 9e-5):
+   that is the decoder term only (non-deterministic conv kernels in the VQ-VAE path; the predictor is unaffected). Figure D of
+   `outputs/figures/presentation/diag_unroll.png`; csv in `outputs/pusht/e0_dino/t1_unroll/0_diag_k1/`.
+   Side finding (notes/dino_wm_patches.md #9): the rswm loop's total loss = upstream total + `decoder_loss_pred` (max |Δ| 2.4e-7
+   after subtracting it); that term sees detached latents, so it only trains the decoder on predicted latents — no effect on the
+   predictor or on any latent-space metric. Left unchanged (all rswm-loop runs used it).
+2. **Alignment unit test** `tests/test_objectives.py::test_unroll_step_k_uses_action_t_plus_k_and_target_z_t_plus_k_plus_1`
+   (recording predictor): at step k the window = real frames k..H−1 (with their own actions) + fed-back predictions carrying the
+   real action of the frame they stand for (a_{t+k}: the action channels of frame H+i are act[:, H+i]); the loss of step k
+   compares the predictor output with z[:, k+1 : k+1+H], whose last frame is z_{t+k+1}. Passes (32/32 tests with
+   `source scripts/mujoco_env.sh`; test_compat needs mujoco's LD_LIBRARY_PATH, unrelated).
+3. **Where the unroll loss goes** (`python -m rswm.eval.diag_unroll`, from the offline wandb histories via the new
+   `rswm/eval/wandb_offline.py` reader — the trainer logs epoch means of `train_unroll_loss_step{k}`):
+   | epoch 10, training latent MSE | T0 (3 seeds) | T3 | T1 s0 | T2 s0/s1/s2 |
+   |---|---|---|---|---|
+   | one-step / unroll step 1 | 0.0524–0.0527 | 0.0545 | 0.0955 | 0.116 / 0.121 / 0.121 |
+   | unroll steps 2–10 (mean) | — | — | 0.129 | 0.150 / 0.155 / 0.156 |
+   | unroll step 10 | — | — | 0.163 | 0.187 / 0.192 / 0.194 |
+   The step-1 loss of T1 stays 1.8 × T0's one-step loss at every epoch after the first (T2: 2.2 ×) and the curve along the
+   unroll is flat on a log scale (0.096 → 0.163 over 10 steps): the unroll objective trades one-step accuracy for a uniformly
+   mediocre fit of all 10 steps. Held-out (eval) latent MSE of T1 at h1/h10 = 0.164 / 0.506 vs training 0.096 / 0.163: the
+   train→held-out ratio is ≈ 2–3 × (T0: 0.052 → 0.08, 1.5 ×), so the multi-step fit generalises worse as well.
+   Caveat for the plots: one T1/T2 epoch = 1886 batches of 13-frame windows, one T0/T3 epoch = 3292 batches of 4-frame windows
+   (same 1000 rollouts): equal data, 57 % of the gradient steps.
+Conclusion: the implementation is correct; H2's failure is a property of the objective → hypotheses.md H2 = 不成立（多步 MSE
+目标在不确定的长程未来上收敛到均值预测，表现为动作不敏感）. GPU 5 queue untouched.
