@@ -215,30 +215,35 @@ def fig3(plt, runs, out, made, missing):
 
 
 def fig4(plt, runs, out, made, missing):
-    e0t1, e2t1 = group(runs, "E0", "T1"), group(runs, "E2", "T1")
+    """Left: the second E2 run of the T1 gate (E2+T1, or E2+T3 if T1 collapsed) against its E0 twin and E0+T0.
+    Right: E0+T2-v2's per-epoch monitor action sensitivity (the T2-v2 gate)."""
+    second = "T1" if group(runs, "E2", "T1") or not group(runs, "E2", "T3") else "T3"
+    e0, e2 = group(runs, "E0", second), group(runs, "E2", second)
     v2_dirs = sorted(paths.output_dir().glob("pusht/e0_dino/t2v2_consistency/*_r1000e10"))
     v2_logs = {d: parse_train_log(d) for d in v2_dirs}
     v2_logs = {d: l for d, l in v2_logs.items() if l.get("mon_action_sens_h10")}
-    if not e0t1 and not v2_logs:
-        missing.append("fig4: no E0+T1 / E2+T1 eval and no E0+T2-v2 train.log"); return
+    if not e0 and not v2_logs:
+        missing.append("fig4: no E0+T1 / E0+T3 eval and no E0+T2-v2 train.log"); return
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.2))
-    if e0t1:
-        band(axes[0], e0t1, "state_pos", SLOT["T1"], "E0+T1")
-    if e2t1:
-        band(axes[0], e2t1, "state_pos", SLOT["T1"], "E2+T1", ls="--")
+    fig.subplots_adjust(wspace=0.3)
+    if e0:
+        band(axes[0], e0, "state_pos", SLOT[second], f"E0+{second}")
+    if e2:
+        band(axes[0], e2, "state_pos", SLOT[second], f"E2+{second}", ls="--")
     band(axes[0], group(runs, "E0", "T0"), "state_pos", SLOT["T0"], "E0+T0")
-    finish(axes[0], "rollout step", "T-block position error (px)", "Multi-step unroll: frozen vs trainable representation")
+    what = "Multi-step unroll" if second == "T1" else "Noise injection (T1 gate fell back to T3)"
+    finish(axes[0], "rollout step", "T-block position error (px)", f"{what}: frozen vs trainable repr." + ("" if e2 else "\n(E2 run pending)"))
     for d, l in v2_logs.items():
         y = l["mon_action_sens_h10"]; axes[1].plot(np.arange(1, len(y) + 1), y, color=SLOT["T2-v2"], marker="o", ms=7,
                                                    label=f"E0+T2-v2 seed {d.name.split('_')[0]} (monitor, h=10)")
         if l.get("train_consistency_lambda"):
             lam = l["train_consistency_lambda"]
             axes[1].text(len(lam), y[-1], f" λ={lam[-1]:.2g}", fontsize=12, color=MUTED, va="bottom")
-    axes[1].axhline(0.3, color=REPEAT, ls=":", lw=1.5); axes[1].text(1, 0.3, "gate 0.3", va="bottom", fontsize=12, color=MUTED)
     if v2_logs:
+        axes[1].axhline(0.3, color=REPEAT, ls=":", lw=1.5); axes[1].text(1, 0.3, "gate 0.3", va="bottom", fontsize=12, color=MUTED)
         finish(axes[1], "epoch", "action sensitivity (validation, h=10)", "Does the fixed consistency term still collapse?")
     else:
-        axes[1].set_title("E0+T2-v2: pending", loc="left"); axes[1].axis("off")
+        axes[1].set_title("E0+T2-v2: pending (training)", loc="left"); axes[1].axis("off")
     save(fig, out, "fig4_e2_t1_and_t2v2.png", made)
 
 

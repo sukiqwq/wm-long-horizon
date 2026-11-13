@@ -1,23 +1,25 @@
 # Evaluation tables (full metrics; the report / status updates use only the compact table at the top)
 
-Updated 2026-11-12. Source: `<run_dir>/eval/<set>_e{3,latest}/metrics.json` (+ probe). Push-T budget = `experiment=pusht_budget`
+Updated 2026-11-13 (T1 s0 and T2 s2 added). Source: `<run_dir>/eval/<set>_e{3,latest}/metrics.json` (+ probe). Push-T budget = `experiment=pusht_budget`
 = first 1000 rollouts × 10 epochs, batch 32. Wall = `experiment=wall_budget` = all 1920 rollouts × 6 epochs, K = 5.
 Push-T eval set = train rollouts index ≥ 1000 with ≥ 211 raw steps (50 trajectories), horizon 40; Wall = valid, horizon 8, 50 trajectories.
 
 ## Compact table (epoch 10, Push-T; mean ± std over seeds)
 Columns: probe position error at h20 (px, 512-px world frame, T block ≈ 100 px); action sensitivity at h20;
 divergence step for c = 5 with τ = 5 × T0's mean step-1 latent MSE (0.394; same τ for every variant);
-relative residual norm (E2 only — E2 was never implemented, column empty).
+relative residual norm (E2 only; E2 runs are in training, column empty so far).
 
 | 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
 |---|---|---|---|---|
 | T0 (3 seeds) | 78 ± 30 px | 0.82 ± 0.83 | 9.0 ± 0.1 | — |
-| T2 (2 seeds) | 147 ± 3 px | 0.008 ± 0.004 | 9.0 ± 0.0 | — |
+| T1 (1 seed) | 104 px | 0.088 | 9.0 | — |
+| T2 (3 seeds) | 144 ± 4 px | 0.007 ± 0.004 | 8.5 ± 0.9 | — |
 | T3 (1 seed) | 45 px | 0.17 | 9.0 | — |
-| T1 (1 seed) | training | | | |
-| T2-v2 | not queued | | | |
+| T2-v2 (1 seed) | training (GPU 5, ends ≈ 11-14 16:00 UTC) | | | |
+| E2+T0 (1 seed) | training (GPU 4, ends ≈ 11-13 15:00 UTC) | | | |
 
-Per seed, epoch 10: T0 s0/s1/s2 position 44 / 90 / 101 px, action sens 1.71 / 0.09 / 0.66; T2 s0/s1 144 / 149 px, 0.011 / 0.006.
+Per seed, epoch 10: T0 s0/s1/s2 position 44 / 90 / 101 px, action sens 1.71 / 0.09 / 0.66; T2 s0/s1/s2 144 / 149 / 140 px,
+0.011 / 0.006 / 0.004. T1 s0 is flagged by the collapse rule on both criteria (h1 position 31.6 px vs T0 8.3; action sens 0.088).
 Note on the divergence column: every run crosses τ at step 9 (8.9–9.0 for all seeds, nobody "never"), because the latent error of all
 runs jumps between steps 8 and 10; c = 5 therefore does not separate the variants. c = 3 and c = 10 are in the group table below.
 
@@ -25,7 +27,8 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | env | variant | seed | budget | 训练时长 | eval 集 | 评测 epoch |
 |---|---|---|---|---|---|---|
 | Push-T | T0 one-step | 0, 1, 2 | 1000 rollouts × 10 ep | 9.5 h | train-heldout, h40, n50 | 10, 3 |
-| Push-T | T2 consistency | 0, 1 | 同上 | 37.5 h | 同上 | 10, 3 |
+| Push-T | T1 unroll | 0 | 同上 | 34.4 h（含 GPU 共享 / 停顿） | 同上 | 10, 3 |
+| Push-T | T2 consistency | 0, 1, 2 | 同上 | 37.5 h（s2 38.4 h） | 同上 | 10, 3 |
 | Push-T | T3 perturb | 0 | 同上 | 11.2 h | 同上 | 10, 3 |
 | Wall | T0 one-step | 0 | 1920 rollouts × 6 ep, K=5 | 1 h 38 | valid, h8, n50 | 6, 3 |
 | Wall | T2 consistency | 0 | 同上 | 2 h 25 | 同上 | 6, 3 |
@@ -39,6 +42,8 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | T0 s2 | 0.083 / 0.168 / 1.16 / 1.68 / 1.79 | 8.6 / 100.8 / 122.2 | 0.18 / 0.66 | −1.8 / +0.5 | 0.193 |
 | T2 s0 | 0.199 / 0.347 / 0.891 / 1.40 / 1.21 | 40.3 / 144.4 / 171.9 | 0.007 / 0.011 | −4.3 / +1.1 | 0.215 |
 | T2 s1 | 0.175 / 0.235 / 0.726 / 1.52 / 1.27 | 28.7 / 148.6 / 169.1 | 0.005 / 0.006 | −2.9 / +0.3 | 0.214 |
+| T2 s2 | 0.188 / 0.311 / 0.886 / 1.61 / 1.31 | 30.5 / 140.4 / 158.8 | 0.009 / 0.004 | −4.7 / +1.3 | 0.210 |
+| T1 s0 | 0.164 / 0.242 / 0.506 / 1.05 / 0.913 | 31.6 / 103.6 / 80.9 | 0.031 / 0.088 | −3.7 / +1.5 | 0.180 |
 | T3 s0 | 0.079 / 0.119 / 0.594 / 0.930 / 0.447 | 9.6 / 45.4 / 40.2 | 0.18 / 0.17 | −0.8 / +2.3 | 0.160 |
 | 作者 ckpt | 0.037 / 0.059 / 0.105 / 0.341 / 0.557 | 3.4 / 11.8 / 37.9 | 0.47 / 0.52 | +4.9 / +7.5 | 0.041 |
 
@@ -50,16 +55,20 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | T0 s2 | 0.103 / 0.234 / 0.636 / 1.02 / 0.813 | 8.6 / 75.0 / 84.5 | 0.14 / 0.11 | −1.7 / +2.6 | 0.159 |
 | T2 s0 | 0.219 / 0.350 / 0.715 / 1.30 / 1.16 | 52.5 / 115.2 / 141.7 | 0.001 / 0.001 | −4.5 / +0.8 | 0.214 |
 | T2 s1 | 0.212 / 0.294 / 0.562 / 1.28 / 1.19 | 40.0 / 114.4 / 172.1 | 0.001 / 0.001 | −3.7 / +1.0 | 0.203 |
+| T2 s2 | 0.202 / 0.306 / 0.739 / 1.40 / 1.49 | 26.2 / 102.1 / 171.3 | 0.006 / 0.014 | −2.8 / +1.3 | 0.200 |
+| T1 s0 | 0.197 / 0.277 / 0.786 / 1.39 / 1.20 | 24.9 / 134.2 / 130.2 | 0.021 / 0.009 | −3.4 / +0.7 | 0.214 |
 | T3 s0 | 0.100 / 0.165 / 0.689 / 1.66 / 1.25 | 9.8 / 107.5 / 119.2 | 0.12 / 0.05 | −1.2 / +1.5 | 0.217 |
 
 ## Push-T divergence step（按组汇总，τ = c × T0 组的 step-1 MSE；括号为 horizon 内未发散比例）
 | group | variant | c=3 | c=5 | c=10 |
 |---|---|---|---|---|
 | epoch 10 | T0 (3 seeds) | 6.4 | 9.0 | 11.9 (1 %) |
-| epoch 10 | T2 (2 seeds) | 4.3 | 9.0 | 10.5 |
+| epoch 10 | T1 (1 seed) | 4.6 | 9.0 | 14.1 |
+| epoch 10 | T2 (3 seeds) | 3.9 | 8.5 | 10.0 |
 | epoch 10 | T3 (1 seed) | 7.2 | 9.0 | 16.6 (2 %) |
 | epoch 3 | T0 (3 seeds) | 6.2 | 9.0 | 12.5 |
-| epoch 3 | T2 (2 seeds) | 3.1 | 9.0 | 14.3 |
+| epoch 3 | T1 (1 seed) | 6.5 | 9.0 | 12.9 |
+| epoch 3 | T2 (3 seeds) | 3.6 | 9.0 | 13.8 |
 | epoch 3 | T3 (1 seed) | 9.0 | 9.0 | 13.0 |
 
 ## Wall（valid，h8，n50，各 1 个 seed）

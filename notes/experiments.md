@@ -253,3 +253,24 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 - Queues are armed: GPU 4 reaches `e2_chain.sh train_eval e2_dino_ctrl t0_onestep 0` after the T2 s2 evals (T2 s2 at epoch 5,
   4.4 h/epoch on the loaded node → ≈ 11-13 06:00 UTC); GPU 5 reaches `train_eval e0_dino t2v2_consistency 0` after the T1
   evals (T1 at epoch 4, 3.35 h/epoch → ≈ 11-13 02:00 UTC).
+- collapse check T1 s0 e10 (gate): **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0875 (min 0.3), state_pos h1 = 31.6 px (limit 2.0 x T0 8.27 = 16.5); reasons: action_sens h20 = 0.0875 < 0.3; state_pos h1 = 31.6 > 2.0 x T0 8.27
+
+## 2026-11-13 — T1 s0 and T2 s2 finished; T1 gate → E2+T3; E2 chain started on both GPUs
+- Training ended 02:09 (T1 s0, started 11-11 15:46, 34.4 h: the GPU was shared with the E2 smoke for 1 h and both runs stalled
+  ≈ 10 min at 01:30 UTC when other users' jobs pushed the node into memory pressure — load 311, 12.9 GB swap, our trainers had
+  ≈ 1 GB swapped out; they recovered to 6.4 / 7.1 s/it by themselves, no restart) and 02:22 UTC (T2 s2, 38.4 h). Evals e10 + e3
+  + probe done by 02:50; full rows in eval_tables.md, compact rows in presentation_data.md.
+- **T1 s0 (e10)**: h20 position 104 px (T0 78 ± 30), action sens h20 0.088, h1 position 31.6 px = 3.8 × T0 (8.3), latent MSE
+  h1 0.164 (T0 0.08), h20 1.05 (T0 1.00 ± 0.3), divergence c=5 9.0. **Both gate criteria fire** (`collapse_check` written to the
+  e10 eval dir with the gate's thresholds, so `gate_decide t1` will reuse it): the unroll objective on the frozen representation
+  degrades one-step accuracy and action sensitivity much like T2, without the long-horizon gain → **H2 不成立**. The queue's T1
+  gate therefore picks **E2+T3 s0** as the second E2 run on GPU 4 (and the transfer test uses that encoder); H5b has no data, H7 gets some.
+- **T2 s2 (e10)**: 140 px / 0.004 / h1 30.5 px — same collapse as s0/s1. T2 over 3 seeds: 144 ± 4 px, 0.007 ± 0.004, divergence
+  c=5 8.5 ± 0.9 (H3 confirmed with 3 seeds).
+- Chain started: GPU 4 `train_eval e2_dino_ctrl t0_onestep 0` from 02:24 UTC — 3292 it/epoch (3+1-frame windows), 1.26 s/it,
+  34.5 GiB → ≈ 70 min/epoch, training ends ≈ 11-13 14:30 UTC, evals + E2 probe fit by ≈ 15:30, then E2+T3 s0 (≈ 11 h → 11-14
+  ≈ 03:00) → transfer(E2+T3) → E2+T0 s1. GPU 5 `train_eval e0_dino t2v2_consistency 0` from 02:50 UTC — 7.1 s/it, 3.7 h/epoch
+  → ends ≈ 11-14 16:00 UTC; the T2-v2 gate reads its e3 eval (produced after the full run) → E2+T2-v2 or E2+T3 (≈ 40 h → ≈ 11-16
+  08:00) → transfer. Everything lands before the 11-17 12:00 UTC cut-off if the node stays at this speed.
+- Presentation: `python -m rswm.eval.presentation` → fig1 (error accumulation, now with T1/T2 s2), fig2 (h20 bars), fig4 (E0+T1
+  panel; E2+T1 will never exist → the panel stays E0-only, E2+T3 goes to fig3/H7); fig3/fig5 pending on E2 runs.

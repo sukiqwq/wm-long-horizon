@@ -42,3 +42,23 @@ Figures: outputs/figures/presentation/ (rswm/eval/presentation.py). Hypotheses a
 | 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
 |---|---|---|---|---|
 | E0+T3 s0 (epoch 3) | 108 px | 0.045 | 9.0 | — |
+
+<!-- 2026-11-13 03:11 UTC; tau c=5 from T0 = 0.3938; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t1_unroll/0_r1000e10/eval/train_h40_n50_elatest -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E0+T1 s0 (epoch 10) | 104 px | 0.088 | 9.0 | — |
+
+<!-- 2026-11-13 03:11 UTC; tau c=5 from T0 = 0.4866; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t1_unroll/0_r1000e10/eval/train_h40_n50_e3 -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E0+T1 s0 (epoch 3) | 134 px | 0.009 | 9.0 | — |
+
+<!-- 2026-11-13 03:11 UTC; tau c=5 from T0 = 0.3938; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t2_consistency/0_r1000e10/eval/train_h40_n50_elatest,/home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t2_consistency/1_r1000e10/eval/train_h40_n50_elatest,/home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t2_consistency/2_r1000e10/eval/train_h40_n50_elatest -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E0+T2 s0-2 (epoch 10) | 144 ± 4 px | 0.007 ± 0.004 | 8.5 ± 0.9 | — |
+
+<!-- 2026-11-13 03:12 UTC; tau c=5 from T0 = 0.4866; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t2_consistency/0_r1000e10/eval/train_h40_n50_e3,/home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t2_consistency/1_r1000e10/eval/train_h40_n50_e3,/home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t2_consistency/2_r1000e10/eval/train_h40_n50_e3 -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E0+T2 s0-2 (epoch 3) | 111 ± 7 px | 0.005 ± 0.008 | 9.0 ± 0.0 | — |

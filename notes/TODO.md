@@ -34,11 +34,11 @@ K is fixed to 10 (no K ablation; say so in the report). Cut: E1, PointMaze exper
 Server rules: at most two GPUs at a time, jobs go through `scripts/server/queue.sh` so they outlive the session.
 
 ## Phase 2 — training objectives
-- [ ] T0 Push-T × 3 seeds (`experiment=pusht_budget`, running since 2026-11-09 01:08 on GPUs 4/5; evals + probe queued behind each run)
-- [x] T1 multi-step unroll implemented (`rswm/objectives/t1_unroll.py`, K = 10, uniform weights, activation checkpointing; smoke OK) — [ ] Push-T × 1 seed queued (GPU 5)
-- [x] T2 overlap consistency implemented (`t2_consistency.py`: K = 10, k_offset = 5, λ = 1, stop-grad on the short branch; smoke OK) — [ ] Push-T × 3 seeds queued (seed 0 next on GPU 4)
-- [x] T3 perturbation injection implemented (`t3_perturb.py`: Gaussian noise 0.1 × latent std on visual+proprio inputs; smoke OK) — [ ] Push-T × 1 seed queued (GPU 5)
-- [ ] Wall: 1-epoch throughput run → fix `experiment=wall_budget`; then T0, T2 × 1 seed
+- [x] T0 Push-T × 3 seeds (`experiment=pusht_budget`; e10 + e3 evals + probe done)
+- [x] T1 multi-step unroll implemented (`rswm/objectives/t1_unroll.py`, K = 10, uniform weights, activation checkpointing; smoke OK) — [x] Push-T × 1 seed done 2026-11-13 (collapsed by both gate criteria)
+- [x] T2 overlap consistency implemented (`t2_consistency.py`: K = 10, k_offset = 5, λ = 1, stop-grad on the short branch; smoke OK) — [x] Push-T × 3 seeds done 2026-11-13 (all collapsed, H3)
+- [x] T3 perturbation injection implemented (`t3_perturb.py`: Gaussian noise 0.1 × latent std on visual+proprio inputs; smoke OK) — [x] Push-T × 1 seed done
+- [x] Wall: 1-epoch throughput run → fix `experiment=wall_budget`; then T0, T2 × 1 seed
 
 ## Phase 3 — representation axis
 - cut (E1 dropped in the final scope)
@@ -94,7 +94,8 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
   action_sens 0.09–1.7 at h20, so the 0.3 threshold can trip without a collapse (T3 s0: 0.17, flagged).
 - [x] notes/hypotheses.md (H1, H3 verified; H2, H4–H7 pending), notes/presentation_data.md (4-number rows, appended
   automatically by the chain; `python -m rswm.eval.report`).
-- [ ] presentation figures: `rswm/eval/presentation.py` → `outputs/figures/presentation/` (daily from 11-13)
+- [ ] presentation figures: `rswm/eval/presentation.py` → `outputs/figures/presentation/` (daily from 11-13; 11-13: fig1/2/4 written, fig3/5 wait for E2 runs)
+- [x] 11-13: T1 s0 + T2 s2 evaluated; T1 gate pre-computed → **E2+T3** (collapse_check.json in the T1 e10 eval dir, same thresholds as the gate; H2 不成立)
 - [ ] 11-17 12:00 UTC: freeze the tables, evaluate unfinished runs at epoch 3, write verdicts into hypotheses.md
 
 ## Queue state 2026-11-11 17:45 UTC (superseded by the plan above) (see `scripts/server/queue.sh status`)
