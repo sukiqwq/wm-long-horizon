@@ -94,6 +94,7 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
   action_sens 0.09–1.7 at h20, so the 0.3 threshold can trip without a collapse (T3 s0: 0.17, flagged).
 - [x] notes/hypotheses.md (H1, H3 verified; H2, H4–H7 pending), notes/presentation_data.md (4-number rows, appended
   automatically by the chain; `python -m rswm.eval.report`).
+- [x] 11-14: E2+T0 s0 done (106 px / 0.050 / 9.0 / r 0.025); chain bug (log on stdout → probe path) fixed; E2 probes now fitted on unseen trajectories
 - [ ] presentation figures: `rswm/eval/presentation.py` → `outputs/figures/presentation/` (daily from 11-13; 11-13: fig1/2/4 written, fig3/5 wait for E2 runs)
 - [x] 11-13: unroll implementation audit (K=1 twin run bit-exact, alignment unit test, diag_unroll.png): no bug; H2 verdict written; notes/presentation_outline.md
 - [x] 11-13: T1 s0 + T2 s2 evaluated; T1 gate pre-computed → **E2+T3** (collapse_check.json in the T1 e10 eval dir, same thresholds as the gate; H2 不成立)

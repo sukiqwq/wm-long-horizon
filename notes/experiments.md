@@ -306,3 +306,39 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
    (same 1000 rollouts): equal data, 57 % of the gradient steps.
 Conclusion: the implementation is correct; H2's failure is a property of the objective → hypotheses.md H2 = 不成立（多步 MSE
 目标在不确定的长程未来上收敛到均值预测，表现为动作不敏感）. GPU 5 queue untouched.
+- gate t1 (2026-11-13 14:13:01 UTC): T1 s0 e10 (gate) suspected_collapse=1 -> E2 run uses objective **T3** (preferred T1, fallback T3); transfer test will use the same E2 run
+- collapse check E2+T0 s0 elatest: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0495 (min 0.3), state_pos h1 = 7.46 px (limit 2.0 x T0 8.27 = 16.5); reasons: action_sens h20 = 0.0495 < 0.3
+- collapse check E2+T0 s0 e3: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.21 (min 0.3), state_pos h1 = 5.05 px (limit 2.0 x T0 9.47 = 18.9); reasons: action_sens h20 = 0.21 < 0.3
+
+## 2026-11-14 — E2+T0 s0 done; chain bug fixed; E2 probe must be fitted on unseen trajectories; action-sensitivity caveat
+- **Chain bug**: `e2_chain.sh` queue job `train_eval e2_dino_ctrl t0_onestep 0` failed after training + e10 rollout + probe fit:
+  `log()` wrote to stdout and `probe_for` is captured with `$(...)`, so the probe path contained the log line → `probe apply`
+  FileNotFound. Fix: `log()` → stderr; the report step is now idempotent (skips rows whose eval dir is already in
+  presentation_data.md). The script was replaced atomically (`mv`), so the gated job that was already running (E2+T3 s0,
+  old inode) finishes its training and then fails the same way at `probe_for`; its evals are re-run by hand on GPU 7 with the
+  fixed script and the GPU 4 queue is `retry`-ed (both chain lines are idempotent → quick re-pass).
+- **E2 probe fitting set matters** (diag on E2+T0 s0 e10, GPU 7): the probe fitted on the run's training rollouts (index
+  0..399, `--first_index 0`) reports val pos err 2.15 px on held-out *frames* of those rollouts but a floor of **18.6 px** on
+  the eval trajectories (index 2929..2978, never trained on); the E0 probe applied to the same E2 latents has a floor of
+  2.7 px; an E2 probe fitted on trajectories the E2 encoder never saw (`--first_index 1000 --stride 4 --exclude 2929:2979`)
+  has a floor of 5.1 px and val err 3.5 px. So Δ carries trajectory-specific (memorised) structure on the training rollouts
+  that a probe fitted there latches onto; it is tiny in norm (r = 2.5 %) but enough to move a spatial-softmax read-out.
+  The h20 number is robust to the probe (102 / 103 / 106 px with the three probes), h1 is not (18.5 / 8.5 / 7.5 px).
+  Decision: E2 probes are fitted on unseen trajectories (chain updated; `probes/pusht_e2_t0_onestep_s0/probe.pt` replaced,
+  the old one kept as `probe_fit_on_train_rollouts.pt`); E2+T0 rows / collapse lines above were recomputed with it.
+  Conversely the E2 probe applied to E0 latents has a floor of 20.7 px: the two latent spaces are not interchangeable
+  for the read-out even at 2.5 % residual.
+- **E2+T0 s0 (e10)**: h20 106 px (T0 78 ± 30; seeds 44 / 90 / 101), h1 7.5 px (T0 8.3), latent MSE h1 0.076 (own latent
+  space), action sens h20 0.050, divergence c=5 9.0, relative residual 0.025 (monitor: 0.040 at epoch 1 → 0.025 at epoch 10,
+  monotone; state_pos h10 on valid 47.6 → 40.4 px). Training 11.8 h (1.26 s/it, 34.5 GiB). Verdict for H5: one seed says
+  "trainable representation alone does not reduce error accumulation" (h20 within / above T0's spread) and the residual bound
+  holds; E2+T0 s1 is at the end of the GPU 4 queue.
+- **Action sensitivity is split- and seed-unstable**: on the train-heldout set (50 long trajectories, h20) the per-trajectory
+  medians are T0 s0/s1/s2 0.77 / 0.024 / 0.13, T3 0.042, E2+T0 0.011, T1 0.014, T2 0.001; the fraction of trajectories above
+  the 0.3 gate is 0.66 / 0.04 / 0.36 for the three T0 seeds. On the valid split (20 trajectories, h10) E2+T0 s0 = 0.66 and
+  E0+T0 s0 = 0.68 (E0+T0 s0 on heldout h10: 0.23). The metric separates the collapsed runs (T2 ≈ 0.001 everywhere) but its
+  absolute level depends on the trajectory set; the 0.3 gate on the heldout set flags E2+T0 (0.05) like it flags T0 s1 (0.09)
+  and T3 (0.17). Reported as is; the collapse verdict for E2 runs should lean on the h1 position criterion (not flagged).
+- E2+T3 s0 monitor (valid, epochs 1–9): action sens h10 0.56 → 0.71, residual 0.046 → 0.033, state_pos h1 9.4 → 8.6 px.
+  E0+T2-v2 s0 monitor (epochs 1–6): action sens h10 0.19 → 0.42, state_pos h1 36 → 17.5 px (λ ramps 0 → 0.1 at epoch 3–4);
+  not collapsed by the monitor so far, but h1 is still ≈ 2 × T0.

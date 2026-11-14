@@ -62,3 +62,13 @@ Figures: outputs/figures/presentation/ (rswm/eval/presentation.py). Hypotheses a
 | 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
 |---|---|---|---|---|
 | E0+T2 s0-2 (epoch 3) | 111 ± 7 px | 0.005 ± 0.008 | 9.0 ± 0.0 | — |
+
+<!-- 2026-11-14 01:51 UTC; tau c=5 from T0 = 0.3938; dirs: outputs/pusht/e2_dino_ctrl/t0_onestep/0_r1000e10/eval/train_h40_n50_elatest -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T0 s0 (epoch 10) | 106 px | 0.050 | 9.0 | 0.025 |
+
+<!-- 2026-11-14 01:51 UTC; tau c=5 from T0 = 0.4866; dirs: outputs/pusht/e2_dino_ctrl/t0_onestep/0_r1000e10/eval/train_h40_n50_e3 -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T0 s0 (epoch 3) | 166 px | 0.21 | 9.0 | 0.033 |

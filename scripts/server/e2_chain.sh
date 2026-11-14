@@ -22,7 +22,7 @@ T0_E10=$(echo $OUT/pusht/e0_dino/t0_onestep/{0,1,2}_r1000e10/eval/train_h40_n50_
 T0_E3=$(echo $OUT/pusht/e0_dino/t0_onestep/{0,1,2}_r1000e10/eval/train_h40_n50_e3)
 EVAL_ARGS="split=train min_index=1000 n_traj=50 horizon=40"
 
-log() { echo "[$(date -u '+%F %T')] $*"; }
+log() { echo "[$(date -u '+%F %T')] $*" >&2; }  # stderr: callers capture stdout of probe_for
 note_exp() { printf '%s\n' "$1" >> "$EXP"; }
 short() { case "$1" in t0_onestep) echo T0;; t1_unroll) echo T1;; t2v2_consistency) echo "T2-v2";; t3_perturb) echo T3;; t2_consistency) echo T2;; *) echo "$1";; esac; }
 enc_short() { case "$1" in e0_dino) echo E0;; e2_dino_ctrl) echo E2;; e2frozen_*) echo "transfer(${1#e2frozen_})";; *) echo "$1";; esac; }
@@ -34,7 +34,10 @@ probe_for() {  # <run_dir> <encoder_tag> <objective> <seed> -> path of the probe
     e2_dino_ctrl) probe=$OUT/probes/pusht_e2_${obj}_s${seed}/probe.pt
       if [ ! -f "$probe" ]; then
         log "fit probe on the E2 latents of $run_dir"
-        python -m rswm.eval.probe fit --run_dir "$run_dir" --out "$(dirname "$probe")" --n_traj 400 --first_index 0 >&2
+        # fit on trajectories the E2 encoder never trained on (index >= 1000; the eval set 2929..2978 excluded): a probe
+        # fitted on the training rollouts exploits trajectory-specific parts of Δ and does not transfer (floor 18.6 px vs
+        # 5.1 px on E2+T0 s0, experiments.md 2026-11-14)
+        python -m rswm.eval.probe fit --run_dir "$run_dir" --out "$(dirname "$probe")" --n_traj 400 --first_index 1000 --stride 4 --exclude 2929:2979 >&2
       fi ;;
     e2frozen_*) probe=$(cat "$DEC/probe_${tag#e2frozen_}.txt") ;;  # written by `transfer`: the source E2 run's probe
     *) echo "unknown encoder tag $tag" >&2; return 1 ;;
@@ -63,8 +66,9 @@ train_eval() {  # <encoder> <objective> <seed> [<encoder_tag>] [overrides...]
       python -m rswm.eval.collapse_check "$ev" --ref $refs --asens_h 20 --label "$label e$ep" --note "$EXP"
     fi
   done
-  python -m rswm.eval.report "$label" "$run_dir/eval/train_h40_n50_elatest" --t0 $T0_E10 --status "(epoch 10)" --note "$PRES"
-  python -m rswm.eval.report "$label" "$run_dir/eval/train_h40_n50_e3" --t0 $T0_E3 --status "(epoch 3)" --note "$PRES"
+  # compact rows -> presentation_data.md (idempotent: the row's comment names the eval dir)
+  grep -q "$run_dir/eval/train_h40_n50_elatest" "$PRES" || python -m rswm.eval.report "$label" "$run_dir/eval/train_h40_n50_elatest" --t0 $T0_E10 --status "(epoch 10)" --note "$PRES"
+  grep -q "$run_dir/eval/train_h40_n50_e3" "$PRES" || python -m rswm.eval.report "$label" "$run_dir/eval/train_h40_n50_e3" --t0 $T0_E3 --status "(epoch 3)" --note "$PRES"
   echo "$run_dir" > "$DEC/last_run_${tag}_${obj}_s${seed}.txt"
 }
 

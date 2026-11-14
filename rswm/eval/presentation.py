@@ -194,23 +194,29 @@ def fig2(plt, runs, out, made, missing):
 
 
 def fig3(plt, runs, out, made, missing):
+    """Left: relative residual ‖Δ‖/‖z_dino‖ per epoch of every E2 run (validation monitor). Right: E2+T0 vs E0+T0 probe error."""
     e2 = group(runs, "E2", "T0"); e0 = group(runs, "E0", "T0")
-    e2_dirs = sorted(paths.output_dir().glob("pusht/e2_dino_ctrl/t0_onestep/*_r1000e10"))
-    logs = {d: parse_train_log(d) for d in e2_dirs}
-    logs = {d: l for d, l in logs.items() if l.get("val_rel_residual")}
+    OBJ = {"t0_onestep": "T0", "t1_unroll": "T1", "t2v2_consistency": "T2-v2", "t3_perturb": "T3"}
+    logs = {}
+    for obj, short in OBJ.items():
+        for d in sorted(paths.output_dir().glob(f"pusht/e2_dino_ctrl/{obj}/*_r1000e10")):
+            l = parse_train_log(d)
+            if l.get("val_rel_residual"):
+                logs[d] = (short, l)
     if not logs and not e2:
-        missing.append("fig3: no E2+T0 run (train.log / eval)"); return
+        missing.append("fig3: no E2 run (train.log / eval)"); return
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.2))
-    for i, (d, l) in enumerate(logs.items()):
-        y = l["val_rel_residual"]; axes[0].plot(np.arange(1, len(y) + 1), y, color=SLOT["T0"], ls="--", marker="o", ms=7,
-                                                 label=f"E2+T0 seed {d.name.split('_')[0]}")
+    fig.subplots_adjust(wspace=0.3)
+    for d, (short, l) in logs.items():
+        y = l["val_rel_residual"]; axes[0].plot(np.arange(1, len(y) + 1), y, color=SLOT[short], ls="--", marker="o", ms=7,
+                                                 label=f"E2+{short} seed {d.name.split('_')[0]}")
     axes[0].axhline(0.10, color=REPEAT, ls=":", lw=1.5); axes[0].text(1, 0.10, "H5 limit 10 %", va="bottom", fontsize=12, color=MUTED)
-    finish(axes[0], "epoch", "‖Δ‖ / ‖z_dino‖ (validation)", "How far the long-horizon objective moves the representation")
+    finish(axes[0], "epoch", "‖Δ‖ / ‖z_dino‖ (validation)", "How far the objective moves the representation")
     if e0:
         band(axes[1], e0, "state_pos", SLOT["T0"], "E0+T0")
     if e2:
         band(axes[1], e2, "state_pos", SLOT["T0"], "E2+T0", ls="--")
-    finish(axes[1], "rollout step", "T-block position error (px)", "E2+T0 vs E0+T0 (probe error, comparable across encoders)")
+    finish(axes[1], "rollout step", "T-block position error (px)", "E2+T0 vs E0+T0 (probe error)")
     save(fig, out, "fig3_e2_t0.png", made)
 
 
