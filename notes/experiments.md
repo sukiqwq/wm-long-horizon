@@ -376,3 +376,7 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
   GPU 5 runner restarted 17:10 UTC; the first Push-T planning run (T0 s1) is past model loading. GPU 4: E2+T0 s1 at epoch 5
   (1.24 s/it, ≈ 68 min/epoch) → training ends ≈ 23:00 UTC, evals ≈ 23:30, then its five planning jobs, then the final plots
   after GPU 5 finishes.
+- 2026-11-14 17:45 UTC, user decision: **E2+T0 and E2+T3 get three seeds each.** Queued via the chain (train + evals + probe fit
+  on unseen trajectories + rows): GPU 4 E2+T0 s1 (running) → E2+T3 s1; GPU 5 (after the running Push-T planning job, max_iter=3,
+  ≈ 3 h) E2+T0 s2 → E2+T3 s2. ≈ 12 h each → all four evaluated by ≈ 11-15 21:00 UTC, inside the 11-17 12:00 cut-off. The
+  planning jobs stay behind them on both GPUs; final E0 plots after GPU 5 finishes (unchanged).
