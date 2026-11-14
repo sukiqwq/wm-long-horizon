@@ -72,3 +72,13 @@ Figures: outputs/figures/presentation/ (rswm/eval/presentation.py). Hypotheses a
 | 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
 |---|---|---|---|---|
 | E2+T0 s0 (epoch 3) | 166 px | 0.21 | 9.0 | 0.033 |
+
+<!-- 2026-11-14 02:04 UTC; tau c=5 from T0 = 0.3938; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_r1000e10/eval/train_h40_n50_elatest -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T3 s0 (epoch 10) | 87 px | 0.38 | 9.0 | 0.032 |
+
+<!-- 2026-11-14 02:04 UTC; tau c=5 from T0 = 0.4866; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_r1000e10/eval/train_h40_n50_e3 -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T3 s0 (epoch 3) | 130 px | 0.051 | 9.0 | 0.039 |

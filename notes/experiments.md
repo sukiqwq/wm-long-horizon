@@ -342,3 +342,16 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
 - E2+T3 s0 monitor (valid, epochs 1–9): action sens h10 0.56 → 0.71, residual 0.046 → 0.033, state_pos h1 9.4 → 8.6 px.
   E0+T2-v2 s0 monitor (epochs 1–6): action sens h10 0.19 → 0.42, state_pos h1 36 → 17.5 px (λ ramps 0 → 0.1 at epoch 3–4);
   not collapsed by the monitor so far, but h1 is still ≈ 2 × T0.
+- transfer test (2026-11-14 02:01:08 UTC): frozen encoder of /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_r1000e10 (chosen by gate t1) + fresh T0 predictor, seed 0 -> encoder_tag e2frozen_t3
+- collapse check E2+T3 s0 elatest: no collapse flag — action_sens h20 = 0.378 (min 0.3), state_pos h1 = 9.01 px (limit 2.0 x T0 8.27 = 16.5)
+- collapse check E2+T3 s0 e3: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.051 (min 0.3), state_pos h1 = 9.33 px (limit 2.0 x T0 9.47 = 18.9); reasons: action_sens h20 = 0.051 < 0.3
+- **E2+T3 s0 (e10)** (trained 2026-11-13 14:13 → 11-14 01:58 UTC, 11.8 h; evals re-run on GPU 7 with the fixed chain, probe
+  fitted on unseen trajectories, floor 2.8 px): h20 87 px vs E0+T3 s0 45 px (T0 78 ± 30); h1 9.0 px (E0+T3 9.6); action sens
+  h20 0.38 (E0+T3 0.17; per-trajectory medians 0.042 for both); divergence c=5 9.0 (c=10 12.9 vs 16.6); residual 0.032;
+  latent MSE h1 0.087 / h20 1.47 (own space). No collapse flag at e10 (the only run besides T0 s0/s2 above the 0.3 gate);
+  e3 flagged by the action criterion only (0.051). H7, one seed each: the trainable bypass under the noise objective does
+  not reduce error accumulation — it is worse at h20 than E0+T3, in line with E2+T0 vs E0+T0. Both E2 runs keep the
+  residual small (2.5–3.2 %) and keep h1 at T0's level, i.e. the representation is barely moved and what moves does not help.
+- Transfer test (frozen E2+T3 encoder + fresh T0 predictor, `e2frozen_t3`) started 02:01 UTC on GPU 4, 1.2 s/it → ≈ 14:00
+  UTC + evals (probe pointer: probes/pusht_e2_t3_perturb_s0/probe.pt). GPU 4 queue after it: re-pass of the two fixed chain
+  lines (idempotent, minutes) → E2+T0 s1 (≈ 12 h, ends ≈ 11-15 03:00) → planning → figures.

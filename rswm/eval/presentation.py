@@ -237,8 +237,8 @@ def fig4(plt, runs, out, made, missing):
     if e2:
         band(axes[0], e2, "state_pos", SLOT[second], f"E2+{second}", ls="--")
     band(axes[0], group(runs, "E0", "T0"), "state_pos", SLOT["T0"], "E0+T0")
-    what = "Multi-step unroll" if second == "T1" else "Noise injection (T1 gate fell back to T3)"
-    finish(axes[0], "rollout step", "T-block position error (px)", f"{what}: frozen vs trainable repr." + ("" if e2 else "\n(E2 run pending)"))
+    what = "Multi-step unroll" if second == "T1" else "Noise injection (T1 gate → T3)"
+    finish(axes[0], "rollout step", "T-block position error (px)", f"{what}: E0 vs E2" + ("" if e2 else "\n(E2 run pending)"))
     for d, l in v2_logs.items():
         y = l["mon_action_sens_h10"]; axes[1].plot(np.arange(1, len(y) + 1), y, color=SLOT["T2-v2"], marker="o", ms=7,
                                                    label=f"E0+T2-v2 seed {d.name.split('_')[0]} (monitor, h=10)")
@@ -247,7 +247,7 @@ def fig4(plt, runs, out, made, missing):
             axes[1].text(len(lam), y[-1], f" λ={lam[-1]:.2g}", fontsize=12, color=MUTED, va="bottom")
     if v2_logs:
         axes[1].axhline(0.3, color=REPEAT, ls=":", lw=1.5); axes[1].text(1, 0.3, "gate 0.3", va="bottom", fontsize=12, color=MUTED)
-        finish(axes[1], "epoch", "action sensitivity (validation, h=10)", "Does the fixed consistency term still collapse?")
+        finish(axes[1], "epoch", "action sensitivity (validation, h=10)", "T2-v2: does it still collapse?")
     else:
         axes[1].set_title("E0+T2-v2: pending (training)", loc="left"); axes[1].axis("off")
     save(fig, out, "fig4_e2_t1_and_t2v2.png", made)
