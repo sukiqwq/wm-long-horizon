@@ -55,7 +55,7 @@ case "${1:-}" in
     [ "$gpu" = "2" ] && { echo "GPU 2 has faulty VRAM; refusing"; exit 1; }
     pidf="$QDIR/runner_gpu$gpu.pid"
     if [ -f "$pidf" ] && kill -0 "$(cat "$pidf")" 2>/dev/null; then echo "runner for GPU $gpu already active (pid $(cat "$pidf"))"; exit 1; fi
-    n=$( { ls "$QDIR"/runner_gpu*.pid 2>/dev/null || true; } | while read -r f; do kill -0 "$(cat "$f")" 2>/dev/null && echo x; done | wc -l)
+    n=$( { ls "$QDIR"/runner_gpu*.pid 2>/dev/null || true; } | while read -r f; do kill -0 "$(cat "$f")" 2>/dev/null && echo x || true; done | wc -l)
     [ "$n" -ge 2 ] && { echo "two runners already active; project rule is at most two GPUs"; exit 1; }
     setsid nohup bash "$0" _run "$gpu" "$qf" >> "$QDIR/runner_gpu$gpu.log" 2>&1 < /dev/null &
     echo $! > "$pidf"; echo "runner gpu=$gpu pid=$! queue=$qf log=$QDIR/runner_gpu$gpu.log" ;;

@@ -355,3 +355,24 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
 - Transfer test (frozen E2+T3 encoder + fresh T0 predictor, `e2frozen_t3`) started 02:01 UTC on GPU 4, 1.2 s/it → ≈ 14:00
   UTC + evals (probe pointer: probes/pusht_e2_t3_perturb_s0/probe.pt). GPU 4 queue after it: re-pass of the two fixed chain
   lines (idempotent, minutes) → E2+T0 s1 (≈ 12 h, ends ≈ 11-15 03:00) → planning → figures.
+- collapse check transfer(t3)+T0 s0 elatest: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0419 (min 0.3), state_pos h1 = 6.65 px (limit 2.0 x T0 8.27 = 16.5); reasons: action_sens h20 = 0.0419 < 0.3
+- collapse check transfer(t3)+T0 s0 e3: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0133 (min 0.3), state_pos h1 = 11.2 px (limit 2.0 x T0 9.47 = 18.9); reasons: action_sens h20 = 0.0133 < 0.3
+- collapse check E0+T2-v2 s0 elatest: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0088 (min 0.3), state_pos h1 = 30.2 px (limit 2.0 x T0 8.27 = 16.5); reasons: action_sens h20 = 0.0088 < 0.3; state_pos h1 = 30.2 > 2.0 x T0 8.27
+- collapse check E0+T2-v2 s0 e3: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.00612 (min 0.3), state_pos h1 = 32.1 px (limit 2.0 x T0 9.47 = 18.9); reasons: action_sens h20 = 0.00612 < 0.3; state_pos h1 = 32.1 > 2.0 x T0 9.47
+- gate t2v2 (2026-11-14 16:05:32 UTC): E0+T2-v2 s0 e3 (gate) suspected_collapse=1 -> E2 run uses objective **T3** (preferred T2-v2, fallback T3); transfer test will use the same E2 run
+- transfer test (2026-11-14 16:05:33 UTC): frozen encoder of /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_r1000e10 (chosen by gate t2v2) + fresh T0 predictor, seed 0 -> encoder_tag e2frozen_t3
+- 2026-11-14 17:30 UTC status. **Transfer test (frozen E2+T3 encoder + new T0 predictor, s0)** finished 11:42 UTC (9.7 h):
+  e10 h20 86 px / action sens 0.042 / div 9.0 / r 0.032; e3 156 px / 0.013 / 9.0. Same h20 as the co-trained E2+T3 (87 px) and
+  inside the E0+T0 seed range (44/90/101) → the E2 representation is neither better nor worse than frozen DINOv2 (H6b, 1 seed,
+  not supported); fig5 written. Its own decoder is weak (PSNR 21 dB even on true latents), latent/probe metrics unaffected.
+  **E0+T2-v2 s0** finished 16:05 UTC (37.9 h): e10 h20 156 px / 0.009 / 8.9, h1 30.2 px; e3 114 px / 0.006 / 9.0, h1 32.1 px →
+  collapses exactly like T2 (H4 不成立). The training monitor (valid split, h10) sat at 0.34–0.48 from epoch 2 on and never
+  showed it — fig4's right panel now prints the held-out verdict next to the monitor curve. T2-v2 gate → T3; E2+T3 s0 already
+  exists (GPU 4), so the GPU-5 chain skipped both the E2 run and the transfer (identical to the GPU-4 one). H6 has no data.
+- Planning jobs (Phase 4) failed on GPU 5 within 6 s each: mujoco_py needs `LD_LIBRARY_PATH` from scripts/mujoco_env.sh, which
+  the queue runner does not source. Fixed by prefixing every `upstream.py plan` line in both queues with
+  `source scripts/mujoco_env.sh &&` (new job ids; the GPU-4 "wait for GPU 5" line now waits for f5324fa7bc). Also fixed
+  `queue.sh start`, which exited 1 silently when the last runner pid file was stale (pipefail inside the runner count).
+  GPU 5 runner restarted 17:10 UTC; the first Push-T planning run (T0 s1) is past model loading. GPU 4: E2+T0 s1 at epoch 5
+  (1.24 s/it, ≈ 68 min/epoch) → training ends ≈ 23:00 UTC, evals ≈ 23:30, then its five planning jobs, then the final plots
+  after GPU 5 finishes.

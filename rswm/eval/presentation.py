@@ -247,7 +247,19 @@ def fig4(plt, runs, out, made, missing):
             axes[1].text(len(lam), y[-1], f" λ={lam[-1]:.2g}", fontsize=12, color=MUTED, va="bottom")
     if v2_logs:
         axes[1].axhline(0.3, color=REPEAT, ls=":", lw=1.5); axes[1].text(1, 0.3, "gate 0.3", va="bottom", fontsize=12, color=MUTED)
+        # the monitor (valid split, h10) stays above the gate, but the held-out eval says collapse: print that verdict
+        v2 = group(runs, "E0", "T2-v2"); t0 = group(runs, "E0", "T0")
+        if v2 and t0:
+            m = lambda r, k, h: r.metrics[k][str(h)]["mean"]
+            h1 = np.mean([m(r, "state_pos", 1) for r in v2]); h1_t0 = np.mean([m(r, "state_pos", 1) for r in t0])
+            h20 = np.mean([m(r, "state_pos", 20) for r in v2]); a20 = np.mean([m(r, "action_sens", 20) for r in v2])
+            axes[1].set_ylim(0, max(0.55, axes[1].get_ylim()[1] * 1.1))
+            axes[1].text(0.97, 0.03, f"held-out eval, epoch 10: yes, it collapses\n"
+                         f"h1 position {h1:.0f} px (T0 {h1_t0:.0f} px), h20 {h20:.0f} px, action sens h20 {a20:.3f}",
+                         transform=axes[1].transAxes, va="bottom", ha="right", fontsize=12, color=INK,
+                         bbox=dict(boxstyle="round", fc="white", ec=MUTED, alpha=0.9))
         finish(axes[1], "epoch", "action sensitivity (validation, h=10)", "T2-v2: does it still collapse?")
+        axes[1].legend(loc="upper left")
     else:
         axes[1].set_title("E0+T2-v2: pending (training)", loc="left"); axes[1].axis("off")
     save(fig, out, "fig4_e2_t1_and_t2v2.png", made)
