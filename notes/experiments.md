@@ -400,3 +400,13 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
   LD_LIBRARY_PATH (11-14, fixed by sourcing scripts/mujoco_env.sh in the queue lines). Final E0 plots written by the queue
   (outputs/figures/pusht_elatest, pusht_e3, wall_elatest, wall_e3, 11-16 19:47). Presentation figures regenerated with all
   E2 seeds (fig3 residual curves ×6, fig4 E2+T3 band of 3 seeds).
+- 2026-11-17 16:30 UTC — **action sensitivity vs horizon, E0+T0 vs E2+T0 (user request)**: `rswm/eval/asens_horizon.py` →
+  fig6_action_sens_horizon.png; valid-split evals (h20, n14 — the longest the 21 valid rollouts allow; h40 needs ≥ 211 raw
+  steps, none has) run for all six T0 runs (`valid_h20_n14_elatest`, GPUs 4/5, ≈ 1 min each). Numbers in eval_tables.md (last
+  section). Finding: E0 and E2 coincide on both sets up to h5 and on the whole valid curve (both reach ≈ 1.0 at h20, seeds
+  ± 0.1); on the held-out set E2 stays flat at 0.05–0.10 from step 8 on (3 seeds within ± 0.01) while E0 rises above 1 after
+  step 10 with a 20× seed spread (0.09 / 0.66 / 1.7), i.e. the E0 held-out mean is driven by trajectories whose rollout
+  diverges more than the real pair does. So E2+T0's low h20 value is set-specific, not a monotone long-horizon fade; the
+  held-out h20 action sensitivity does not separate E0 from E2. Caveat found on the way: **h1 action sensitivity is 0 by
+  construction** (the action producing frame 1 is part of the shared context; rollout.py swaps actions from frame n_ctx on),
+  so every h1 column of that metric in the tables is uninformative; h2 is the first informative step.

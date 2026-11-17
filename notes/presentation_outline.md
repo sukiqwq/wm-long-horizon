@@ -53,3 +53,4 @@ collapse-free multi-step training as the next step.** Every number is the epoch-
 | 3 | fig3_e2_residual.png (pending E2+T0) | 5 |
 | 4 | fig4_e2_t1_and_t2v2.png | 3, 5 |
 | 5 | fig5_transfer.png (pending transfer test) | 5 |
+- fig6_action_sens_horizon.png（§5 补充）：动作敏感度随 horizon，E0+T0 vs E2+T0 各 3 seeds，held-out 与 valid 两版——说明 held-out 的 h20 动作敏感度不能区分二者。
