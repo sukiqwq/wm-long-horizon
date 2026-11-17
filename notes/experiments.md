@@ -560,3 +560,32 @@ step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been 
   and 5). Queue files for the smoke (`main_gpu6.queue`, two sequential 300-step runs) and for the formal runs
   (`main_e0_gpu4.queue`, `main_e2_gpu5.queue`: training with the checkpoint evals started on the same GPU as each checkpoint
   appears, then the final eval, the authors' valid eval and the report) are written but not started.
+
+## 2026-11-17 21:40 UTC — main experiment, step 4: smoke tests passed (GPU 6; GPUs 4/5/7 taken by another user, user allowed any non-faulty GPU)
+- Two bugs found and fixed on the way (both in `rswm/train.py`): mid-epoch `torch.save` of the whole checkpoint failed with
+  `cannot pickle 'weakref.ReferenceType'` — accelerate's `AcceleratedOptimizer` carries a `GradientState` that references the live
+  DataLoader iterator while an epoch is running (upstream only saves after the epoch, when that reference is gone). Fix: the step
+  checkpoints and (for step-budget runs) the epoch-end `save_ckpt` store the unwrapped optimizers (resume re-creates them anyway;
+  eval reads only the modules). Partial files of the failed saves were renamed `*.bak` inside the smoke dirs.
+- **Smoke (300 steps each, `*_full33k_smoke`, GPU 6, 21:18–21:35 UTC)**: E0 1.20 s/it steady state (1.27 incl. checkpoint +
+  monitor pauses), peak allocated 26.4 GiB (nvidia-smi 32.4 GB); E2 1.28 s/it (1.36 incl.), 28.6 GiB (34.5 GB). GPU utilisation 100 %
+  in steady state, mean 87 / 90 % over the whole 300-step run including the three checkpoint + monitor pauses and the final val
+  (10-s samples); dataloader (16 workers, mp4 decoding) is not the bottleneck. Host memory: machine-wide 567–608 GiB used (shared
+  with other users' jobs), ≥ 399 GiB available throughout. **ETA for 32 920 steps: E0 ≈ 11.0 h, E2 ≈ 11.7 h** (+ three monitor
+  pauses and the concurrent checkpoint evals, ≈ +0.3 h).
+- **Batch-sequence identity**: `batch_hashes.json` — slice-order sha1 identical (5448f5df757f7fba), 50/50 batches with identical slice
+  hashes and identical state-tensor hashes; initial-weight hashes of predictor, decoder, action encoder and proprio encoder identical
+  between E0 and E2 (only the encoder differs). Sampler: one fixed permutation of all 1 981 721 slices, sequential batches
+  (uniform without replacement; 53 % of the slices are seen in 32 920 steps).
+- **Pipeline on the smoke checkpoints (step 300)**: rollout_sliding (229 windows, 46 s) → probe (E2: fitted on its own step-300
+  encoder, 398 train trajectories across all scenes, val 3.8 px; E0: `pusht_e0_full`, 3.8 px) → baseline_relative → e0e2_report
+  (`outputs/figures/e0_vs_e2/smoke/`), all OK. Numbers are meaningless at 300 steps (h1 latent MSE 1.7 vs copy-last 0.34) but the
+  chain, the NaN-padded windows, the scene bootstrap, the Δ tables and the dashed < 10-scene steps all behave.
+- Authors' checkpoint on the same valid pipeline (`valid_slide10_h20_latest`): latent MSE 0.061 / 0.151 / 0.271 / 0.407 / 0.458 at
+  h1/5/10/15/20 (ratio to copy-last 0.22 / 0.18 / 0.25 / 0.34 / 0.36), position 4.1 / 8.1 / 14.3 / 22.0 / 24.9 px (copy-last 26 → 137),
+  action sensitivity 0.67 / 1.03 / 1.22 / 1.48 at h5/10/15/20. RQ1 follow-ups (`motion_analysis.py`, 101 of 229 windows contain a
+  block-motion onset, 21 scenes): latent MSE doubles within two steps of the onset (0.068 → 0.103 → 0.128 → 0.182 at −1/0/+1/+2),
+  per-step growth during contact 0.037 [0.029, 0.045] vs 0.016 [0.012, 0.021] without contact (Δ +0.020 [+0.011, +0.030]);
+  position growth 0.94 [0.50, 1.39] vs 0.49 [0.27, 0.69] px/step (Δ +0.45 [−0.05, +0.96]).
+- Waiting for the user's go before step 5. GPU status at 21:40 UTC: 4 / 5 / 7 occupied by another user (44 GB, 97 %), 0 / 1 / 3 / 6
+  free (2 faulty, never used).
