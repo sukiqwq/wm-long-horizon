@@ -605,3 +605,20 @@ step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been 
   too; checkpoints are written atomically (tmp + rename). **Test**: A = 200 steps in one go; B = A's step-100 checkpoint copied to a
   new run dir, resumed to step 200: the 100 resumed batches have identical slice hashes and identical state-tensor hashes to A's
   batches 100–199 (100/100; same permutation sha1 5448f5df757f7fba; same first slices [13229, 67, 87] …).
+
+## 2026-11-17 22:10 UTC — main experiment, step B (E0 probe learning curve) and step C (training launched)
+- **Probe sets** (`configs/eval_sets/probe_sets.json`, seed 0): held-out scenes {2, 7, 12, 30, 45, 52, 85, 89, 99, 103, 106, 108,
+  114, 115, 132, 141, 142, 161, 172, 174} (20 scenes, evaluated on 5 random replays each = 100 trajectories, 2 340 frames, never
+  used for any fit); fitting levels from the other 165 scenes: 100 / 200 / 400 (one replay per scene, scenes evenly spread),
+  800 / 1600 (4–5 and 9–10 replays per scene); all frames of every trajectory (frameskip grid); probe.py defaults (60 epochs,
+  batch 256, lr 1e-3, hidden 128, patch 128; 10 % internal trajectory hold-out).
+- **E0 curve** (`outputs/probes/curve_e0/curve.json`, GPU 3, 13 min): held-out position error 6.79 / 5.26 / 4.88 / 3.79 / 2.98 px at
+  100 / 200 / 400 / 800 / 1600 (medians 6.25 / 4.75 / 4.46 / 3.43 / 2.69); valid floor 6.87 / 5.38 / 5.08 / 3.84 / 2.94 px. **No plateau
+  by 1600** (800 → 1600 still gains 0.81 px > 0.3), so n* = 1600 = the largest level (`probe_setting.json`: n_star 1600, fit_ids =
+  the 1600-trajectory set, check_ids = the 100 held-out trajectories). Note for the report: the E0 floor is still data-limited at
+  1600 (2.9 px); step D may raise n* only if the E2 curve demands it, and both encoders then use the same level.
+- **Training launched by the scheduler at 22:05:59 UTC**: train_e0 → GPU 1 (pid 1769301), train_e2 (ρ = 0.1) → GPU 6 (pid 1769302);
+  run dirs `outputs/pusht/e0_dino/t0_onestep/0_full33k`, `outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k`. Expected end (smoke
+  throughput 1.20 / 1.28 s/it + monitors + concurrent checkpoint evals): E0 ≈ 2026-11-18 09:15 UTC, E2 ≈ 09:55 UTC. Queued behind
+  them (scheduler): E2 probe curve at step 10 973 → probe_decide → evals of every checkpoint on the training run's GPU → authors'
+  re-probe with n* → reports after each checkpoint pair and at the end.
