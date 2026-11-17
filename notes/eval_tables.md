@@ -30,6 +30,7 @@ E2+T3 s0/s1/s2: 87 / 99 / 110 px, action sens 0.38 / 0.39 / 0.034 (s2 flagged by
 E2+T3 110 ± 20 px.
 Note on the divergence column: every run crosses τ at step 9 (8.9–9.0 for all seeds, nobody "never"), because the latent error of all
 runs jumps between steps 8 and 10; c = 5 therefore does not separate the variants. c = 3 and c = 10 are in the group table below.
+*Annotation 2026-11-17 (RQ1 step 1, experiments.md): the step-9 crossing is a property of the evaluation set, not of the runs — all 50 trajectories are replays of one scene (idx 2929–2978 = scene 29) in which the T block starts moving at step 8; every under-trained predictor crosses τ one step later. The divergence-step column therefore carries no information about the variants. Scene-level results with a copy-last-frame baseline are in the RQ1 section at the end.*
 
 ## 已完成的 run
 | env | variant | seed | budget | 训练时长 | eval 集 | 评测 epoch |
@@ -153,3 +154,219 @@ Success = 3 次迭代后的累计成功率（每个 Push-T 作业 ≈ 6 h，Wall
 平在 0.05–0.1，三个 seed 很紧（± 0.01），而 E0 在第 10 步后升到 1 以上且 seed 间差 20 倍（0.09–1.7）——E0 的 held-out 值由少数预测发散
 （预测的分叉大于真实分叉）的轨迹主导。所以 E2+T0 的 h20 低值不是随 horizon 单调褪色（valid 上它随 horizon 上升到 1），而是 held-out 集合特有的；
 held-out 的 h20 动作敏感度不能用来区分 E0 和 E2。两个集合的轨迹分布不同（held-out 要求 ≥ 211 原始步，valid 的 rollout 都 ≤ 167 步）。
+
+## RQ1（11-17，扩大 eval 集 + baseline-relative）
+Branch `rq1-eval`; `python -m rswm.eval.rq1_report` → `outputs/figures/rq1/` (fig_curves_h20/h40, fig_skill_horizon_h20/h40, fig_forest, fig_cross_env, rq1_tables.md; step-1 diagnosis diag1–3). Epoch 10 (e6 for Wall) for every run; nothing re-trained (PointMaze probe fitted on 400 train-split trajectories, val pos err 0.032 env units, R² 0.999).
+
+**Eval sets.** `pusht_noise/train` = 185 scenes × 101 noisy replays (contiguous index; same episode length inside a scene) — the old
+held-out set (idx 2929–2978, "n50") is 50 replays of scene 29 (step-1 diagnosis). New sets (`configs/eval_sets/`, idx ≥ 1010 so no
+training scene leaks in): **h20 = 108 scenes × 2 replays = 216 trajectories** (every scene with ≥ 111 raw steps; replays 0 and 50),
+**h40 = all 202 trajectories with ≥ 211 raw steps = scenes 29 + 160 × 101 replays**. Cross-env: Wall valid split (192 trajectories,
+h9 = max for 50-step episodes with 1 context frame), PointMaze valid split (200 trajectories, h17 = max for 100-step episodes with
+3 context frames), Push-T h20/h40 as above (h40 = max for the longest episodes; 2 scenes only).
+
+**Metrics.** copy-last = the last true context frame (latent / true state) as the prediction for every step. `latent ratio` = per-trajectory
+latent MSE(model) / MSE(copy-last) (same encoder, so E0 and E2 are comparable through their own baselines); `latent_gain` = baseline − model
+(curves). `skill_h` = first step with model ≥ baseline (never = within the horizon the model always beats copying; mean counts never as
+T + 1). Stats: seeds averaged per trajectory first, then paired Δ per trajectory, 95 % CI from 10 000 bootstrap resamples of **scenes** (h20 set).
+The h40 set has 2 scenes, so its CI is a trajectory-level bootstrap over replays and is **not** a scene-level CI (per-scene means listed).
+
+**Per seed, h20 set (h20 pos px; action sens h20; latent skill never):** T0 77.8 / 71.6 / 72.9 (0.71 / 0.82 / 0.96; 73 / 70 / 71 %);
+T2 76.4 / 81.1 / 88.3 (0.28 / 0.36 / 0.33); E2+T0 68.2 / 92.5 / 75.3 (0.70 / 0.68 / 0.61); E2+T3 83.4 / 64.3 / 61.0 (0.63 / 0.82 / 0.67).
+**h40 set (h20 / h40 px):** T0 58.9/81.4, 90.5/117.5, 68.7/97.3; T2 159/217, 149/186, 123/149; E2+T0 66/91, 93/126, 80/125; E2+T3 93/133, 103/130, 67/76.
+Note the T0 seed spread: ± 3 px on 108 scenes vs 44/90/101 on the single old scene.
+
+
+### h20 set: `scenes_h20_n216_elatest`, n = 216 trajectories from 108 scene(s); CI = 95 % bootstrap over scenes (10000 resamples)
+
+| variant | seeds | latent MSE h1/5/10/20/40 | copy-last MSE | latent ratio h10/20/40 | pos err px h1/10/20/40 [95 % CI at h20] | copy-last pos | skill_h latent mean/median/never | skill_h pos mean/median/never | action sens h10/h20 |
+|---|---|---|---|---|---|---|---|---|---|
+| authors | 1 | 0.031 / 0.117 / 0.306 / 0.543 | 0.309 / 0.874 / 1.368 / 1.414 | 0.22 / 0.40 | 3.4 / 16.1 / 32.1 [28.0, 36.4] | 40.0 / 144.7 / 155.0 | 20.7 / 21 / 94% | 20.9 / 21 / 97% | 0.70 / 1.27 |
+| T0 | 3 | 0.100 / 0.422 / 0.785 / 0.943 | 0.309 / 0.874 / 1.368 / 1.414 | 0.59 / 0.68 | 8.1 / 49.2 / 74.1 [68.3, 79.8] | 40.0 / 144.7 / 155.0 | 17.8 / 21 / 71% | 20.1 / 21 / 85% | 0.42 / 0.83 |
+| T1 | 1 | 0.188 / 0.450 / 0.722 / 0.914 | 0.309 / 0.874 / 1.368 / 1.414 | 0.55 / 0.67 | 20.5 / 61.9 / 80.9 [73.6, 88.6] | 40.0 / 144.7 / 155.0 | 14.6 / 21 / 59% | 17.0 / 21 / 71% | 0.24 / 0.46 |
+| T2 | 3 | 0.209 / 0.456 / 0.688 / 0.797 | 0.309 / 0.874 / 1.368 / 1.414 | 0.52 / 0.58 | 28.3 / 65.4 / 81.9 [74.9, 89.3] | 40.0 / 144.7 / 155.0 | 14.9 / 21 / 62% | 14.6 / 21 / 58% | 0.17 / 0.32 |
+| T2-v2 | 1 | 0.192 / 0.464 / 0.733 / 0.888 | 0.309 / 0.874 / 1.368 / 1.414 | 0.55 / 0.65 | 26.7 / 64.5 / 84.1 [75.7, 92.9] | 40.0 / 144.7 / 155.0 | 15.8 / 21 / 64% | 15.7 / 21 / 61% | 0.24 / 0.43 |
+| T3 | 1 | 0.107 / 0.443 / 0.810 / 0.919 | 0.309 / 0.874 / 1.368 / 1.414 | 0.61 / 0.66 | 9.1 / 50.0 / 71.2 [63.4, 79.2] | 40.0 / 144.7 / 155.0 | 17.9 / 21 / 74% | 19.8 / 21 / 83% | 0.36 / 0.66 |
+| E2+T0 | 3 | 0.098 / 0.415 / 0.789 / 0.966 | 0.311 / 0.886 / 1.381 / 1.425 | 0.58 / 0.70 | 10.8 / 51.6 / 78.6 [73.1, 84.5] | 40.0 / 144.7 / 155.0 | 18.6 / 21 / 76% | 19.7 / 21 / 83% | 0.37 / 0.66 |
+| E2+T3 | 3 | 0.103 / 0.413 / 0.764 / 0.906 | 0.314 / 0.894 / 1.391 / 1.432 | 0.56 / 0.65 | 10.9 / 48.7 / 69.6 [64.1, 75.1] | 40.0 / 144.7 / 155.0 | 18.9 / 21 / 77% | 19.9 / 21 / 85% | 0.37 / 0.71 |
+| transfer(E2+T3)+T0 | 1 | 0.109 / 0.434 / 0.801 / 0.880 | 0.314 / 0.895 / 1.392 / 1.434 | 0.58 / 0.62 | 11.4 / 52.1 / 72.3 [65.7, 79.1] | 40.0 / 144.7 / 155.0 | 19.4 / 21 / 86% | 19.6 / 21 / 85% | 0.34 / 0.62 |
+
+Paired Δ (A − B, per trajectory after averaging seeds; negative = A better; 95 % CI over scenes):
+
+| A − B | seeds A/B | metric | h | Δ [95 % CI] | A mean | B mean |
+|---|---|---|---|---|---|---|
+| T0 − authors | 3/1 | state_pos | 10 | +33.12 [+28.69, +37.70] | 49.17 | 16.05 |
+| T0 − authors | 3/1 | state_pos | 20 | +42.01 [+35.38, +48.52] | 74.07 | 32.05 |
+| T0 − authors | 3/1 | latent_ratio | 10 | +0.36 [+0.33, +0.40] | 0.59 | 0.22 |
+| T0 − authors | 3/1 | latent_ratio | 20 | +0.28 [+0.22, +0.34] | 0.68 | 0.40 |
+| T0 − authors | 3/1 | skill_horizon_pos | 20 | -0.85 [-1.21, -0.53] | 20.10 | 20.95 |
+| T0 − authors | 3/1 | skill_horizon_latent | 20 | -2.89 [-3.83, -2.01] | 17.79 | 20.69 |
+| T3 − T0 | 1/3 | state_pos | 10 | +0.81 [-2.88, +4.56] | 49.98 | 49.17 |
+| T3 − T0 | 1/3 | state_pos | 20 | -2.83 [-8.77, +3.09] | 71.24 | 74.07 |
+| T3 − T0 | 1/3 | latent_ratio | 10 | +0.02 [-0.01, +0.05] | 0.61 | 0.59 |
+| T3 − T0 | 1/3 | latent_ratio | 20 | -0.02 [-0.07, +0.02] | 0.66 | 0.68 |
+| T3 − T0 | 1/3 | skill_horizon_pos | 20 | -0.27 [-0.83, +0.23] | 19.82 | 20.10 |
+| T3 − T0 | 1/3 | skill_horizon_latent | 20 | +0.11 [-0.69, +0.90] | 17.91 | 17.79 |
+| T1 − T0 | 1/3 | state_pos | 10 | +12.74 [+8.00, +17.70] | 61.91 | 49.17 |
+| T1 − T0 | 1/3 | state_pos | 20 | +6.80 [+0.31, +14.18] | 80.87 | 74.07 |
+| T1 − T0 | 1/3 | latent_ratio | 10 | -0.03 [-0.07, +0.01] | 0.55 | 0.59 |
+| T1 − T0 | 1/3 | latent_ratio | 20 | -0.01 [-0.07, +0.05] | 0.67 | 0.68 |
+| T1 − T0 | 1/3 | skill_horizon_pos | 20 | -3.12 [-4.37, -1.95] | 16.97 | 20.10 |
+| T1 − T0 | 1/3 | skill_horizon_latent | 20 | -3.18 [-4.47, -1.96] | 14.62 | 17.79 |
+| T2 − T0 | 3/3 | state_pos | 10 | +16.24 [+11.92, +20.88] | 65.41 | 49.17 |
+| T2 − T0 | 3/3 | state_pos | 20 | +7.86 [+1.80, +14.30] | 81.93 | 74.07 |
+| T2 − T0 | 3/3 | latent_ratio | 10 | -0.07 [-0.10, -0.04] | 0.52 | 0.59 |
+| T2 − T0 | 3/3 | latent_ratio | 20 | -0.11 [-0.15, -0.06] | 0.58 | 0.68 |
+| T2 − T0 | 3/3 | skill_horizon_pos | 20 | -5.50 [-6.70, -4.33] | 14.60 | 20.10 |
+| T2 − T0 | 3/3 | skill_horizon_latent | 20 | -2.87 [-4.09, -1.71] | 14.92 | 17.79 |
+| T2-v2 − T0 | 1/3 | state_pos | 10 | +15.29 [+9.95, +20.92] | 64.46 | 49.17 |
+| T2-v2 − T0 | 1/3 | state_pos | 20 | +10.00 [+2.26, +18.19] | 84.07 | 74.07 |
+| T2-v2 − T0 | 1/3 | latent_ratio | 10 | -0.04 [-0.08, +0.00] | 0.55 | 0.59 |
+| T2-v2 − T0 | 1/3 | latent_ratio | 20 | -0.04 [-0.09, +0.02] | 0.65 | 0.68 |
+| T2-v2 − T0 | 1/3 | skill_horizon_pos | 20 | -4.37 [-5.82, -3.00] | 15.73 | 20.10 |
+| T2-v2 − T0 | 1/3 | skill_horizon_latent | 20 | -2.02 [-3.22, -0.89] | 15.77 | 17.79 |
+| E2+T0 − T0 | 3/3 | state_pos | 10 | +2.41 [-0.31, +5.33] | 51.58 | 49.17 |
+| E2+T0 − T0 | 3/3 | state_pos | 20 | +4.58 [+0.69, +8.41] | 78.65 | 74.07 |
+| E2+T0 − T0 | 3/3 | latent_ratio | 10 | -0.01 [-0.03, +0.02] | 0.58 | 0.59 |
+| E2+T0 − T0 | 3/3 | latent_ratio | 20 | +0.01 [-0.02, +0.04] | 0.70 | 0.68 |
+| E2+T0 − T0 | 3/3 | skill_horizon_pos | 20 | -0.43 [-0.98, +0.04] | 19.67 | 20.10 |
+| E2+T0 − T0 | 3/3 | skill_horizon_latent | 20 | +0.78 [+0.27, +1.31] | 18.58 | 17.79 |
+| E2+T3 − T3 | 3/1 | state_pos | 10 | -1.23 [-4.63, +2.20] | 48.75 | 49.98 |
+| E2+T3 − T3 | 3/1 | state_pos | 20 | -1.65 [-7.52, +4.22] | 69.59 | 71.24 |
+| E2+T3 − T3 | 3/1 | latent_ratio | 10 | -0.05 [-0.08, -0.03] | 0.56 | 0.61 |
+| E2+T3 − T3 | 3/1 | latent_ratio | 20 | -0.01 [-0.05, +0.02] | 0.65 | 0.66 |
+| E2+T3 − T3 | 3/1 | skill_horizon_pos | 20 | +0.10 [-0.49, +0.67] | 19.93 | 19.82 |
+| E2+T3 − T3 | 3/1 | skill_horizon_latent | 20 | +0.94 [+0.20, +1.74] | 18.85 | 17.91 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | state_pos | 10 | +2.94 [-0.10, +6.16] | 52.11 | 49.17 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | state_pos | 20 | -1.74 [-6.29, +2.95] | 72.33 | 74.07 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | latent_ratio | 10 | -0.00 [-0.03, +0.02] | 0.58 | 0.59 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | latent_ratio | 20 | -0.06 [-0.10, -0.03] | 0.62 | 0.68 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | skill_horizon_pos | 20 | -0.53 [-1.20, +0.05] | 19.56 | 20.10 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | skill_horizon_latent | 20 | +1.63 [+0.86, +2.47] | 19.43 | 17.79 |
+
+### h40 set: `scenes_h40_n202_elatest`, n = 202 trajectories from 2 scene(s); CI = 95 % bootstrap over trajectories (10000 resamples)
+
+| variant | seeds | latent MSE h1/5/10/20/40 | copy-last MSE | latent ratio h10/20/40 | pos err px h1/10/20/40 [95 % CI at h20] | copy-last pos | skill_h latent mean/median/never | skill_h pos mean/median/never | action sens h10/h20 |
+|---|---|---|---|---|---|---|---|---|---|
+| authors | 1 | 0.034 / 0.066 / 0.158 / 0.469 / 0.905 | 0.288 / 0.321 / 0.927 / 1.216 / 1.477 | 0.18 / 0.41 / 0.61 | 3.1 / 13.3 / 27.7 / 52.5 [24.8, 30.8] | 44.0 / 130.3 / 151.0 / 141.2 | 38.6 / 41 / 86% | 40.2 / 41 / 93% | 0.81 / 0.79 |
+| T0 | 3 | 0.087 / 0.188 / 0.642 / 1.046 / 1.233 | 0.288 / 0.321 / 0.927 / 1.216 / 1.477 | 0.69 / 0.85 / 0.87 | 9.4 / 33.9 / 72.7 / 98.7 [70.5, 74.9] | 44.0 / 130.3 / 151.0 / 141.2 | 17.1 / 13 / 16% | 36.3 / 38 / 48% | 0.38 / 0.57 |
+| T1 | 1 | 0.178 / 0.293 / 0.411 / 0.808 / 0.783 | 0.288 / 0.321 / 0.927 / 1.216 / 1.477 | 0.45 / 0.65 / 0.57 | 31.4 / 41.8 / 72.8 / 63.1 [68.4, 77.3] | 44.0 / 130.3 / 151.0 / 141.2 | 20.0 / 6 / 42% | 38.4 / 41 / 87% | 0.14 / 0.14 |
+| T2 | 3 | 0.193 / 0.310 / 0.683 / 1.216 / 1.362 | 0.288 / 0.321 / 0.927 / 1.216 / 1.477 | 0.74 / 1.00 / 0.94 | 47.1 / 81.2 / 143.6 / 183.8 [141.0, 146.0] | 44.0 / 130.3 / 151.0 / 141.2 | 12.9 / 6 / 4% | 10.2 / 8 / 0% | 0.04 / 0.04 |
+| T2-v2 | 1 | 0.180 / 0.266 / 0.823 / 1.394 / 1.592 | 0.288 / 0.321 / 0.927 / 1.216 / 1.477 | 0.87 / 1.13 / 1.15 | 51.5 / 76.8 / 133.1 / 168.2 [129.0, 137.0] | 44.0 / 130.3 / 151.0 / 141.2 | 8.1 / 6 / 0% | 7.5 / 1 / 0% | 0.20 / 0.27 |
+| T3 | 1 | 0.087 / 0.203 / 0.581 / 0.841 / 0.940 | 0.288 / 0.321 / 0.927 / 1.216 / 1.477 | 0.63 / 0.71 / 0.62 | 10.6 / 38.5 / 83.3 / 113.3 [77.9, 88.6] | 44.0 / 130.3 / 151.0 / 141.2 | 22.5 / 14 / 46% | 31.6 / 38 / 48% | 0.25 / 0.27 |
+| E2+T0 | 3 | 0.082 / 0.150 / 0.578 / 1.139 / 1.209 | 0.290 / 0.329 / 0.939 / 1.231 / 1.489 | 0.61 / 0.90 / 0.86 | 8.3 / 31.2 / 79.6 / 113.7 [76.0, 83.3] | 44.0 / 130.3 / 151.0 / 141.2 | 24.0 / 18 / 29% | 36.8 / 38 / 40% | 0.23 / 0.22 |
+| E2+T3 | 3 | 0.098 / 0.173 / 0.576 / 1.172 / 1.270 | 0.294 / 0.335 / 0.946 / 1.239 / 1.498 | 0.61 / 0.94 / 0.90 | 9.8 / 44.0 / 87.7 / 112.8 [85.7, 89.7] | 44.0 / 130.3 / 151.0 / 141.2 | 20.4 / 18 / 20% | 33.4 / 38 / 36% | 0.34 / 0.32 |
+| transfer(E2+T3)+T0 | 1 | 0.083 / 0.174 / 0.684 / 1.092 / 1.213 | 0.294 / 0.336 / 0.946 / 1.240 / 1.498 | 0.71 / 0.88 / 0.83 | 8.0 / 36.3 / 83.0 / 116.1 [80.9, 85.1] | 44.0 / 130.3 / 151.0 / 141.2 | 22.2 / 18 / 19% | 36.8 / 38 / 30% | 0.24 / 0.17 |
+
+Per-scene mean probe position error (px) at h20 / h40 (scenes 29, 160); the trajectory-level CI above ignores this spread:
+
+- authors: scene 29: 21.0 / 51.6; scene 160: 34.4 / 53.4
+- T0: scene 29: 79.8 / 102.4; scene 160: 65.6 / 95.1
+- T1: scene 29: 99.9 / 86.4; scene 160: 45.7 / 39.8
+- T2: scene 29: 139.5 / 162.7; scene 160: 147.7 / 204.9
+- T2-v2: scene 29: 151.9 / 173.9; scene 160: 114.2 / 162.5
+- T3: scene 29: 50.7 / 59.3; scene 160: 115.9 / 167.3
+- E2+T0: scene 29: 102.7 / 131.9; scene 160: 56.5 / 95.5
+- E2+T3: scene 29: 93.9 / 112.4; scene 160: 81.5 / 113.3
+- transfer(E2+T3)+T0: scene 29: 84.6 / 106.4; scene 160: 81.5 / 125.8
+
+Paired Δ (A − B, per trajectory after averaging seeds; negative = A better; 95 % CI over trajectories):
+
+| A − B | seeds A/B | metric | h | Δ [95 % CI] | A mean | B mean |
+|---|---|---|---|---|---|---|
+| T0 − authors | 3/1 | state_pos | 10 | +20.66 [+19.90, +21.41] | 33.95 | 13.29 |
+| T0 − authors | 3/1 | state_pos | 20 | +45.02 [+41.53, +48.46] | 72.70 | 27.68 |
+| T0 − authors | 3/1 | state_pos | 40 | +46.25 [+41.61, +50.73] | 98.73 | 52.48 |
+| T0 − authors | 3/1 | latent_ratio | 10 | +0.51 [+0.49, +0.53] | 0.69 | 0.18 |
+| T0 − authors | 3/1 | latent_ratio | 20 | +0.44 [+0.40, +0.48] | 0.85 | 0.41 |
+| T0 − authors | 3/1 | latent_ratio | 40 | +0.26 [+0.21, +0.31] | 0.87 | 0.61 |
+| T0 − authors | 3/1 | skill_horizon_pos | 40 | -3.97 [-4.45, -3.52] | 36.26 | 40.23 |
+| T0 − authors | 3/1 | skill_horizon_latent | 40 | -21.51 [-22.98, -19.94] | 17.14 | 38.64 |
+| T3 − T0 | 1/3 | state_pos | 10 | +4.55 [+2.88, +6.20] | 38.50 | 33.95 |
+| T3 − T0 | 1/3 | state_pos | 20 | +10.62 [+4.34, +16.84] | 83.31 | 72.70 |
+| T3 − T0 | 1/3 | state_pos | 40 | +14.57 [+4.93, +23.90] | 113.30 | 98.73 |
+| T3 − T0 | 1/3 | latent_ratio | 10 | -0.06 [-0.08, -0.04] | 0.63 | 0.69 |
+| T3 − T0 | 1/3 | latent_ratio | 20 | -0.14 [-0.17, -0.11] | 0.71 | 0.85 |
+| T3 − T0 | 1/3 | latent_ratio | 40 | -0.26 [-0.31, -0.21] | 0.62 | 0.87 |
+| T3 − T0 | 1/3 | skill_horizon_pos | 40 | -4.69 [-5.98, -3.41] | 31.56 | 36.26 |
+| T3 − T0 | 1/3 | skill_horizon_latent | 40 | +5.38 [+3.29, +7.48] | 22.52 | 17.14 |
+| T1 − T0 | 1/3 | state_pos | 10 | +7.90 [+4.43, +11.42] | 41.84 | 33.95 |
+| T1 − T0 | 1/3 | state_pos | 20 | +0.11 [-3.45, +3.74] | 72.81 | 72.70 |
+| T1 − T0 | 1/3 | state_pos | 40 | -35.65 [-40.13, -30.94] | 63.08 | 98.73 |
+| T1 − T0 | 1/3 | latent_ratio | 10 | -0.24 [-0.27, -0.21] | 0.45 | 0.69 |
+| T1 − T0 | 1/3 | latent_ratio | 20 | -0.19 [-0.21, -0.17] | 0.65 | 0.85 |
+| T1 − T0 | 1/3 | latent_ratio | 40 | -0.30 [-0.33, -0.27] | 0.57 | 0.87 |
+| T1 − T0 | 1/3 | skill_horizon_pos | 40 | +2.15 [+1.20, +2.97] | 38.41 | 36.26 |
+| T1 − T0 | 1/3 | skill_horizon_latent | 40 | +2.89 [+0.58, +5.22] | 20.03 | 17.14 |
+| T2 − T0 | 3/3 | state_pos | 10 | +47.24 [+45.62, +48.85] | 81.19 | 33.95 |
+| T2 − T0 | 3/3 | state_pos | 20 | +70.90 [+67.74, +74.01] | 143.59 | 72.70 |
+| T2 − T0 | 3/3 | state_pos | 40 | +85.09 [+80.21, +89.88] | 183.82 | 98.73 |
+| T2 − T0 | 3/3 | latent_ratio | 10 | +0.05 [+0.03, +0.06] | 0.74 | 0.69 |
+| T2 − T0 | 3/3 | latent_ratio | 20 | +0.15 [+0.13, +0.18] | 1.00 | 0.85 |
+| T2 − T0 | 3/3 | latent_ratio | 40 | +0.07 [+0.05, +0.09] | 0.94 | 0.87 |
+| T2 − T0 | 3/3 | skill_horizon_pos | 40 | -26.07 [-27.15, -24.95] | 10.19 | 36.26 |
+| T2 − T0 | 3/3 | skill_horizon_latent | 40 | -4.26 [-5.65, -2.95] | 12.87 | 17.14 |
+| T2-v2 − T0 | 1/3 | state_pos | 10 | +42.82 [+39.65, +46.09] | 76.77 | 33.95 |
+| T2-v2 − T0 | 1/3 | state_pos | 20 | +60.36 [+56.40, +64.09] | 133.06 | 72.70 |
+| T2-v2 − T0 | 1/3 | state_pos | 40 | +69.50 [+65.10, +73.75] | 168.24 | 98.73 |
+| T2-v2 − T0 | 1/3 | latent_ratio | 10 | +0.18 [+0.13, +0.22] | 0.87 | 0.69 |
+| T2-v2 − T0 | 1/3 | latent_ratio | 20 | +0.28 [+0.25, +0.31] | 1.13 | 0.85 |
+| T2-v2 − T0 | 1/3 | latent_ratio | 40 | +0.28 [+0.24, +0.33] | 1.15 | 0.87 |
+| T2-v2 − T0 | 1/3 | skill_horizon_pos | 40 | -28.72 [-29.90, -27.50] | 7.54 | 36.26 |
+| T2-v2 − T0 | 1/3 | skill_horizon_latent | 40 | -9.02 [-10.04, -8.02] | 8.12 | 17.14 |
+| E2+T0 − T0 | 3/3 | state_pos | 10 | -2.80 [-3.91, -1.67] | 31.15 | 33.95 |
+| E2+T0 − T0 | 3/3 | state_pos | 20 | +6.92 [+4.22, +9.74] | 79.62 | 72.70 |
+| E2+T0 − T0 | 3/3 | state_pos | 40 | +14.98 [+11.95, +17.99] | 113.71 | 98.73 |
+| E2+T0 − T0 | 3/3 | latent_ratio | 10 | -0.08 [-0.10, -0.07] | 0.61 | 0.69 |
+| E2+T0 − T0 | 3/3 | latent_ratio | 20 | +0.05 [+0.03, +0.07] | 0.90 | 0.85 |
+| E2+T0 − T0 | 3/3 | latent_ratio | 40 | -0.02 [-0.03, +0.00] | 0.86 | 0.87 |
+| E2+T0 − T0 | 3/3 | skill_horizon_pos | 40 | +0.50 [-0.09, +1.07] | 36.75 | 36.26 |
+| E2+T0 − T0 | 3/3 | skill_horizon_latent | 40 | +6.91 [+5.22, +8.60] | 24.05 | 17.14 |
+| E2+T3 − T3 | 3/1 | state_pos | 10 | +5.49 [+3.11, +7.92] | 43.99 | 38.50 |
+| E2+T3 − T3 | 3/1 | state_pos | 20 | +4.35 [-1.72, +10.60] | 87.66 | 83.31 |
+| E2+T3 − T3 | 3/1 | state_pos | 40 | -0.45 [-9.11, +8.43] | 112.84 | 113.30 |
+| E2+T3 − T3 | 3/1 | latent_ratio | 10 | -0.02 [-0.04, -0.01] | 0.61 | 0.63 |
+| E2+T3 − T3 | 3/1 | latent_ratio | 20 | +0.23 [+0.20, +0.26] | 0.94 | 0.71 |
+| E2+T3 − T3 | 3/1 | latent_ratio | 40 | +0.28 [+0.22, +0.35] | 0.90 | 0.62 |
+| E2+T3 − T3 | 3/1 | skill_horizon_pos | 40 | +1.82 [+0.83, +2.82] | 33.39 | 31.56 |
+| E2+T3 − T3 | 3/1 | skill_horizon_latent | 40 | -2.08 [-4.57, +0.37] | 20.44 | 22.52 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | state_pos | 10 | +2.31 [+1.33, +3.25] | 36.26 | 33.95 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | state_pos | 20 | +10.34 [+8.30, +12.36] | 83.04 | 72.70 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | state_pos | 40 | +17.33 [+13.69, +20.87] | 116.06 | 98.73 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | latent_ratio | 10 | +0.02 [+0.00, +0.04] | 0.71 | 0.69 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | latent_ratio | 20 | +0.03 [+0.01, +0.06] | 0.88 | 0.85 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | latent_ratio | 40 | -0.04 [-0.07, -0.01] | 0.83 | 0.87 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | skill_horizon_pos | 40 | +0.59 [+0.08, +1.11] | 36.85 | 36.26 |
+| transfer(E2+T3)+T0 − T0 | 1/3 | skill_horizon_latent | 40 | +5.07 [+3.21, +6.94] | 22.21 | 17.14 |
+
+### Cross-environment (authors' checkpoints; our Wall runs on the same Wall set)
+
+| eval | n | T | latent MSE h1/5/10/20/T | latent ratio | pos err | copy-last pos | skill_h latent mean/median/never | skill_h pos | 
+|---|---|---|---|---|---|---|---|---|
+| Push-T (authors, 108 scenes, h20) | 216 | 20 | 0.031 / 0.117 / 0.306 / 0.543 / 0.543 | 0.11 / 0.15 / 0.22 / 0.40 / 0.40 | 3.4 / 8.0 / 16.1 / 32.1 / 32.1 | 40.0 / 110.3 / 144.7 / 155.0 / 155.0 | 20.7 / 21 / 94% | 20.9 / 21 / 97% |
+| Push-T (authors, 2 scenes, h40) | 202 | 40 | 0.034 / 0.066 / 0.158 / 0.469 / 0.905 | 0.12 / 0.25 / 0.18 / 0.41 / 0.61 | 3.1 / 6.7 / 13.3 / 27.7 / 52.5 | 44.0 / 114.5 / 130.3 / 151.0 / 141.2 | 38.6 / 41 / 86% | 40.2 / 41 / 93% |
+| Wall (authors, valid, h9) | 192 | 9 | 0.015 / 0.038 / 0.060 / 0.060 | 0.05 / 0.08 / 0.13 / 0.13 | 5.2 / 8.5 / 11.4 / 11.4 | 4.1 / 11.4 / 14.8 / 14.8 | 9.8 / 10 / 94% | 3.3 / 1 / 18% |
+| PointMaze (authors, valid, h17) | 200 | 17 | 0.007 / 0.045 / 0.087 / 0.107 / 0.107 | 0.14 / 0.81 / 0.73 / 0.75 / 0.75 | 0.1 / 0.2 / 0.5 / 0.7 / 0.7 | 0.5 / 1.3 / 1.6 / 1.8 / 1.8 | 12.1 / 13 / 34% | 13.4 / 18 / 50% |
+| Wall (ours T0 e6) | 192 | 9 | 0.032 / 0.096 / 0.121 / 0.121 | 0.11 / 0.23 / 0.30 / 0.30 | 5.4 / 8.1 / 10.5 / 10.5 | 4.1 / 11.4 / 14.8 / 14.8 | 9.5 / 10 / 89% | 3.1 / 1 / 16% |
+| Wall (ours T2 e6) | 192 | 9 | 0.065 / 0.106 / 0.134 / 0.134 | 0.24 / 0.33 / 0.33 / 0.33 | 5.1 / 8.5 / 11.1 / 11.1 | 4.1 / 11.4 / 14.8 / 14.8 | 9.5 / 10 / 90% | 3.1 / 1 / 16% |
+**Reading (Push-T, h20 scene set).** (1) Authors vs ours: T0 − authors = +42 px [+35, +49] at h20, +33 [+29, +38] at h10; the authors'
+model stays below copy-last on 94 % (latent) / 97 % (position) of trajectories, T0 on 71 / 85 %. (2) T3 ≈ T0: −2.8 px [−8.8, +3.1]
+(the old "45 vs 78 px" was scene 29 only; on the h40 set T3 is 51 px on scene 29 and 116 px on scene 160). (3) T1, T2, T2-v2 are worse
+than T0 at h10 (+13 / +16 / +15 px, CIs exclude 0) and at h20 (+7 / +8 / +10 px, CIs exclude 0), with h1 20–28 px vs 8 px = the
+collapse; their **latent** ratio is lower than T0's (T2 − T0 = −0.11 [−0.15, −0.06]) — a blurred mean latent is closer in MSE than a sharp
+wrong one, so the latent skill horizon rewards collapse (T1 "never" 59 %) while the position skill horizon punishes it (T2 median 21 but
+58 % never vs T0 85 %; Δ skill_h pos T2 − T0 = −5.5 steps [−6.7, −4.3]). (4) E2+T0 − T0 = +4.6 px [+0.7, +8.4] at h20 (+2.4 [−0.3, +5.3] at
+h10), latent ratio Δ +0.01 [−0.02, +0.04]: the trainable bypass does not reduce error accumulation (H5 as before, now with a CI).
+(5) E2+T3 − T3 = −1.7 px [−7.5, +4.2]; transfer − T0 = −1.7 [−6.3, +3.0]: no difference. (6) Action sensitivity on the scene set is
+stable across seeds (T0 0.71–0.96 at h20) — the 20× seed spread of the old set (0.09–1.7) was a scene-29 effect, like the divergence step.
+**h40 set (2 scenes):** the same ordering except T1 (63 px at h40 < T0 99 px) because T1 predicts the mean and this scene set returns
+to the goal pose (step-1 diagnosis); T3 is 113 px vs T0 99 — scene 160 is hard for T3. Treat every h40 CI as "within these two scenes".
+
+**Cross-environment (authors' checkpoints).** Push-T: latent MSE 0.03 → 0.31 → 0.54 → 0.91 (h1/10/20/40; super-linear up to the
+contact onset, then ≈ linear, no plateau), latent ratio 0.22 → 0.40 → 0.61, position 16 → 32 → 53 px vs copy-last 145 → 155 → 141 px;
+skill_h never 94 % (h20) / 86 % (h40). Wall: latent MSE 0.015 → 0.038 → 0.060 (h1/5/9), ratio 0.05 → 0.13, plateau-like, never 94 %;
+position 5 → 11 px vs copy-last 4 → 15 px, the probe floor (5.3 px) is above copy-last at h1, so `skill_h pos` is meaningless there
+(never 18 %). PointMaze: latent MSE 0.007 → 0.045 → 0.087 → 0.107 (h1/5/10/17), concave/plateau; but copy-last is only 0.10 → 0.17 (the
+ball is a few pixels in a static maze), so the ratio is 0.73–0.81 from h5 on and the latent skill horizon is "never" for only 34 % —
+in position the model is clearly better (0.7 vs 1.8 units, never 50 %). Our Wall T0/T2 e6 on the same set: ratio 0.11 → 0.30 and
+0.24 → 0.33, never 89 / 90 %, positions 10.5 / 11.1 px at h9 vs authors 11.4 (all at the probe floor).

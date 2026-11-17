@@ -465,3 +465,59 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
   the probe version and action sensitivity. (2) Copy-last *position* error on Push-T is dominated by the fast-moving agent
   (138 px at h5), so the position skill horizon is generous; (3) on Wall the copy-last position error at h1 (3.9 px) is below the
   probe floor (5.2 px), so `skill_horizon_pos` there is set by probe noise, not by the model (T0 e6 never 22 %, median 1).
+
+## 2026-11-17 19:00 UTC — RQ1 steps 3–4: scene-level eval sets, paired scene-bootstrap statistics, cross-environment (GPUs 4/5, 18:02–18:57 UTC)
+- **Counts (step 3 request)**: Push-T train idx ≥ 1000 with ≥ 211 raw steps = 202 trajectories; ≥ 111 raw steps (h20) = 10 918.
+  But these are scenes × replays (step 1): 202 = scenes 29 + 160 × 101 replays; 10 918 ≈ 108 scenes. Scene 9 spans idx 909–1009, so the
+  clean boundary is idx ≥ 1010 (scenes per horizon from there: h10 172, h20 108, h25 74, h30 26, h40 2).
+- **Sets** (`rswm/eval/pusht_scenes.py` → `configs/eval_sets/pusht_scenes_h{20,40}.json`, `rollout.py traj_file=`): h20 = 108 scenes × replays
+  {0, 50} = 216 trajectories; h40 = all 202 (2 scenes). Out dirs `scenes_h20_n216_elatest`, `scenes_h40_n202_elatest`; the `*_n50_*` dirs
+  are untouched (only new keys appended to their curves.npz/metrics.json by step 2). 18 runs × 2 sets + 5 cross-env jobs through
+  `scripts/server/rq1_eval.sh` (rollout → probe apply → baseline_relative) in `outputs/server_logs/queues/rq1_gpu{4,5}.queue`; 2.3 min
+  per h20 job, 3.3 min per h40 job, 39/39 OK. E2 probes = the per-run probes already fitted (fitted on idx 1000 + 4k — replays of scenes
+  that also appear in the h20 set; a small possible advantage for E2's position numbers, noted, not corrected).
+- **Statistics** (`rswm/eval/rq1_report.py`): seeds averaged per trajectory, paired Δ per trajectory, 10 000 bootstrap resamples of
+  scenes (h20 set) → 95 % CI; the h40 set (2 scenes) gets a trajectory-level CI that is explicitly *not* scene-level (per-scene means
+  printed instead). All numbers in eval_tables.md "RQ1" section; headline Δ at h20 (px, A − B, negative = A better): T0 − authors
+  +42.0 [+35.4, +48.5]; T3 − T0 −2.8 [−8.8, +3.1]; T1 − T0 +6.8 [+0.3, +14.2]; T2 − T0 +7.9 [+1.8, +14.3]; T2-v2 − T0 +10.0 [+2.3, +18.2];
+  E2+T0 − T0 +4.6 [+0.7, +8.4]; E2+T3 − T3 −1.7 [−7.5, +4.2]; transfer − T0 −1.7 [−6.3, +3.0]. At h10: T1/T2/T2-v2 − T0 = +13 / +16 / +15
+  (CIs exclude 0), T3 − T0 +0.8 [−2.9, +4.6], E2+T0 − T0 +2.4 [−0.3, +5.3]. **What changed vs the frozen 11-17 tables:** T3's 45 px
+  (vs T0 78 ± 30) was scene 29 — on 108 scenes T3 = T0; T0's seed spread shrinks from 44/90/101 to 78/72/73 px; the held-out action
+  sensitivity becomes seed-stable (T0 0.71–0.96); the divergence step is dropped (step 1).
+- **Step 4, cross-environment** (authors' checkpoints; Wall valid n192 h9; PointMaze valid n200 h17, new probe
+  `outputs/probes/point_maze_e0_rq1` fitted on 400 train-split trajectories, val 0.032 units; Push-T h20 n216 / h40 n202): see
+  eval_tables.md. Push-T keeps growing (latent ratio 0.22 → 0.40 → 0.61 at h10/20/40; position 16 → 32 → 53 px; latent skill never
+  94 % at h20, 86 % at h40); Wall plateaus (ratio 0.05 → 0.13 at h1 → h9, never 94 %; positions at the 5 px probe floor, which makes
+  `skill_h pos` on Wall meaningless: copy-last is 4 px at h1); PointMaze's latent error plateaus (0.045 → 0.107, h5 → h17) but so does
+  the copy-last baseline (0.16 → 0.17; a few-pixel ball in a static maze), so the ratio sits at 0.73–0.81 and only 34 % of trajectories
+  are "never" — in position the model is clearly better than copying (0.7 vs 1.8 units). Our Wall T0/T2 e6: ratio 0.11 → 0.30 / 0.24 →
+  0.33, never 89 / 90 %, 10.5 / 11.1 px at h9 vs authors 11.4.
+- Caveats: one checkpoint per environment and different step/time scales (Push-T 5 raw steps per model step over up to 200 raw steps;
+  Wall 9 steps of a 50-step episode; PointMaze 17 of 100), so the cross-env comparison is about shapes, not levels; PointMaze's latent
+  metric is dominated by static background (ratio, not absolute MSE, is the informative number); the h40 Push-T set is two scenes.
+
+## 2026-11-17 19:15 UTC — RQ1 step 5: outputs + answer draft
+Figures in `outputs/figures/rq1/`: diag1_per_trajectory / diag2_true_motion / diag3_alignment (step 1); fig_curves_h20, fig_curves_h40
+(latent_gain(t) and probe position error with the copy-last baseline, 95 % CI bands); fig_skill_horizon_h20 / _h40 (ECDFs, never
+fractions in the legend); fig_cross_env (authors' Push-T / Wall / PointMaze + our Wall runs: absolute latent MSE, ratio-of-means vs
+copy-last in latent and position space, skill-horizon ECDF normalised by horizon); fig_forest (paired Δ, h10/h20/h40). Tables:
+eval_tables.md "RQ1（11-17 …）" (frozen tables above it unchanged except an annotation under the divergence note); hypotheses.md H1 row
++ note. All on branch `rq1-eval` (not pushed, not merged).
+
+**RQ1 answer (draft for the report).** On Push-T, rollout error accumulates from the first step and never plateaus within the
+horizons the data allow: for the authors' model the latent MSE goes 0.03 → 0.31 → 0.54 → 0.91 at h1/10/20/40 and the read-out position
+error 3 → 16 → 32 → 53 px, super-linear while the T block is first pushed and roughly linear afterwards, and the model's margin over the
+copy-last-frame baseline shrinks steadily (MSE ratio 0.22 → 0.61) although it still beats that baseline on 86–94 % of trajectories at the
+last step. "Where it diverges" has no model-specific answer in absolute terms: the threshold-crossing step we had reported (step 9 for
+every run) was the block-motion onset of the single scene that made up the old evaluation set, so we replaced it by the baseline-relative
+skill horizon, which separates the models (authors never-lose 94 % of trajectories at h20, T0 71 %, collapsed T1/T2 59–62 % in latent and
+58–71 % in position). Under-training multiplies the error (our 1000-rollout × 10-epoch T0 is +42 px [+35, +49] worse than the authors'
+model at h20 on 108 held-out scenes) but does not change its shape. Across representations the picture is flat: the trainable E2
+bypass changes the E0+T0 error by +4.6 px [+0.7, +8.4] at h20 and its own-space latent ratio by +0.01 [−0.02, +0.04], and the
+frozen-E2-encoder transfer run is −1.7 px [−6.3, +3.0] from T0. Across environments the growth shape follows the presence of object
+contact: Push-T (agent pushes a block) keeps accumulating, whereas Wall (agent alone, static walls) and PointMaze (ball in a static
+maze) plateau within their horizons at ratios of 0.13 and 0.75 to copy-last — with the caveat that PointMaze's latent is dominated by
+static background, that each environment is one checkpoint at its own time scale, and that our Push-T h40 set contains only two scenes.
+Finally, the evaluation-set structure matters more than the model differences we were chasing: `pusht_noise` is 185 scenes × 101
+noisy replays, so 50 "trajectories" from consecutive indices were one scene, and every scene-specific feature (block-motion onset at
+step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been read as a model property.

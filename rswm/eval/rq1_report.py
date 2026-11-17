@@ -109,6 +109,23 @@ def cluster_boot_mean(x: np.ndarray, cluster: np.ndarray, n_boot: int, seed: int
     return x.mean(0), lo, hi, mode
 
 
+def cluster_boot_ratio_of_means(num: np.ndarray, den: np.ndarray, cluster: np.ndarray, n_boot: int, seed: int = 0, min_clusters: int = 10):
+    """mean(num) / mean(den) per column with a cluster (or trajectory) bootstrap CI — robust where single trajectories have a
+    near-zero baseline error (mean of per-trajectory ratios explodes there)."""
+    rng = np.random.default_rng(seed)
+    num, den = np.asarray(num, float), np.asarray(den, float)
+    uniq = np.unique(cluster)
+    if len(uniq) >= min_clusters:
+        groups = [np.where(cluster == u)[0] for u in uniq]
+        sn, sd = np.stack([num[g].sum(0) for g in groups]), np.stack([den[g].sum(0) for g in groups])
+        pick = rng.integers(0, len(groups), size=(n_boot, len(groups)))
+        r = sn[pick].sum(1) / sd[pick].sum(1)
+    else:
+        pick = rng.integers(0, len(num), size=(n_boot, len(num)))
+        r = num[pick].sum(1) / den[pick].sum(1)
+    return num.mean(0) / den.mean(0), np.percentile(r, 2.5, 0), np.percentile(r, 97.5, 0)
+
+
 def ecdf(v: np.ndarray):
     s = np.sort(v)
     return s, np.arange(1, len(s) + 1) / len(s)
@@ -123,6 +140,8 @@ def fig_curves(groups: Dict[str, dict], scene: np.ndarray, set_name: str, n_boot
     for col, labels in enumerate([[l for l in groups if not l.startswith("E2") and not l.startswith("transfer")],
                                   [l for l in groups if l.startswith("E2") or l.startswith("transfer") or l == "T0"]]):
         ax_g, ax_p = axes[0, col], axes[1, col]
+        if not labels:
+            ax_g.axis("off"); ax_p.axis("off"); continue
         for lab in labels:
             g = groups[lab]; color, ls = GROUPS[lab][1], GROUPS[lab][2]
             m, lo, hi, mode = cluster_boot_mean(g["latent_gain"], scene, n_boot)
@@ -208,25 +227,25 @@ def fig_forest(rows: List[dict], out: Path, plt) -> None:
             ax.axvline(0, color=REPEAT, lw=1.5); ax.set_xlabel(xl, fontsize=12)
             n_sc = rr[0]["n_scene"] if rr else 0
             ax.set_title(f"{s} set: n = {rr[0]['n'] if rr else 0}, {n_sc} scene{'s' if n_sc != 1 else ''}\n({rr[0]['mode'] if rr else ''}-level bootstrap)", loc="left", fontsize=11)
-            for h, col in ((10, "#9ec1f0"), (20, SLOT["T0"]), (40, "#0b3f8a")):
-                if any(r["h"] == h for r in rr):
-                    ax.plot([], [], "o", color=col, label=f"h{h}")
-            ax.legend(fontsize=10, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, borderaxespad=0)
             lim = max(abs(v) for r in rr for v in (r["lo"], r["hi"])) * 1.1 if rr else 1
             ax.set_xlim(-lim, lim)
+    handles = [plt.Line2D([], [], ls="none", marker="o", color=col, label=f"h{h}") for h, col in ((10, "#9ec1f0"), (20, SLOT["T0"]), (40, "#0b3f8a"))]
+    fig.legend(handles=handles, loc="lower center", ncol=3, fontsize=12, bbox_to_anchor=(0.5, 0.0))
     fig.suptitle("Paired differences (per trajectory, seeds averaged first) with 95 % bootstrap CI; negative = A better", x=0.01, ha="left", fontsize=15, color=INK)
-    fig.tight_layout(); fig.savefig(out / "fig_forest.png", dpi=150); plt.close(fig)
+    fig.tight_layout(rect=(0, 0.05, 1, 1)); fig.savefig(out / "fig_forest.png", dpi=150); plt.close(fig)
 
 
 def fig_cross_env(evals: Dict[str, dict], n_boot: int, out: Path, plt) -> List[str]:
-    fig, axes = plt.subplots(1, 4, figsize=(22, 5.6))
+    fig, axes = plt.subplots(1, 4, figsize=(24, 6))
     lines = []
     for lab, e in evals.items():
         color, ls = CROSS_ENV[lab][1], CROSS_ENV[lab][2]
         T = e["latent_mse"].shape[1]; t = np.arange(1, T + 1); n = e["latent_mse"].shape[0]
         clusters = e.get("scene", np.arange(n))
-        for ax, key in zip(axes[:3], ("latent_mse", "latent_ratio", "state_pos_ratio")):
-            m, lo, hi, _ = cluster_boot_mean(e[key], clusters, n_boot)
+        m, lo, hi, _ = cluster_boot_mean(e["latent_mse"], clusters, n_boot)
+        axes[0].plot(t, m, color=color, ls=ls, label=lab); axes[0].fill_between(t, lo, hi, color=color, alpha=0.15, lw=0)
+        for ax, (num, den) in zip(axes[1:3], (("latent_mse", "copy_last_latent_mse"), ("state_pos", "copy_last_state_pos"))):
+            m, lo, hi = cluster_boot_ratio_of_means(e[num], e[den], clusters, n_boot)
             ax.plot(t, m, color=color, ls=ls, label=lab); ax.fill_between(t, lo, hi, color=color, alpha=0.15, lw=0)
         v = e["skill_horizon_latent"]; x, y = ecdf(v / T)  # normalised by the set's horizon
         axes[3].step(np.append(x, 1.05), np.append(y, 1.0), where="post", color=color, ls=ls, label=f"{lab}: never {(v > T).mean():.0%}")
@@ -236,12 +255,12 @@ def fig_cross_env(evals: Dict[str, dict], n_boot: int, out: Path, plt) -> List[s
                      " | " + " / ".join(f"{e['state_pos'][:, h - 1].mean():.1f}" for h in (1, 5, 10, min(20, T), T) if h <= T) +
                      " | " + " / ".join(f"{e['copy_last_state_pos'][:, h - 1].mean():.1f}" for h in (1, 5, 10, min(20, T), T) if h <= T) +
                      f" | {sh.mean():.1f} / {np.median(sh):.0f} / {(sh > T).mean():.0%} | {sp.mean():.1f} / {np.median(sp):.0f} / {(sp > T).mean():.0%} |")
-    axes[0].set_yscale("log"); axes[0].set_ylabel("latent MSE (log; absolute, same encoder)"); axes[1].set_ylabel("latent MSE / copy-last MSE")
-    axes[2].set_ylabel("probe position error / copy-last state error"); axes[3].set_ylabel("ECDF of skill horizon / horizon")
-    axes[1].axhline(1, color=REPEAT, lw=1.5); axes[2].axhline(1, color=REPEAT, lw=1.5); axes[2].set_yscale("log")
+    axes[0].set_yscale("log"); axes[0].set_ylabel("latent MSE (log; absolute, same encoder)"); axes[1].set_ylabel("mean latent MSE / mean copy-last")
+    axes[2].set_ylabel("mean pos. error / mean copy-last pos. error"); axes[3].set_ylabel("ECDF of skill horizon / horizon")
+    axes[1].axhline(1, color=REPEAT, lw=1.5); axes[2].axhline(1, color=REPEAT, lw=1.5)
     for ax in axes[:3]:
         ax.set_xlabel("rollout step")
-    axes[3].set_xlabel("latent skill horizon / evaluated horizon (1 = never within horizon)")
+    axes[3].set_xlabel("latent skill horizon / horizon (> 1 = never)")
     axes[0].legend(fontsize=9); axes[3].legend(fontsize=9, loc="upper left")
     fig.suptitle("Authors' checkpoints across environments (+ our Wall runs): absolute and baseline-relative error vs step, 95 % CI bands", x=0.01, ha="left", fontsize=15, color=INK)
     fig.tight_layout(); fig.savefig(out / "fig_cross_env.png", dpi=150); plt.close(fig)
@@ -268,7 +287,7 @@ def main(argv=None):
         scene = scenes_of(root / set_file, next(iter(groups.values()))["traj_idx"])
         T = next(iter(groups.values()))["latent_mse"].shape[1]
         n_sc = len(np.unique(scene)); mode = "scene" if n_sc >= 10 else "trajectory"
-        md += [f"\n### {set_name} set: `{eval_name}`, n = {len(scene)} trajectories from {n_sc} scene(s); CI = 95 % bootstrap over {mode}s ({a.n_boot} resamples)", "",
+        md += [f"\n### {set_name} set: `{eval_name}`, n = {len(scene)} trajectories from {n_sc} scene(s); CI = 95 % bootstrap over {'scenes' if mode == 'scene' else 'trajectories'} ({a.n_boot} resamples)", "",
                "| variant | seeds | latent MSE h1/5/10/20/40 | copy-last MSE | latent ratio h10/20/40 | pos err px h1/10/20/40 [95 % CI at h20] | copy-last pos | skill_h latent mean/median/never | skill_h pos mean/median/never | action sens h10/h20 |",
                "|---|---|---|---|---|---|---|---|---|---|"]
         hs = [h for h in (1, 5, 10, 20, 40) if h <= T]
@@ -282,8 +301,13 @@ def main(argv=None):
                       " | " + " / ".join(f"{g['copy_last_state_pos'][:, h - 1].mean():.1f}" for h in hs if h != 5) +
                       f" | {shl.mean():.1f} / {np.median(shl):.0f} / {(shl > T).mean():.0%} | {shp.mean():.1f} / {np.median(shp):.0f} / {(shp > T).mean():.0%}" +
                       f" | {g['action_sens'][:, 9].mean():.2f} / {g['action_sens'][:, min(20, T) - 1].mean():.2f} |")
+        if n_sc < 10:  # few scenes: show the per-scene means so that the between-scene spread is visible
+            md += ["", f"Per-scene mean probe position error (px) at h20 / h{T} (scenes {', '.join(str(u) for u in np.unique(scene))}); the trajectory-level CI above ignores this spread:", ""]
+            for lab, g in groups.items():
+                cells = [f"scene {u}: {g['state_pos'][scene == u, min(20, T) - 1].mean():.1f} / {g['state_pos'][scene == u, T - 1].mean():.1f}" for u in np.unique(scene)]
+                md.append(f"- {lab}: " + "; ".join(cells))
         rows = paired_rows(groups, scene, set_name, a.n_boot); all_rows += rows
-        md += ["", f"Paired Δ (A − B, per trajectory after averaging seeds; negative = A better; 95 % CI over {mode}s):", "",
+        md += ["", f"Paired Δ (A − B, per trajectory after averaging seeds; negative = A better; 95 % CI over {'scenes' if mode == 'scene' else 'trajectories'}):", "",
                "| A − B | seeds A/B | metric | h | Δ [95 % CI] | A mean | B mean |", "|---|---|---|---|---|---|---|"]
         for r in rows:
             md.append(f"| {r['A']} − {r['B']} | {r['seeds']} | {r['metric']} | {r['h']} | {r['delta']:+.2f} [{r['lo']:+.2f}, {r['hi']:+.2f}] | {r['A_mean']:.2f} | {r['B_mean']:.2f} |")
