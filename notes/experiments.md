@@ -440,3 +440,28 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
 - Consequence for step 3 (eval set): "≈ 200 trajectories with ≥ 211 steps" would be 2 scenes × 101 replays. New sets:
   **h20 = 108 scenes × 2 replays (idx 101k and 101k + 50) = 216 trajectories**, bootstrap over *scenes*; **h40 = all 202
   (scenes 29 + 160)**, reported with n_scene = 2. Scenes per horizon (idx ≥ 1010): h10 172, h20 108, h25 74, h30 26, h40 2.
+
+## 2026-11-17 18:00 UTC — RQ1 step 2: copy-last-frame baselines, latent_gain, skill_horizon (offline, no rollout re-run)
+- `rswm/eval/metrics.py`: `copy_last_latent_err` (latent of the last true context frame as the prediction for every step, same
+  distance as `latent_err`), `copy_last_state_err` (true state of the last context frame vs the true state, no probe),
+  `baseline_gain` (= baseline − model), `baseline_ratio` (= model / baseline), `skill_horizon` (first step with model ≥ baseline,
+  T + 1 = never), `summarize_horizon_steps` (mean / median / frac_never / n). Tests: tests/test_metrics.py 7 → 10, all pass.
+  Full suite 34 pass + 1 pre-existing failure (`test_compat.py::test_gym_envs_register_without_mujoco`, mujoco_py builder env
+  var; identical on main, unrelated).
+- `rswm/eval/baseline_relative.py <eval_dir>…` adds to curves.npz / metrics.json: `copy_last_latent_mse/_cos`, `latent_gain`,
+  `latent_ratio`, `skill_horizon_latent`, `copy_last_state_pos/_angle`, `state_pos_gain/_ratio`, `skill_horizon_pos` (the state
+  version needs `probe apply` first). Nothing was missing from latents.pt: it stores the true latents and states of the whole
+  window (context + rollout), so the last context frame (index n_ctx − 1) is there and no rollout was re-run. Applied to all 17
+  Push-T `train_h40_n50_elatest` dirs, the authors' two Push-T evals and the two Wall e6 evals (adds keys only; the frozen means
+  in eval_tables.md are untouched).
+- Old held-out set (scene 29, n = 50 replays), epoch 10, latent skill horizon (mean / median / never): T0 s0 35.1 / 41 / 74 %,
+  s1 13.8 / 13 / 0 %, s2 10.5 / 10 / 0 %; T3 41 / 41 / 100 %; T1 41 / 41 / 100 %; T2 s0/s1/s2 35.6 / 16.3 / 16.1 (never 12 / 0 / 0 %);
+  T2-v2 10.0 / 10 / 0 %; E2+T0 17.4 / 17.8 / 17.7 (never 0 %); E2+T3 24.6 / 18.7 / 17.0 (never 6 / 0 / 0 %); transfer 32.0 / 38 / 14 %;
+  authors 40.2 / 41 / 96 %. Copy-last latent MSE on this scene: h1 0.341, h5 0.456, h10 1.03, h20 1.47, h40 1.18 (non-monotone,
+  step 1). Probe-position skill horizon: authors never 96 %, T0 s0/s1/s2 never 84 / 6 / 16 %, T3 100 %, T1 100 %, T2 0 % (mean
+  10.6 / 19.0 / 18.2), E2+T0 never 0 % (mean ≈ 36), E2+T3 88 / 24 / 0 %.
+- Caveats seen already: (1) the latent skill horizon rewards mean prediction — T1 (collapsed, h20 position 104 px) "never"
+  loses to the baseline in latent MSE because a blurred mean latent is closer in MSE than a copied frame; read it together with
+  the probe version and action sensitivity. (2) Copy-last *position* error on Push-T is dominated by the fast-moving agent
+  (138 px at h5), so the position skill horizon is generous; (3) on Wall the copy-last position error at h1 (3.9 px) is below the
+  probe floor (5.2 px), so `skill_horizon_pos` there is set by probe noise, not by the model (T0 e6 never 22 %, median 1).

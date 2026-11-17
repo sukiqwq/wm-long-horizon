@@ -129,12 +129,17 @@ def run(cfg: DictConfig) -> Dict[str, object]:
     model, train_cfg, ckpt_epoch = load_world_model(cfg.run_dir, cfg.epoch, device)
     n_ctx, fs, H = int(train_cfg.num_hist), int(train_cfg.frameskip), int(cfg.horizon)
     n_frames = n_ctx + H
-    out_dir = Path(cfg.out_dir) if cfg.out_dir else Path(cfg.run_dir) / "eval" / f"{cfg.split}_h{H}_n{cfg.n_traj}_e{cfg.epoch}"
-    out_dir.mkdir(parents=True, exist_ok=True)
-
     dset = load_traj_datasets(train_cfg)[cfg.split]
     min_len = cfg.start + (n_frames - 1) * fs + 1
-    traj_idx = select_trajectories(dset, cfg.n_traj, min_len, cfg.min_index)
+    if cfg.get("traj_file"):  # explicit trajectory list (scene-level eval sets, rswm.eval.pusht_scenes)
+        traj_idx = [int(i) for i in json.load(open(cfg.traj_file))["traj_idx"]]
+        short = [i for i in traj_idx if dset.get_seq_length(i) < min_len]
+        if short:
+            raise ValueError(f"{len(short)} trajectories of {cfg.traj_file} are shorter than {min_len} raw steps (e.g. {short[:5]})")
+    else:
+        traj_idx = select_trajectories(dset, cfg.n_traj, min_len, cfg.min_index)
+    out_dir = Path(cfg.out_dir) if cfg.out_dir else Path(cfg.run_dir) / "eval" / f"{cfg.split}_h{H}_n{len(traj_idx)}_e{cfg.epoch}"
+    out_dir.mkdir(parents=True, exist_ok=True)
     print(f"[rollout] {train_cfg.env.name} {cfg.split}: {len(traj_idx)} trajectories (idx {traj_idx[0]}..{traj_idx[-1]}), "
           f"context {n_ctx} + horizon {H} model steps (= {H * fs} raw steps), ckpt epoch {ckpt_epoch}, device {device}")
 
@@ -215,7 +220,7 @@ def run(cfg: DictConfig) -> Dict[str, object]:
         summary["rel_residual"] = {"mean": float(np.mean(rel_res)), "n_batches": len(rel_res)}
     summary["meta"] = {"run_dir": str(cfg.run_dir), "epoch": ckpt_epoch, "env": str(train_cfg.env.name), "split": cfg.split,
                        "n_traj": n, "traj_idx": traj_idx, "num_hist": n_ctx, "frameskip": fs, "horizon": H,
-                       "start": int(cfg.start), "seconds": round(time.time() - t0, 1)}
+                       "start": int(cfg.start), "traj_file": str(cfg.get("traj_file") or ""), "seconds": round(time.time() - t0, 1)}
 
     (out_dir / "metrics.json").write_text(json.dumps(summary, indent=1))
     np.savez(out_dir / "curves.npz", **{k: v.numpy() for k, v in curves_t.items()}, traj_idx=np.array(traj_idx))

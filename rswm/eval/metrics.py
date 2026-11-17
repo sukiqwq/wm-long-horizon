@@ -37,6 +37,54 @@ def divergence_step(err_curve: torch.Tensor, tau: float) -> torch.Tensor:
     return first
 
 
+# ----------------------------------------------------------------------------- baseline-relative (RQ1 step 2, 2026-11-17)
+def copy_last_latent_err(z_true_all: torch.Tensor, n_ctx: int, kind: str = "mse") -> torch.Tensor:
+    """Copy-last-frame baseline in latent space: the latent of the LAST ground-truth context frame is the prediction for
+    every rollout step. z_true_all: (B, n_ctx + T, N, E) true latents of the whole window (context + rollout frames), as
+    saved in latents.pt. Returns (B, T) with exactly the same distance as `latent_err`."""
+    last = z_true_all[:, n_ctx - 1 : n_ctx].expand_as(z_true_all[:, n_ctx:])
+    return latent_err(last, z_true_all[:, n_ctx:], kind)
+
+
+def copy_last_state_err(state_all: torch.Tensor, n_ctx: int, pos_dims=((0, 1),), angle_dims=()) -> Dict[str, torch.Tensor]:
+    """Copy-last-frame baseline in physical-state space: the TRUE state of the last context frame is the prediction for
+    every rollout step (no probe involved). state_all: (B, n_ctx + T, D). Returns `state_err` dicts of shape (B, T)."""
+    last = state_all[:, n_ctx - 1 : n_ctx].expand_as(state_all[:, n_ctx:])
+    return state_err(last, state_all[:, n_ctx:], pos_dims, angle_dims)
+
+
+def baseline_gain(err_model: torch.Tensor, err_baseline: torch.Tensor) -> torch.Tensor:
+    """gain(t) = err_baseline(t) - err_model(t), per trajectory and step (> 0: the model beats copying the last frame)."""
+    if err_model.shape != err_baseline.shape:
+        raise ValueError(f"shape mismatch {tuple(err_model.shape)} vs {tuple(err_baseline.shape)}")
+    return err_baseline - err_model
+
+
+def baseline_ratio(err_model: torch.Tensor, err_baseline: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
+    """ratio(t) = err_model(t) / err_baseline(t) (< 1: the model beats copying the last frame)."""
+    if err_model.shape != err_baseline.shape:
+        raise ValueError(f"shape mismatch {tuple(err_model.shape)} vs {tuple(err_baseline.shape)}")
+    return err_model / err_baseline.clamp_min(eps)
+
+
+def skill_horizon(err_model: torch.Tensor, err_baseline: torch.Tensor) -> torch.Tensor:
+    """First rollout step (1-based) at which the model's error is >= the copy-last-frame baseline's, per trajectory;
+    T + 1 if the model stays below the baseline for the whole horizon ("never")."""
+    if err_model.shape != err_baseline.shape:
+        raise ValueError(f"shape mismatch {tuple(err_model.shape)} vs {tuple(err_baseline.shape)}")
+    B, T = err_model.shape
+    lost = err_model >= err_baseline
+    return torch.where(lost.any(1), lost.float().argmax(1) + 1, torch.full((B,), T + 1, device=err_model.device))
+
+
+def summarize_horizon_steps(steps: torch.Tensor, T: int) -> Dict[str, float]:
+    """Summary of a per-trajectory step statistic (divergence / skill horizon) with T + 1 = never: mean and median over
+    trajectories (never counted as T + 1), fraction never, n."""
+    s = steps.float()
+    return {"mean": s.mean().item(), "median": s.median().item(), "std": s.std(unbiased=False).item() if s.numel() > 1 else 0.0,
+            "frac_never": float((steps > T).float().mean()), "n": int(steps.numel()), "T": int(T)}
+
+
 # ----------------------------------------------------------------------------- pixel space
 def _flat_frames(img: torch.Tensor) -> torch.Tensor:
     if img.dim() != 5:

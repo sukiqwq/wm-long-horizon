@@ -6,6 +6,7 @@ epoch: latest            # checkpoints/model_{epoch}.pth
 split: train             # train | valid  (dino_wm's trajectory datasets; Push-T "valid" has only 21 short trajectories)
 min_index: 1000          # use only trajectories with index >= min_index (Push-T: the first 1000 train rollouts are our training subset)
 n_traj: 50               # first n_traj trajectories (after min_index) that are long enough for the horizon
+traj_file: null          # optional JSON {"traj_idx": [...]} (configs/eval_sets/, from rswm.eval.pusht_scenes); overrides min_index / n_traj
 horizon: 40              # rollout steps after the context
 start: 0                 # raw frame index where the context starts
 summary_horizons: [1, 5, 10, 20, 40]
