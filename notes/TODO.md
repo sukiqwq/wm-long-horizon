@@ -44,7 +44,7 @@ Server rules: at most two GPUs at a time, jobs go through `scripts/server/queue.
 - cut (E1 dropped in the final scope)
 
 ## Phase 4 — planning & write-up
-- [ ] planning success rate T0 vs T2 at the default horizon (Push-T, Wall)
+- [x] planning success rate T0 vs T2 at the default horizon (Push-T, Wall) — eval_tables.md Planning table (11-17): Push-T T0 0.52 ± 0.03, T2 0.09 ± 0.01, T1 0.22, T3 0.50; Wall T0 0.78, T2 0.86
 - [ ] figures, tables, report (note K fixed to 10, E1/PointMaze/T4 cut)
 
 ## Paused 2026-11-08 05:20 — how to resume (local 5090)
@@ -99,8 +99,8 @@ All background jobs were stopped at the user's request. Nothing is running; GPU 
 - [ ] presentation figures: `rswm/eval/presentation.py` → `outputs/figures/presentation/` (daily from 11-13; 11-14 17:30: all five figures written; fig4 right panel carries the held-out verdict; regenerate when E2+T0 s1 lands)
 - [x] 11-13: unroll implementation audit (K=1 twin run bit-exact, alignment unit test, diag_unroll.png): no bug; H2 verdict written; notes/presentation_outline.md
 - [x] 11-13: T1 s0 + T2 s2 evaluated; T1 gate pre-computed → **E2+T3** (collapse_check.json in the T1 e10 eval dir, same thresholds as the gate; H2 不成立)
-- [ ] E2+T0 s1/s2, E2+T3 s1/s2 (queued 11-14 17:45; done ≈ 11-15 21:00 UTC) → H5/H7 with 3 seeds; regenerate fig3/fig4
-- [ ] 11-17 12:00 UTC: freeze the tables, evaluate unfinished runs at epoch 3, write verdicts into hypotheses.md
+- [x] E2+T0 s1/s2, E2+T3 s1/s2 (done 11-15 23:49 UTC) → H5 成立 / H7 不成立 with 3 seeds; fig3/fig4 regenerated 11-17
+- [x] 11-17 12:00 UTC: tables frozen (every queued run finished before the cut-off, nothing pending); verdicts in hypotheses.md
 
 ## Queue state 2026-11-11 17:45 UTC (superseded by the plan above) (see `scripts/server/queue.sh status`)
 Done: T0 s0/s1/s2, T2 s0/s1, T3 s0, Wall T0 (+ wall probe), Wall T2, all with e10+e3 evals and probes. No failures.

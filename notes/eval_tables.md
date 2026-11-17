@@ -1,6 +1,6 @@
 # Evaluation tables (full metrics; the report / status updates use only the compact table at the top)
 
-Updated 2026-11-14 17:30 UTC (E2+T0 s0, E2+T3 s0, E0+T2-v2 s0 and the transfer test added; E2 probes are fitted on trajectories the E2 encoder never saw, experiments.md 2026-11-14). Source: `<run_dir>/eval/<set>_e{3,latest}/metrics.json` (+ probe). Push-T budget = `experiment=pusht_budget`
+Updated 2026-11-17 15:30 UTC (E2+T0 and E2+T3 now 3 seeds each; planning table added; E0+T2-v2 s0 and the transfer test; E2 probes are fitted on trajectories the E2 encoder never saw, experiments.md 2026-11-14). Source: `<run_dir>/eval/<set>_e{3,latest}/metrics.json` (+ probe). Push-T budget = `experiment=pusht_budget`
 = first 1000 rollouts × 10 epochs, batch 32. Wall = `experiment=wall_budget` = all 1920 rollouts × 6 epochs, K = 5.
 Push-T eval set = train rollouts index ≥ 1000 with ≥ 211 raw steps (50 trajectories), horizon 40; Wall = valid, horizon 8, 50 trajectories.
 
@@ -16,8 +16,8 @@ relative residual norm ‖Δ‖/‖z_dino‖ (E2 only).
 | T2 (3 seeds) | 144 ± 4 px | 0.007 ± 0.004 | 8.5 ± 0.9 | — |
 | T3 (1 seed) | 45 px | 0.17 | 9.0 | — |
 | T2-v2 (1 seed) | 156 px | 0.009 | 8.9 | — |
-| E2+T0 (1 seed) | 106 px | 0.050 | 9.0 | 0.025 |
-| E2+T3 (1 seed) | 87 px | 0.38 | 9.0 | 0.032 |
+| E2+T0 (3 seeds) | 107 ± 3 px | 0.049 ± 0.010 | 9.0 ± 0.0 | 0.026 ± 0.001 |
+| E2+T3 (3 seeds) | 98 ± 12 px | 0.27 ± 0.20 | 9.0 ± 0.0 | 0.031 ± 0.001 |
 | transfer(E2+T3 enc) + T0 (1 seed) | 86 px | 0.042 | 9.0 | 0.032 |
 
 Per seed, epoch 10: T0 s0/s1/s2 position 44 / 90 / 101 px, action sens 1.71 / 0.09 / 0.66; T2 s0/s1/s2 144 / 149 / 140 px,
@@ -25,6 +25,9 @@ Per seed, epoch 10: T0 s0/s1/s2 position 44 / 90 / 101 px, action sens 1.71 / 0.
 T2-v2 s0 is flagged on both criteria as well (h1 30.2 px; action sens 0.009) although its training monitor (valid split, h10) stayed at
 0.34–0.48 from epoch 2 on — the monitor split does not see the collapse (same split instability as noted for E2+T0, experiments.md 2026-11-14).
 The transfer run (frozen E2+T3 encoder, new T0 predictor, new decoder) is flagged by the action criterion only (0.042; h1 6.6 px).
+E2+T0 s0/s1/s2: 106 / 110 / 103 px, action sens 0.050 / 0.039 / 0.059 (all three flagged by the action criterion only, h1 7.5–10.3 px).
+E2+T3 s0/s1/s2: 87 / 99 / 110 px, action sens 0.38 / 0.39 / 0.034 (s2 flagged by the action criterion). Epoch 3: E2+T0 124 ± 38 px,
+E2+T3 110 ± 20 px.
 Note on the divergence column: every run crosses τ at step 9 (8.9–9.0 for all seeds, nobody "never"), because the latent error of all
 runs jumps between steps 8 and 10; c = 5 therefore does not separate the variants. c = 3 and c = 10 are in the group table below.
 
@@ -41,6 +44,8 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | Push-T | E2+T3 | 0 | 同上 | 11.8 h | 同上 | 10, 3 |
 | Push-T | E0+T2-v2 | 0 | 同上 | 37.9 h | 同上 | 10, 3 |
 | Push-T | transfer(E2+T3 enc)+T0 | 0 | 同上 | 9.7 h | 同上 | 10, 3 |
+| Push-T | E2+T0 | 1, 2 | 同上 | 11.8 / 11.9 h | 同上 | 10, 3 |
+| Push-T | E2+T3 | 1, 2 | 同上 | 11.8 / 11.9 h | 同上 | 10, 3 |
 | Push-T | 作者 checkpoint | – | 全量 × 100 ep | – | train-heldout h40 n50；valid h20 n14 | latest |
 
 ## Push-T，epoch 10（每个 run 单独列）
@@ -55,6 +60,10 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | T1 s0 | 0.164 / 0.242 / 0.506 / 1.05 / 0.913 | 31.6 / 103.6 / 80.9 | 0.031 / 0.088 | −3.7 / +1.5 | 0.180 |
 | E2+T0 s0 (r = 0.025) | 0.076 / 0.105 / 0.799 / 1.63 / 1.38 (E2 latent space) | 7.5 / 106.5 / 138.2 | 0.067 / 0.050 | +2.9 / +0.6 | 0.185 |
 | E2+T3 s0 (r = 0.032) | 0.087 / 0.102 / 0.518 / 1.47 / 1.16 (E2 latent space) | 9.0 / 86.8 / 101.8 | 0.171 / 0.378 | −1.5 / +0.7 | 0.195 |
+| E2+T0 s1 (r = 0.026) | 0.071 / 0.124 / 0.781 / 1.79 / 1.34 (E2 latent space) | 7.5 / 110.0 / 132.5 | 0.060 / 0.039 | −7.4 / +1.4 (weak decoder, 21 dB on true latents) | 0.303 |
+| E2+T0 s2 (r = 0.027) | 0.082 / 0.146 / 0.746 / 1.43 / 1.28 (E2 latent space) | 10.3 / 103.4 / 137.6 | 0.124 / 0.059 | −0.7 / +1.1 | 0.194 |
+| E2+T3 s1 (r = 0.031) | 0.086 / 0.157 / 0.722 / 1.52 / 1.41 (E2 latent space) | 7.1 / 98.8 / 125.9 | 0.302 / 0.391 | −0.7 / +1.1 | 0.220 |
+| E2+T3 s2 (r = 0.031) | 0.132 / 0.170 / 0.719 / 1.62 / 1.85 (E2 latent space) | 9.1 / 109.8 / 122.8 | 0.119 / 0.034 | +0.2 / −0.1 | 0.194 |
 | transfer(E2+T3 enc)+T0 s0 (r = 0.032) | 0.083 / 0.141 / 0.918 / 1.37 / 1.17 (E2 latent space) | 6.6 / 85.7 / 111.8 | 0.077 / 0.042 | −7.4 / +1.4 (own decoder is weak: 21 dB even on true latents) | 0.300 |
 | T2-v2 s0 | 0.158 / 0.275 / 1.28 / 1.87 / 1.99 | 30.2 / 156.1 / 178.6 | 0.010 / 0.009 | −4.6 / +0.4 | 0.209 |
 | T3 s0 | 0.079 / 0.119 / 0.594 / 0.930 / 0.447 | 9.6 / 45.4 / 40.2 | 0.18 / 0.17 | −0.8 / +2.3 | 0.160 |
@@ -72,6 +81,10 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | T1 s0 | 0.197 / 0.277 / 0.786 / 1.39 / 1.20 | 24.9 / 134.2 / 130.2 | 0.021 / 0.009 | −3.4 / +0.7 | 0.214 |
 | E2+T0 s0 (r = 0.033) | 0.093 / 0.375 / 1.08 / 1.70 / 1.61 (E2 latent space) | 5.0 / 165.7 / 203.5 | 0.21 / 0.21 | −2.8 / +0.6 | 0.200 |
 | E2+T3 s0 (r = 0.039) | 0.111 / 0.352 / 0.834 / 1.61 / 1.89 (E2 latent space) | 9.3 / 130.0 / 188.2 | 0.133 / 0.051 | −2.5 / +1.2 | 0.203 |
+| E2+T0 s1 (r = 0.032) | 0.093 / 0.211 / 1.04 / 1.55 / 1.59 (E2 latent space) | 8.2 / 116.0 / 174.9 | 0.046 / 0.028 | −2.5 / +1.5 | 0.198 |
+| E2+T0 s2 (r = 0.033) | 0.116 / 0.261 / 0.981 / 1.46 / 1.24 (E2 latent space) | 10.2 / 90.4 / 85.7 | 0.037 / 0.017 | −2.1 / +1.8 | 0.186 |
+| E2+T3 s1 (r = 0.038) | 0.101 / 0.191 / 0.753 / 1.46 / 1.27 (E2 latent space) | 7.7 / 89.1 / 122.2 | 0.138 / 1.054 | −1.7 / +1.2 | 0.229 |
+| E2+T3 s2 (r = 0.039) | 0.106 / 0.235 / 0.948 / 1.75 / 1.91 (E2 latent space) | 6.2 / 111.5 / 161.4 | 0.118 / 0.042 | −2.7 / +1.1 | 0.207 |
 | transfer(E2+T3 enc)+T0 s0 (r = 0.032) | 0.097 / 0.367 / 0.942 / 1.53 / 1.48 (E2 latent space) | 11.2 / 155.9 / 195.0 | 0.035 / 0.013 | −1.9 / +0.8 | 0.197 |
 | T2-v2 s0 | 0.208 / 0.262 / 0.604 / 1.43 / 1.32 | 32.1 / 114.2 / 136.6 | 0.004 / 0.006 | −3.3 / +0.9 | 0.210 |
 | T3 s0 | 0.100 / 0.165 / 0.689 / 1.66 / 1.25 | 9.8 / 107.5 / 119.2 | 0.12 / 0.05 | −1.2 / +1.5 | 0.217 |
@@ -83,16 +96,16 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | epoch 10 | T1 (1 seed) | 4.6 | 9.0 | 14.1 |
 | epoch 10 | T2 (3 seeds) | 3.9 | 8.5 | 10.0 |
 | epoch 10 | T3 (1 seed) | 7.2 | 9.0 | 16.6 (2 %) |
-| epoch 10 | E2+T0 (1 seed; τ from E0 T0, latent spaces differ) | 7.2 | 9.0 | 11.0 |
-| epoch 10 | E2+T3 (1 seed; same caveat) | 8.8 | 9.0 | 12.9 |
+| epoch 10 | E2+T0 (3 seeds; τ from E0 T0, latent spaces differ) | 7.7 | 9.0 | 11.0 |
+| epoch 10 | E2+T3 (3 seeds; same caveat) | 7.6 | 9.0 | 12.0 |
 | epoch 10 | transfer(E2+T3 enc)+T0 (1 seed; same caveat) | 7.3 | 9.0 | 9.0 |
 | epoch 10 | T2-v2 (1 seed) | 4.8 | 8.9 | 9.1 |
 | epoch 3 | T0 (3 seeds) | 6.2 | 9.0 | 12.5 |
 | epoch 3 | T1 (1 seed) | 6.5 | 9.0 | 12.9 |
 | epoch 3 | T2 (3 seeds) | 3.6 | 9.0 | 13.8 |
 | epoch 3 | T3 (1 seed) | 9.0 | 9.0 | 13.0 |
-| epoch 3 | E2+T0 (1 seed) | 4.0 | 9.0 | 10.0 |
-| epoch 3 | E2+T3 (1 seed) | 5.0 | 9.0 | 12.2 |
+| epoch 3 | E2+T0 (3 seeds) | 5.8 | 8.8 | 10.3 |
+| epoch 3 | E2+T3 (3 seeds) | 6.3 | 9.0 | 12.5 |
 | epoch 3 | transfer(E2+T3 enc)+T0 (1 seed) | 5.1 | 9.0 | 11.3 |
 | epoch 3 | T2-v2 (1 seed) | 7.2 | 9.0 | 14.0 |
 
@@ -104,9 +117,23 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | T0 e3 | 0.039 / 0.070 / 0.117 / 0.162 | 34.2 | +7.6 | 0.023 | 0.76 / 0.86 | 5.2 / 9.5 | 6.1 (36 %) / 7.6 (66 %) / 8.3 (86 %) |
 | T2 e3 | 0.094 / 0.108 / 0.122 / 0.143 | 36.1 | +9.5 | 0.020 | 0.48 / 0.55 | 5.2 / 10.5 | 4.8 (26 %) / 7.6 (64 %) / 8.8 (94 %) |
 
-Wall probe floor（真实 latent 上的位置误差）= 5.2 px；Push-T floor = 1.7 px（E0 probe）；E2+T0 s0 / E2+T3 s0 的 probe（在 E2 未见轨迹上拟合）floor = 5.1 / 2.8 px。Wall 没有角度指标。
+Wall probe floor（真实 latent 上的位置误差）= 5.2 px；Push-T floor = 1.7 px（E0 probe）；E2 的 probe（每个 run 一个，在 E2 未见轨迹上拟合）floor：E2+T0 s0/s1/s2 = 5.1 / 4.5 / 2.0 px，E2+T3 s0/s1/s2 = 2.8 / 3.8 / 5.6 px。Wall 没有角度指标。
 
 ## 作者 checkpoint 在 valid（h20，n14，干净 held-out）
 | latent MSE h1/5/10/20 | PSNR h1/h20 | PSNR gain h20 | action sens h20 | state pos h1/h20 | div. c=3/5/10 |
 |---|---|---|---|---|---|
 | 0.054 / 0.153 / 0.326 / 0.554 | 35.9 / 24.2 | +2.9 | 1.33 | 4.4 / 30.3 | 7.8 / 12.0 / 16.2 |
+
+## Planning（upstream plan.py，每个模型 50 个目标，3 次 MPC 迭代封顶，goal_H=5，CEM 300 / topk 30；2026-11-15 ~ 11-16，A6000）
+Success = 3 次迭代后的累计成功率（每个 Push-T 作业 ≈ 6 h，Wall ≈ 1.6 h）。日志：`outputs/server_logs/queues/gpu{4,5}.queue.state/<id>.log`，输出 `outputs/plan_outputs/2026111{5,6}_*`。
+
+| 环境 | 变体 | seed 0 / 1 / 2 | 均值 ± 标准差 |
+|---|---|---|---|
+| Push-T | T0 | 0.54 / 0.54 / 0.48 | 0.52 ± 0.03 |
+| Push-T | T2 | 0.10 / 0.10 / 0.08 | 0.09 ± 0.01 |
+| Push-T | T1 | 0.22 | — |
+| Push-T | T3 | 0.50 | — |
+| Wall | T0 (e6) | 0.78 | — |
+| Wall | T2 (e6) | 0.86 | — |
+
+作者 Push-T checkpoint（全量数据 × 100 epochs）在同样设置下第 1 次迭代就是 0.90（experiments.md 2026-11-08）。Push-T 上 planning 成功率与 h20 位置误差同序：T0 ≈ T3 > T1 > T2；塌缩的 T2/T1 几乎不能规划。Wall 上 T2 不比 T0 差（T2 在 Wall 没塌缩，eval_tables Wall 表）。

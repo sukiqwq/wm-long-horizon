@@ -380,3 +380,23 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
   on unseen trajectories + rows): GPU 4 E2+T0 s1 (running) → E2+T3 s1; GPU 5 (after the running Push-T planning job, max_iter=3,
   ≈ 3 h) E2+T0 s2 → E2+T3 s2. ≈ 12 h each → all four evaluated by ≈ 11-15 21:00 UTC, inside the 11-17 12:00 cut-off. The
   planning jobs stay behind them on both GPUs; final E0 plots after GPU 5 finishes (unchanged).
+- collapse check E2+T0 s1 elatest: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0388 (min 0.3), state_pos h1 = 7.48 px (limit 2.0 x T0 8.27 = 16.5); reasons: action_sens h20 = 0.0388 < 0.3
+- collapse check E2+T0 s1 e3: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0282 (min 0.3), state_pos h1 = 8.21 px (limit 2.0 x T0 9.47 = 18.9); reasons: action_sens h20 = 0.0282 < 0.3
+- collapse check E2+T3 s1 elatest: no collapse flag — action_sens h20 = 0.391 (min 0.3), state_pos h1 = 7.13 px (limit 2.0 x T0 8.27 = 16.5)
+- collapse check E2+T3 s1 e3: no collapse flag — action_sens h20 = 1.05 (min 0.3), state_pos h1 = 7.68 px (limit 2.0 x T0 9.47 = 18.9)
+- collapse check E2+T0 s2 elatest: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0594 (min 0.3), state_pos h1 = 10.3 px (limit 2.0 x T0 8.27 = 16.5); reasons: action_sens h20 = 0.0594 < 0.3
+- collapse check E2+T0 s2 e3: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0173 (min 0.3), state_pos h1 = 10.2 px (limit 2.0 x T0 9.47 = 18.9); reasons: action_sens h20 = 0.0173 < 0.3
+- collapse check E2+T3 s2 elatest: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.034 (min 0.3), state_pos h1 = 9.06 px (limit 2.0 x T0 8.27 = 16.5); reasons: action_sens h20 = 0.034 < 0.3
+- collapse check E2+T3 s2 e3: **疑似塌缩 / suspected collapse** — action_sens h20 = 0.0417 (min 0.3), state_pos h1 = 6.23 px (limit 2.0 x T0 9.47 = 18.9); reasons: action_sens h20 = 0.0417 < 0.3
+- 2026-11-17 15:30 UTC status — **everything queued finished before the 11-17 12:00 cut-off**; both runners exited (GPU 4
+  11-16 19:47, GPU 5 11-16 19:45). No run is pending, so nothing is evaluated at epoch 3 as "unfinished".
+  **E2 seeds** (chain; probes fitted on unseen trajectories, floors 2.0–5.6 px): E2+T0 s1 110 px / 0.039 / 9.0 / r 0.026,
+  s2 103 / 0.059 / 9.0 / 0.027 → **E2+T0 107 ± 3 px, 0.049 ± 0.010, 9.0, 0.026** vs E0+T0 78 ± 30 → H5 成立 (weak: no
+  reduction of error accumulation, slightly worse, within T0's seed spread; residual 2.6 %). E2+T3 s1 99 / 0.39 / 9.0 / 0.031,
+  s2 110 / 0.034 / 9.0 / 0.031 → **E2+T3 98 ± 12 px, 0.27 ± 0.20, 9.0, 0.031** vs E0+T3 45 (1 seed) → H7 不成立. Collapse rule:
+  all E2+T0 seeds and E2+T3 s2 flagged by the action criterion only (h1 always ≤ 10.3 px); E2+T3 s0/s1 unflagged.
+  **Planning** (Phase 4, 10 jobs, 3 MPC iterations, 50 goals): Push-T T0 0.54 / 0.54 / 0.48, T2 0.10 / 0.10 / 0.08, T1 0.22,
+  T3 0.50; Wall T0 0.78, T2 0.86 (table in eval_tables.md). First attempt of the five GPU-5 jobs failed on the mujoco
+  LD_LIBRARY_PATH (11-14, fixed by sourcing scripts/mujoco_env.sh in the queue lines). Final E0 plots written by the queue
+  (outputs/figures/pusht_elatest, pusht_e3, wall_elatest, wall_e3, 11-16 19:47). Presentation figures regenerated with all
+  E2 seeds (fig3 residual curves ×6, fig4 E2+T3 band of 3 seeds).

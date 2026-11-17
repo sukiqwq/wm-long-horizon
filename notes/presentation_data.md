@@ -112,3 +112,43 @@ Figures: outputs/figures/presentation/ (rswm/eval/presentation.py). Hypotheses a
 | 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
 |---|---|---|---|---|
 | E0+T2-v2 s0 (epoch 3) | 114 px | 0.006 | 9.0 | — |
+
+<!-- 2026-11-14 23:30 UTC; tau c=5 from T0 = 0.3938; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t0_onestep/1_r1000e10/eval/train_h40_n50_elatest -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T0 s1 (epoch 10) | 110 px | 0.039 | 9.0 | 0.026 |
+
+<!-- 2026-11-14 23:31 UTC; tau c=5 from T0 = 0.4866; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t0_onestep/1_r1000e10/eval/train_h40_n50_e3 -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T0 s1 (epoch 3) | 116 px | 0.028 | 9.0 | 0.032 |
+
+<!-- 2026-11-15 11:17 UTC; tau c=5 from T0 = 0.3938; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/1_r1000e10/eval/train_h40_n50_elatest -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T3 s1 (epoch 10) | 99 px | 0.39 | 9.0 | 0.031 |
+
+<!-- 2026-11-15 11:17 UTC; tau c=5 from T0 = 0.4866; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/1_r1000e10/eval/train_h40_n50_e3 -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T3 s1 (epoch 3) | 89 px | 1.05 | 9.0 | 0.038 |
+
+<!-- 2026-11-15 11:57 UTC; tau c=5 from T0 = 0.3938; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t0_onestep/2_r1000e10/eval/train_h40_n50_elatest -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T0 s2 (epoch 10) | 103 px | 0.059 | 9.0 | 0.027 |
+
+<!-- 2026-11-15 11:57 UTC; tau c=5 from T0 = 0.4866; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t0_onestep/2_r1000e10/eval/train_h40_n50_e3 -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T0 s2 (epoch 3) | 90 px | 0.017 | 8.5 | 0.033 |
+
+<!-- 2026-11-15 23:48 UTC; tau c=5 from T0 = 0.3938; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/2_r1000e10/eval/train_h40_n50_elatest -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T3 s2 (epoch 10) | 110 px | 0.034 | 9.0 | 0.031 |
+
+<!-- 2026-11-15 23:49 UTC; tau c=5 from T0 = 0.4866; dirs: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/2_r1000e10/eval/train_h40_n50_e3 -->
+| 变体 | h20 位置误差 | 动作敏感度 | 发散步 | 残差范数 |
+|---|---|---|---|---|
+| E2+T3 s2 (epoch 3) | 112 px | 0.042 | 9.0 | 0.039 |
