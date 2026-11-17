@@ -53,6 +53,41 @@ def _trainer_cls():
                      + (f"; step budget {self.max_steps}, checkpoints at {self.save_at_steps}, loop = rswm" if self.max_steps else ""))
             if tr.get("data_seed") is not None:
                 self._reseed_slices(int(tr.data_seed))
+            self._restore_optimizers()
+
+        # ---- resume from a step checkpoint (patches.md #10) ------------------------------------------------
+        def load_ckpt(self, filename="model_latest.pth"):
+            """upstream loads every saved object into self.__dict__ and then re-creates the optimizers (fresh Adam moments);
+            keep the saved optimizers aside so that _restore_optimizers can copy their state into the new ones."""
+            ckpt = torch.load(filename, weights_only=False)
+            self._saved_optimizers = {k: v for k, v in ckpt.items() if k.endswith("_optimizer")}
+            # upstream init_models re-instantiates action_encoder / proprio_encoder unconditionally after this load (their
+            # saved weights would be lost on resume); keep them and copy the weights into the fresh modules afterwards
+            self._saved_small = {k: ckpt[k] for k in ("action_encoder", "proprio_encoder") if k in ckpt}
+            for k, v in ckpt.items():
+                self.__dict__[k] = v
+            self.global_step = int(ckpt.get("global_step", 0))
+            log.info(f"resume: loaded {filename} (epoch {ckpt.get('epoch')}, global_step {self.global_step})")
+
+        def _restore_optimizers(self):
+            for k, m_saved in (getattr(self, "_saved_small", None) or {}).items():
+                m = getattr(self, k, None)
+                if m is not None and m is not m_saved:
+                    m.load_state_dict(m_saved.state_dict())
+                    log.info(f"resume: weights of {k} restored into the re-instantiated module")
+            self._saved_small = {}
+            saved = getattr(self, "_saved_optimizers", None) or {}
+            for k, opt_saved in saved.items():
+                opt = getattr(self, k, None)
+                if opt is None or opt_saved is None:
+                    continue
+                try:
+                    target = opt.optimizer if hasattr(opt, "optimizer") else opt  # AcceleratedOptimizer wrapper
+                    target.load_state_dict(opt_saved.state_dict())
+                    log.info(f"resume: optimizer state restored for {k}")
+                except Exception as e:  # noqa: BLE001
+                    log.warning(f"resume: could not restore {k}: {e}")
+            self._saved_optimizers = {}
 
         # ---- deterministic batch order, independent of model initialisation (patches.md #10) -------------
         def _reseed_slices(self, data_seed: int):
@@ -62,9 +97,12 @@ def _trainer_cls():
             global RNGs (encoder / model construction differs between E0 and E2)."""
             ds = self.datasets["train"]
             canon = np.array(sorted(map(tuple, np.asarray(ds.slices).tolist())), dtype=np.int64)
-            ds.slices = canon[np.random.default_rng(data_seed).permutation(len(canon))]
-            self.slice_order_hash = hashlib.sha1(ds.slices.tobytes()).hexdigest()[:16]
-            log.info(f"train slices re-permuted with data_seed={data_seed}: {len(canon)} slices, order sha1 {self.slice_order_hash}")
+            perm = canon[np.random.default_rng(data_seed).permutation(len(canon))]
+            self.slice_order_hash = hashlib.sha1(perm.tobytes()).hexdigest()[:16]
+            skip = int(self.global_step) * int(self.cfg.gpu_batch_size)  # resume: continue at the same position of the same permutation
+            ds.slices = perm[skip:]
+            log.info(f"train slices re-permuted with data_seed={data_seed}: {len(canon)} slices, order sha1 {self.slice_order_hash}"
+                     + (f"; resuming at global_step {self.global_step} -> skipping the first {skip} slices" if skip else ""))
 
         def _module_hash(self, name: str) -> str:
             m = getattr(self, name, None)
@@ -102,8 +140,9 @@ def _trainer_cls():
                     v = v.optimizer
                 ckpt[k] = self.accelerator.unwrap_model(v) if hasattr(v, "module") else v
             ckpt["global_step"] = self.global_step
-            for nm in names:
-                torch.save(ckpt, f"checkpoints/{nm}")
+            for nm in names:  # atomic: a crash during the save must not leave a truncated model_latest.pth (resume would fail)
+                torch.save(ckpt, f"checkpoints/{nm}.tmp")
+                os.replace(f"checkpoints/{nm}.tmp", f"checkpoints/{nm}")
             log.info(f"Saved checkpoint at step {self.global_step}: {os.getcwd()}/checkpoints/{names[-1]}")
 
         @torch.no_grad()
@@ -176,9 +215,9 @@ def _trainer_cls():
                                               "state_sha1": hashlib.sha1(state.detach().cpu().contiguous().numpy().tobytes()).hexdigest()[:16],
                                               "first_slices": sl[:3].tolist()})
                     if len(hashes["batches"]) == dump_n:
-                        with open("batch_hashes.json", "w") as f:
+                        with open(f"batch_hashes_from{hashes['batches'][0]['step']}.json", "w") as f:
                             json.dump(hashes, f, indent=1)
-                        log.info(f"batch_hashes.json written ({dump_n} batches)")
+                        log.info(f"batch hashes written ({dump_n} batches from step {hashes['batches'][0]['step']})")
                 self.model.train()
                 t_epoch = (self.epoch - 1) + i / n_batches  # continuous training time for scheduled objectives (T2-v2)
                 loss, comps = objectives.compute_loss(self.model, obs, act, self.cfg, train=True, t_epoch=t_epoch)

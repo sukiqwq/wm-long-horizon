@@ -146,6 +146,61 @@ def encode_dataset_frames(model, dset, traj_ids: Sequence[int], frameskip: int, 
     return torch.cat(zs), torch.cat(ss), torch.cat(owner)
 
 
+def fit_probe(z: torch.Tensor, s: torch.Tensor, owner: torch.Tensor, spec, env: str, epochs: int = 60, batch_size: int = 256,
+              lr: float = 1e-3, hidden: int = 128, patch_dim: int = 128, device: str = "cuda", seed: int = 0, verbose: bool = True):
+    """Train a StateProbe on real-frame latents z (n, N, E) with states s (n, D); `owner` (n,) = fitting trajectory index of each
+    frame, 10 % of the trajectories are held out for the reported validation error. Returns (probe, report)."""
+    n = z.shape[0]
+    g = torch.Generator().manual_seed(seed)
+    n_fit_traj = int(owner.max().item()) + 1
+    n_val_traj = max(1, n_fit_traj // 10)
+    val_traj = set(torch.randperm(n_fit_traj, generator=g)[:n_val_traj].tolist())
+    is_val = torch.tensor([o in val_traj for o in owner.tolist()])
+    val_i, tr_i = torch.nonzero(is_val).flatten(), torch.nonzero(~is_val).flatten()
+    probe = StateProbe(z.shape[-1], spec, hidden, patch_dim).to(device)
+    probe.init_affine(s[tr_i].to(device))
+    opt = torch.optim.AdamW([p for p in probe.parameters() if p.requires_grad], lr=lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
+    zt, st = z.to(device), s.to(device)
+    for ep in range(epochs):
+        probe.train()
+        idx = tr_i[torch.randperm(len(tr_i), generator=g)]
+        tot = 0.0
+        for b in range(0, len(idx), batch_size):
+            bi = idx[b : b + batch_size].to(device)
+            loss = torch.nn.functional.mse_loss(probe(zt[bi].float()), probe.targets(st[bi]))
+            opt.zero_grad(); loss.backward(); opt.step(); tot += loss.item() * len(bi)
+        sched.step()
+        if verbose and ((ep + 1) % 10 == 0 or ep == 0):
+            probe.eval()
+            with torch.no_grad():
+                vl = torch.nn.functional.mse_loss(probe(zt[val_i.to(device)].float()), probe.targets(st[val_i.to(device)])).item()
+            print(f"[probe] epoch {ep + 1}/{epochs} train {tot / len(idx):.4f} val {vl:.4f}")
+    probe.eval()
+    pred = probe.predict(zt[val_i.to(device)]).cpu()
+    true = st[val_i.to(device)].cpu()[:, [idx for _, idx, _ in spec]]
+    err = M.state_err(pred.unsqueeze(0), true.unsqueeze(0), POS_PAIRS[env], ANGLE_DIMS[env] if env in ANGLE_DIMS else ())
+    report = {"env": env, "n_frames": n, "n_traj": n_fit_traj, "n_val_traj": n_val_traj, "epochs": epochs,
+              "val_pos_err": err["pos"].mean().item(), "val_pos_err_median": err["pos"].median().item()}
+    if "angle" in err:
+        report["val_angle_err"] = err["angle"].mean().item()
+    for j, (name, idx, kind) in enumerate(spec):
+        if kind == "pos":
+            report[f"val_r2_{name}"] = 1 - ((pred[:, j] - true[:, j]) ** 2).mean().item() / true[:, j].var().item()
+    return probe, report
+
+
+def probe_error(probe: StateProbe, z: torch.Tensor, s: torch.Tensor, env: str, device: str = "cuda") -> Dict[str, float]:
+    """mean / median position (and angle) error of a fitted probe on real-frame latents z (n, N, E), states s (n, D)."""
+    spec = probe.spec
+    pred = probe.predict(z.to(device)).cpu(); true = s[:, [idx for _, idx, _ in spec]]
+    e = M.state_err(pred.unsqueeze(0), true.unsqueeze(0), POS_PAIRS[env], ANGLE_DIMS.get(env, ()))
+    out = {"pos_err": e["pos"].mean().item(), "pos_err_median": e["pos"].median().item(), "n_frames": int(z.shape[0])}
+    if "angle" in e:
+        out["angle_err"] = e["angle"].mean().item()
+    return out
+
+
 def fit(args) -> None:
     from rswm.eval.rollout import load_traj_datasets, load_world_model
 
@@ -155,68 +210,36 @@ def fit(args) -> None:
     env = str(train_cfg.env.name)
     spec = STATE_SPEC[env]
     dset = load_traj_datasets(train_cfg)["train"]
-    excl = set()
-    if args.exclude:
-        a, b = (int(x) for x in args.exclude.split(":")); excl = set(range(a, b))
-    ids = [i for i in range(args.first_index, len(dset), args.stride) if i not in excl][: args.n_traj]
-    check_ids = []
-    if args.check:
-        a, b = (int(x) for x in args.check.split(":")); check_ids = [i for i in range(a, b) if i not in ids]
+    if args.traj_file:  # explicit fitting set (JSON {"fit_ids": [...], "check_ids": [...]}; the probe learning-curve setting)
+        tf = json.load(open(args.traj_file))
+        ids = [int(i) for i in tf["fit_ids"]]
+        check_ids = [int(i) for i in tf.get("check_ids", [])]
+    else:
+        excl = set()
+        if args.exclude:
+            a, b = (int(x) for x in args.exclude.split(":")); excl = set(range(a, b))
+        ids = [i for i in range(args.first_index, len(dset), args.stride) if i not in excl][: args.n_traj]
+        check_ids = []
+        if args.check:
+            a, b = (int(x) for x in args.check.split(":")); check_ids = [i for i in range(a, b) if i not in ids]
     z, s, owner = encode_dataset_frames(model, dset, ids, int(train_cfg.frameskip), args.max_frames_per_traj, device)
-    n = z.shape[0]
-    g = torch.Generator().manual_seed(0)
-    # hold out whole trajectories (10 %) so the reported error measures generalisation to unseen trajectories
-    n_val_traj = max(1, len(ids) // 10)
-    val_traj = set(torch.randperm(len(ids), generator=g)[:n_val_traj].tolist())
-    is_val = torch.tensor([o in val_traj for o in owner.tolist()])
-    val_i, tr_i = torch.nonzero(is_val).flatten(), torch.nonzero(~is_val).flatten()
-    print(f"[probe] {env}: {n} frames from {len(ids)} trajectories ({len(tr_i)} train / {len(val_i)} val frames, "
-          f"{n_val_traj} held-out trajectories), {time.time() - t0:.0f} s")
-
-    probe = StateProbe(z.shape[-1], spec, args.hidden, args.patch_dim).to(device)
-    probe.init_affine(s[tr_i].to(device))
-    opt = torch.optim.AdamW([p for p in probe.parameters() if p.requires_grad], lr=args.lr, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.epochs)
-    zt, st = z.to(device), s.to(device)
-    for ep in range(args.epochs):
-        probe.train()
-        idx = tr_i[torch.randperm(len(tr_i), generator=g)]
-        tot = 0.0
-        for b in range(0, len(idx), args.batch_size):
-            bi = idx[b : b + args.batch_size].to(device)
-            loss = torch.nn.functional.mse_loss(probe(zt[bi].float()), probe.targets(st[bi]))
-            opt.zero_grad(); loss.backward(); opt.step(); tot += loss.item() * len(bi)
-        sched.step()
-        if (ep + 1) % 10 == 0 or ep == 0:
-            probe.eval()
-            with torch.no_grad():
-                vl = torch.nn.functional.mse_loss(probe(zt[val_i.to(device)].float()), probe.targets(st[val_i.to(device)])).item()
-            print(f"[probe] epoch {ep + 1}/{args.epochs} train {tot / len(idx):.4f} val {vl:.4f}")
-
-    probe.eval()
-    pred = probe.predict(zt[val_i.to(device)]).cpu()
-    true = st[val_i.to(device)].cpu()[:, [idx for _, idx, _ in spec]]
-    err = M.state_err(pred.unsqueeze(0), true.unsqueeze(0), POS_PAIRS[env], ANGLE_DIMS[env] if env in ANGLE_DIMS else ())
-    report = {"env": env, "n_frames": n, "n_traj": len(ids), "first_index": args.first_index, "epochs": args.epochs,
-              "val_pos_err": err["pos"].mean().item(), "val_pos_err_median": err["pos"].median().item()}
-    if "angle" in err:
-        report["val_angle_err"] = err["angle"].mean().item()
-    for j, (name, idx, kind) in enumerate(spec):
-        if kind == "pos":
-            report[f"val_r2_{name}"] = 1 - ((pred[:, j] - true[:, j]) ** 2).mean().item() / true[:, j].var().item()
+    print(f"[probe] {env}: {z.shape[0]} frames from {len(ids)} trajectories, {time.time() - t0:.0f} s")
+    probe, report = fit_probe(z, s, owner, spec, env, args.epochs, args.batch_size, args.lr, args.hidden, args.patch_dim, device)
+    report.update({"first_index": args.first_index, "fit_ids": ids, "traj_file": args.traj_file or "", "max_frames_per_traj": args.max_frames_per_traj,
+                   "run_dir": str(args.run_dir), "epoch": str(args.epoch)})
     if check_ids:  # error on a separate, never-fitted set of trajectories (whole trajectories, all frames)
         zc, sc, _ = encode_dataset_frames(model, dset, check_ids, int(train_cfg.frameskip), 10**6, device)
-        pc = probe.predict(zc.to(device)).cpu(); tc = sc[:, [idx for _, idx, _ in spec]]
-        ec = M.state_err(pc.unsqueeze(0), tc.unsqueeze(0), POS_PAIRS[env], ANGLE_DIMS[env])
-        report.update({"check_ids": args.check, "check_pos_err": ec["pos"].mean().item(), "check_pos_err_median": ec["pos"].median().item()})
-        if "angle" in ec:
-            report["check_angle_err"] = ec["angle"].mean().item()
+        ec = probe_error(probe, zc, sc, env, device)
+        report.update({"check_ids": args.check or args.traj_file, "n_check_traj": len(check_ids), "check_pos_err": ec["pos_err"], "check_pos_err_median": ec["pos_err_median"]})
+        if "angle_err" in ec:
+            report["check_angle_err"] = ec["angle_err"]
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": probe.state_dict(), "spec": spec, "emb_dim": z.shape[-1], "hidden": args.hidden, "patch_dim": args.patch_dim,
                 "env": env, "run_dir": str(args.run_dir), "report": report}, out / "probe.pt")
     (out / "probe_fit.json").write_text(json.dumps(report, indent=1))
     print(f"[probe] saved {out / 'probe.pt'} — val pos err {report['val_pos_err']:.2f} (median {report['val_pos_err_median']:.2f})"
-          + (f", angle err {report['val_angle_err']:.3f} rad" if "val_angle_err" in report else "") + f", {time.time() - t0:.0f} s")
+          + (f", angle err {report['val_angle_err']:.3f} rad" if "val_angle_err" in report else "")
+          + (f"; check set ({report['n_check_traj']} traj) pos err {report['check_pos_err']:.2f}" if "check_pos_err" in report else "") + f", {time.time() - t0:.0f} s")
 
 
 # ----------------------------------------------------------------------------- apply
@@ -263,6 +286,7 @@ def main(argv: List[str] | None = None) -> None:
     f.add_argument("--stride", type=int, default=1, help="take every stride-th trajectory from first_index (spreads the fit over the dataset)")
     f.add_argument("--exclude", default=None, help="a:b — trajectory indices never used for fitting (e.g. the evaluation set)")
     f.add_argument("--check", default=None, help="a:b — extra never-fitted trajectories to report the error on")
+    f.add_argument("--traj_file", default=None, help='JSON {"fit_ids": [...], "check_ids": [...]} — explicit fitting / check trajectories (overrides n_traj/first_index/stride/exclude)')
     f.add_argument("--max_frames_per_traj", type=int, default=60)
     f.add_argument("--epochs", type=int, default=60); f.add_argument("--batch_size", type=int, default=256); f.add_argument("--lr", type=float, default=1e-3)
     f.add_argument("--hidden", type=int, default=128); f.add_argument("--patch_dim", type=int, default=128); f.add_argument("--device", default="cuda")

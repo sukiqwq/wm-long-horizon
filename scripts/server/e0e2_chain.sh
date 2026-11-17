@@ -7,17 +7,20 @@
 #   scripts/server/e0e2_chain.sh eval <run_dir> <enc: e0|e2> [stride=10] [horizon=20] [ckpt ...]   # default ckpts: every model_step*.pth
 #   scripts/server/e0e2_chain.sh wait_eval <run_dir> <enc> <step>      # block until checkpoints/model_step<step>.pth exists, then eval it
 set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cmd="$1"; run_dir="$2"; enc="$3"; shift 3
 STRIDE=${STRIDE:-10}; HORIZON=${HORIZON:-20}
-PROBE_ARGS="--n_traj 400 --stride 47 --first_index 0 --max_frames_per_traj 60"   # 400 trajectories = every 47th -> all 185 scenes
+SETTING="$REPO_ROOT/configs/eval_sets/probe_setting.json"   # n* fitting set (rswm.eval.probe_curve --write_setting), shared by E0 and E2
 log() { echo "[$(date -u '+%F %T')] $*" >&2; }
 
-probe_for() {  # <run_dir> <enc> <ckpt> -> probe path (fitted if needed)
-  local rd="$1" e="$2" ck="$3" pdir
-  if [ "$e" = "e0" ]; then pdir="$RSWM_OUTPUT_DIR/probes/pusht_e0_full"; else pdir="$RSWM_OUTPUT_DIR/probes/$(basename "$(dirname "$(dirname "$rd")")")_$(basename "$rd")_$ck"; fi
+n_star() { python -c "import json,sys; print(json.load(open('$SETTING'))['n_star'])"; }
+
+probe_for() {  # <run_dir> <enc> <ckpt> -> probe path (fitted with the n* setting if needed)
+  local rd="$1" e="$2" ck="$3" pdir ns; ns=$(n_star)
+  if [ "$e" = "e0" ]; then pdir="$RSWM_OUTPUT_DIR/probes/pusht_e0_n$ns"; else pdir="$RSWM_OUTPUT_DIR/probes/$(basename "$(dirname "$(dirname "$rd")")")_$(basename "$rd")_${ck}_n$ns"; fi
   if [ ! -f "$pdir/probe.pt" ]; then
-    log "fitting probe -> $pdir (encoder of $rd ckpt $ck)"
-    python -m rswm.eval.probe fit --run_dir "$rd" --epoch "$ck" --out "$pdir" $PROBE_ARGS >&2
+    log "fitting probe -> $pdir (encoder of $rd ckpt $ck, n* = $ns, setting $SETTING)"
+    python -m rswm.eval.probe fit --run_dir "$rd" --epoch "$ck" --out "$pdir" --traj_file "$SETTING" --max_frames_per_traj 1000000 >&2
   fi
   echo "$pdir/probe.pt"
 }
@@ -26,7 +29,8 @@ eval_ckpt() {  # <run_dir> <enc> <ckpt>
   local rd="$1" e="$2" ck="$3" ev="$1/eval/valid_slide${STRIDE}_h${HORIZON}_$3"
   [ -f "$ev/metrics.json" ] || python -m rswm.eval.rollout_sliding --run_dir "$rd" --ckpt "$ck" --split valid --stride "$STRIDE" --horizon "$HORIZON" --out_dir "$ev"
   local probe; probe=$(probe_for "$rd" "$e" "$ck")
-  grep -q '"state_pos"' "$ev/metrics.json" || python -m rswm.eval.probe apply --probe "$probe" "$ev"
+  # (re-)apply when the eval was never probed or was probed with a different (older n*) probe
+  grep -q "\"probe\": \"$probe\"" "$ev/metrics.json" || python -m rswm.eval.probe apply --probe "$probe" "$ev"
   python -m rswm.eval.baseline_relative "$ev"
   log "eval done: $ev"
 }
