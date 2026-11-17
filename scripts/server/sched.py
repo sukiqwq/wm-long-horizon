@@ -135,7 +135,7 @@ class Scheduler:
         st["attempts"] += 1
         logf = STATE_DIR / f"{jid}.{st['attempts']}.log"
         env_cmd = (f"cd {REPO} && source .venv/bin/activate && set -a && source .env && set +a && "
-                   f"export CUDA_VISIBLE_DEVICES={gpu} SDL_VIDEODRIVER=dummy && {j['cmd']}")
+                   f"export CUDA_VISIBLE_DEVICES={gpu} SDL_VIDEODRIVER=dummy PYTHONUNBUFFERED=1 && {j['cmd']}")
         p = subprocess.Popen(["bash", "-c", env_cmd], stdout=open(logf, "w"), stderr=subprocess.STDOUT, start_new_session=True, cwd=REPO)
         self.procs[jid] = p
         st.update({"status": "running", "gpu": gpu, "pid": p.pid, "started": now(), "log": str(logf), "model": gpus[gpu]["name"]})
