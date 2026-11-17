@@ -410,3 +410,33 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
   held-out h20 action sensitivity does not separate E0 from E2. Caveat found on the way: **h1 action sensitivity is 0 by
   construction** (the action producing frame 1 is part of the shared context; rollout.py swaps actions from frame n_ctx on),
   so every h1 column of that metric in the tables is uninformative; h2 is the first informative step.
+
+## 2026-11-17 17:55 UTC — RQ1 step 1: the step 8–10 jump is the data, not the models (branch `rq1-eval`)
+`rswm/eval/diag_jump.py` (CPU, reads only curves.npz + latents.pt of T0 s0/s1/s2 and the authors' `train_h40_n50_elatest`) →
+`outputs/figures/rq1/diag1_per_trajectory.png`, `diag2_true_motion.png`, `diag3_alignment.png`, `diag_report.txt`.
+- **The held-out set is one scene.** `pusht_noise/train` is 185 initial states × 101 noisy replays, contiguous in index
+  (scene k = idx 101k … 101k+100; every replay of a scene has the same episode length). The current eval set idx 2929–2978 is
+  50 of the 101 replays of scene 29 (all 246 raw steps): identical initial state (agent 351/118, block 253.5/468, angle 3.67),
+  between-trajectory latent variance 0.013 at step 1 (per-step latent change 0.3). The 202 trajectories with ≥ 211 raw steps
+  are exactly scenes 29 and 160; ≥ 111 raw steps (h20) covers 108 scenes (idx ≥ 1010). **n = 50 was effectively n = 1 scene.**
+  Also: scene 9 spans idx 909–1009, so `min_index=1000` is not scene-clean (1000–1009 are replays of a training scene);
+  nothing evaluated so far used them, but the new sets start at 1010.
+- **The jump = block-motion onset of that scene.** Block displacement is exactly 0 in steps 1–7 of all 50 trajectories and
+  > 1 px/step from step 8 in all 50 (agent–block distance 210 px at step 1 → 38 px at step 6, i.e. contact at steps 6–8). The
+  true-latent step change ‖z_f − z_{f−1}‖² goes 0.2–0.3 → 0.81/0.78 at steps 9–10 and the copy-last-frame latent MSE 0.45 → 1.02.
+  The c = 5 divergence step (τ 0.394) of T0 s0/s1/s2 is 9 in 50/47/49 trajectories (Spearman ρ with onset 1.00/0.86/0.98, 100 %
+  within ± 1 step); the authors' model crosses τ at 14–17 (ρ 0.17, 6 % within ± 1), i.e. it survives the onset by ~7 steps. So
+  "divergence step 9.0 for every run" says only "the block starts moving at step 8 and an under-trained predictor loses it one
+  step later"; it is not a model difference. The mean curve's "jump" is not an outlier effect either (median = mean).
+- **h20 > h40 is not a static block.** The block moves in 48 % of the trajectory-steps 21–40 of every trajectory (total
+  displacement 160–260 px; no trajectory at rest), and the h40/h20 ratio does not correlate with it (ρ −0.27 / 0.01 / 0.14).
+  Instead the *scene* comes back: block-to-goal distance 65 px at steps 21–30 → 23 px at 33–40, and the copy-last baseline is
+  itself non-monotone (1.47 at h20 → 1.18 at h40), as is the between-trajectory latent variance. A predictor with mid-level
+  error (T0 s0, h40 < h20 in 94 % of trajectories) profits from the scene returning to a pose it has "seen"; s1/s2 (66 % / 36 %)
+  and the authors' model (18 %; its error still grows at h40) do not. Any absolute-error curve on this scene inherits this shape,
+  hence baseline-relative metrics (step 2).
+- Not a bug of the eval code: predicted and true latents are aligned (step t ↔ frame n_ctx + t − 1), and the jump is present
+  in the true-latent step change and in the copy-last baseline, which contain no prediction. Step 2 goes ahead.
+- Consequence for step 3 (eval set): "≈ 200 trajectories with ≥ 211 steps" would be 2 scenes × 101 replays. New sets:
+  **h20 = 108 scenes × 2 replays (idx 101k and 101k + 50) = 216 trajectories**, bootstrap over *scenes*; **h40 = all 202
+  (scenes 29 + 160)**, reported with n_scene = 2. Scenes per horizon (idx ≥ 1010): h10 172, h20 108, h25 74, h30 26, h40 2.
