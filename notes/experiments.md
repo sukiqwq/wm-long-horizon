@@ -535,3 +535,28 @@ step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been 
   t = 1–13: 21 scenes (229 → 103 windows); t = 14–15: 19; t = 16: 18; t = 17: 16; t = 18: 15; t = 19–20: 14 (47 / 42 windows);
   t = 21: 10; t = 22–24: 9 / 8 / 7; t = 25–27: 5; t = 28: 4; t = 29–30: 3. So h20 is the last horizon with ≥ 10 scenes; everything
   beyond step 20 is shown dashed / flagged.
+
+## 2026-11-17 21:10 UTC — main experiment, steps 2–3 implemented; step 4 (smoke) blocked by GPU availability
+- **Step 2, training engineering** (`rswm/train.py`, patches.md #10; `configs/experiment/pusht_full33k.yaml`): `training.max_steps`
+  (stop inside the epoch, `checkpoints/model_step{N}.pth` + `model_latest.pth` at `save_at_steps` = 10 973 / 21 947 / 32 920, each
+  followed by the valid monitor → `monitor_step{N}.json` with action sensitivity, probe position error, latent variance, E2 residual);
+  with a step budget E0+T0 runs the rswm loop too (same loop / loss as E2). `training.data_seed=1234` re-permutes the 1 981 721
+  training slices from a canonical order with a dedicated generator (upstream used numpy's global RNG at dataset construction;
+  DataLoader shuffle=False → the batch sequence is this permutation, uniform over all slices, 32 920 × 32 = 1.05 M of them = 53 %).
+  `training.dump_batch_hashes=50` writes `batch_hashes.json` (sha1 of each batch's slice triples and state tensor + initial-weight
+  hashes of predictor / decoder / action & proprio encoders). E2's `W_zero` is built under `torch.random.fork_rng` so the predictor /
+  decoder initial weights are identical to E0's. Run dirs: `<enc>/t0_onestep/0_full33k` (smoke `0_full33k_smoke`); nothing existing
+  is overwritten. Verification (batch-hash identity, init-hash identity, throughput, GPU util ≥ 95 %, host memory) = step 4.
+- **Step 3, evaluation** (`rswm/eval/rollout_sliding.py`, `e0e2_report.py`, `motion_analysis.py`, `scripts/server/e0e2_chain.sh`):
+  sliding starts every 10 raw steps on valid (229 windows, 21 scenes; windows keep their own horizon ≤ 20, NaN beyond), action
+  sensitivity with the future actions of a window of another trajectory (never the same scene), latents.pt compatible with `probe
+  apply` and `baseline_relative`. Report: scene means → scene bootstrap (10 000) CIs, Δ = E2 − E0 paired by scene, latent ratio to
+  copy-last, skill-horizon survival S(t) (horizon-agnostic), n_scenes(t) panel, steps with < 10 scenes dashed / †. Probes: E0 one probe
+  on the frozen encoder, E2 one probe per checkpoint on its own encoder, both fitted on 400 train-split trajectories (every 47th →
+  all 185 scenes; valid is scene-disjoint). Motion analysis for the authors' checkpoint: onset-aligned curves and contact vs
+  non-contact growth rates. All three ran end-to-end on CPU (authors' checkpoint, 2 valid trajectories, h6).
+- **Step 4 blocked**: both 300-step smokes failed at 20:35 UTC with CUDA OOM — GPUs 4, 5 and 7 are now occupied by another user's
+  jobs (44 GB, 97 % util each); only GPU 6 is free. Not re-launched on GPU 6 without the user's decision (the task names GPUs 4
+  and 5). Queue files for the smoke (`main_gpu6.queue`, two sequential 300-step runs) and for the formal runs
+  (`main_e0_gpu4.queue`, `main_e2_gpu5.queue`: training with the checkpoint evals started on the same GPU as each checkpoint
+  appears, then the final eval, the authors' valid eval and the report) are written but not started.
