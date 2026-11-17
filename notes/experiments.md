@@ -589,3 +589,19 @@ step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been 
   position growth 0.94 [0.50, 1.39] vs 0.49 [0.27, 0.69] px/step (Δ +0.45 [−0.05, +0.96]).
 - Waiting for the user's go before step 5. GPU status at 21:40 UTC: 4 / 5 / 7 occupied by another user (44 GB, 97 %), 0 / 1 / 3 / 6
   free (2 faulty, never used).
+
+## 2026-11-17 22:10 UTC — main experiment, step 0 + A: scheduler and resume (user go-ahead for step 5 at 21:45 UTC; auto-scheduling)
+- **Scheduler** `scripts/server/sched.py` (+ `sched.sh start|stop|status|add`, detached daemon, state in `outputs/server_logs/sched/`):
+  candidates = all GPUs but 2 (all eight are RTX A6000, checked at start; resumes are restricted to the model of the first
+  attempt); free = < 1 GiB used and no foreign process at two consecutive 1-min polls; at most 2 GPUs occupied by our jobs; training
+  jobs first; eval / probe jobs share the GPU of their training run (`affinity`) when ≤ 47 GiB would be used, otherwise they wait
+  for a slot; "WAIT" lines at most every 5 min; failed jobs with `resume: true` are re-queued up to 3 attempts (training resumes
+  from `model_latest.pth` on any free A6000); every assignment / completion is logged with time, job, GPU and pid (`sched.log`).
+  First use: resume_A → GPU 1 (after the two confirming polls), probe_curve_e0 → GPU 3, resume_B → GPU 6 (A's slot).
+- **Resume** (`rswm/train.py`): the step checkpoint carries `global_step`; on resume the training slices are re-permuted with the
+  same `data_seed` and the first `global_step × batch` slices are skipped; the saved optimizers' state is copied into the
+  re-created optimizers; the action / proprio encoders — which upstream `init_models` re-instantiates after loading, silently
+  dropping their weights — get their saved weights copied back; `action_encoder_optimizer` (never saved upstream) is now saved
+  too; checkpoints are written atomically (tmp + rename). **Test**: A = 200 steps in one go; B = A's step-100 checkpoint copied to a
+  new run dir, resumed to step 200: the 100 resumed batches have identical slice hashes and identical state-tensor hashes to A's
+  batches 100–199 (100/100; same permutation sha1 5448f5df757f7fba; same first slices [13229, 67, 87] …).

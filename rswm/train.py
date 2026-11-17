@@ -54,6 +54,8 @@ def _trainer_cls():
             if tr.get("data_seed") is not None:
                 self._reseed_slices(int(tr.data_seed))
             self._restore_optimizers()
+            if self.max_steps and self.cfg.has_predictor and "action_encoder_optimizer" not in self._keys_to_save:
+                self._keys_to_save.append("action_encoder_optimizer")  # upstream never saves it; needed for a faithful resume
 
         # ---- resume from a step checkpoint (patches.md #10) ------------------------------------------------
         def load_ckpt(self, filename="model_latest.pth"):
