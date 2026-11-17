@@ -76,11 +76,21 @@ def _trainer_cls():
                 h.update(k.encode()); h.update(v.detach().cpu().contiguous().numpy().tobytes())
             return h.hexdigest()[:16]
 
-        def _save_step_ckpt(self):
+        def save_ckpt(self):
+            """Upstream's epoch-end save, but with the optimizers unwrapped (see _save_step_ckpt): after a step-budget break the
+            prepared DataLoader is still registered in accelerate's GradientState and the wrapped optimizer cannot be pickled."""
+            if not self.max_steps:
+                return super().save_ckpt()
+            self._save_step_ckpt(names=("model_latest.pth", f"model_{self.epoch}.pth"))
+            ckpt_path = os.path.join(os.getcwd(), f"checkpoints/model_{self.epoch}.pth") if self.accelerator.is_main_process else None
+            return ckpt_path, self.cfg["saved_folder"].split("outputs/")[-1], self.epoch
+
+        def _save_step_ckpt(self, names=None):
             """checkpoints/model_step{N}.pth (+ model_latest.pth), same payload as upstream save_ckpt plus global_step."""
             self.accelerator.wait_for_everyone()
             if not self.accelerator.is_main_process:
                 return
+            names = names or ("model_latest.pth", f"model_step{self.global_step}.pth")
             os.makedirs("checkpoints", exist_ok=True)
             from accelerate.optimizer import AcceleratedOptimizer
             ckpt = {}
@@ -92,9 +102,9 @@ def _trainer_cls():
                     v = v.optimizer
                 ckpt[k] = self.accelerator.unwrap_model(v) if hasattr(v, "module") else v
             ckpt["global_step"] = self.global_step
-            torch.save(ckpt, "checkpoints/model_latest.pth")
-            torch.save(ckpt, f"checkpoints/model_step{self.global_step}.pth")
-            log.info(f"Saved checkpoint at step {self.global_step}: {os.getcwd()}/checkpoints/model_step{self.global_step}.pth")
+            for nm in names:
+                torch.save(ckpt, f"checkpoints/{nm}")
+            log.info(f"Saved checkpoint at step {self.global_step}: {os.getcwd()}/checkpoints/{names[-1]}")
 
         @torch.no_grad()
         def _ckpt_monitor(self):
