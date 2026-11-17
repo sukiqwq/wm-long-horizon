@@ -59,7 +59,8 @@ class DinoV2CtrlEncoder(nn.Module):
         self.bypass_norm = copy.deepcopy(self.base_model.norm)
         for p in self.bypass_parameters():
             p.requires_grad_(True)
-        self.w_zero = nn.Linear(self.emb_dim, self.emb_dim)
+        with torch.random.fork_rng(devices=[]):  # nn.Linear's default init draws from the CPU RNG; keep the global RNG state
+            self.w_zero = nn.Linear(self.emb_dim, self.emb_dim)  # identical to E0's so that predictor / decoder inits match (2026-11-17)
         nn.init.zeros_(self.w_zero.weight)
         nn.init.zeros_(self.w_zero.bias)
         self.register_buffer("last_rel_residual", torch.zeros(()), persistent=False)

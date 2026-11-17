@@ -1,0 +1,26 @@
+# @package _global_
+# Main experiment E0-T0 vs E2-T0 (decided 2026-11-17, notes/TODO.md "Scope 2026-11-17"): the WHOLE Push-T train split
+# (18 685 trajectories = 185 scenes x 101 noisy replays; the old pusht_budget subset of 1000 rollouts covered 10 scenes),
+# truncated by optimiser steps: 32 920 steps x batch 32 (= the old budget 3 292 it x 10 epochs; ~0.54 of one full epoch of
+# 1.94 M slices), batches drawn in a fixed random permutation of all training slices (training.data_seed), checkpoints at
+# 1/3, 2/3 and the end. Both runs use the rswm loop (patches.md #10) and see the identical batch sequence.
+#   python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_full33k training.seed=0                     # E0-T0
+#   python -m rswm.train env=pusht objective=t0_onestep encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full33k training.seed=0   # E2-T0
+defaults:
+  - override /env: pusht
+
+tag: _full33k
+
+env:
+  dataset:
+    n_rollout: null
+
+training:
+  epochs: 1
+  batch_size: 32
+  save_every_x_epoch: 1
+  max_steps: 32920
+  save_at_steps: [10973, 21947, 32920]
+  data_seed: 1234
+  dump_batch_hashes: 50
+  log_every_steps: 100

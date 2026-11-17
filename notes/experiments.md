@@ -521,3 +521,17 @@ static background, that each environment is one checkpoint at its own time scale
 Finally, the evaluation-set structure matters more than the model differences we were chasing: `pusht_noise` is 185 scenes × 101
 noisy replays, so 50 "trajectories" from consecutive indices were one scene, and every scene-specific feature (block-motion onset at
 step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been read as a model property.
+
+## 2026-11-17 20:20 UTC — main experiment E0-T0 vs E2-T0, step 1: data structure verified (branch `main-e0-vs-e2`, from `rq1-eval`)
+- `pusht_noise/train`: 18 685 trajectories = **185 scenes × 101 replays**, scene k = idx 101k … 101k + 100 (checked for every
+  index), episode length constant within a scene. The old training subset idx 0–999 covers **scenes 0–9 only** (scene 9 with 91 of
+  its 101 replays), i.e. every Push-T run so far learnt from 10 initial configurations.
+- `valid` (21 trajectories, raw lengths 76–167, all 21 initial states distinct) vs the 185 train scenes, initial-state distance per
+  valid trajectory to its nearest train scene: block centre 2.0–94 px, agent 3–84 px, angle 0.17–3.04 rad; combined block + agent
+  distance min 54 px (train scene-to-nearest-train-scene: min 24 px, median 85 px). No valid trajectory is a replay of a train
+  scene (the closest pair, val 9 / scene 102, has the block 2.6 px apart but the agent 54 px and the angle 0.39 rad apart). Valid is
+  therefore a clean, scene-disjoint evaluation split; it is also what the authors' checkpoint never trained on.
+- Sliding windows on valid (context 3 frames, frameskip 5, start every 10 raw steps): windows reaching step t and scenes n_scenes(t):
+  t = 1–13: 21 scenes (229 → 103 windows); t = 14–15: 19; t = 16: 18; t = 17: 16; t = 18: 15; t = 19–20: 14 (47 / 42 windows);
+  t = 21: 10; t = 22–24: 9 / 8 / 7; t = 25–27: 5; t = 28: 4; t = 29–30: 3. So h20 is the last horizon with ≥ 10 scenes; everything
+  beyond step 20 is shown dashed / flagged.

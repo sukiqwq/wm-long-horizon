@@ -33,6 +33,18 @@ K is fixed to 10 (no K ablation; say so in the report). Cut: E1, PointMaze exper
 (planning: only T0 vs T2 success rate at the default horizon).
 Server rules: at most two GPUs at a time, jobs go through `scripts/server/queue.sh` so they outlive the session.
 
+## Scope 2026-11-17 (user decision; supersedes "Final scope" below for the remaining work) — main experiment E0-T0 vs E2-T0
+- Only E0-T0 vs E2-T0. T1 / T2 / T2-v2 are not studied further; their results go to an appendix "collapse under low-diversity
+  training" (the 1000-rollout subset covered 10 scenes). T3 is not run this time.
+- Training data: the whole Push-T train split (18 685 trajectories = 185 scenes × 101 noisy replays), not the first-1000 subset.
+- Budget by steps: 32 920 optimiser steps (= 3 292 it × 10 epochs of the old budget) at batch 32 ≈ 0.54 epoch of the 1.98 M
+  slices; batches = a fixed random permutation of all training slices (`training.data_seed`), checkpoints at 10 973 / 21 947 / 32 920.
+- One seed (0); E0 and E2 see the identical batch sequence and identical predictor / decoder initial weights (patches.md #10).
+- E2 = configs/encoder/e2_dino_ctrl.yaml with `encoder.rho=0.1` (ρ = 1 left only ≈ 3 % residual); everything else unchanged.
+- Evaluation on the valid split (21 trajectories = 21 distinct scenes, unseen by every model, as in DINO-WM), sliding starts every
+  10 raw steps, scene-level bootstrap CIs, E2 − E0 paired by scene; authors' checkpoint as the reference. Branch `main-e0-vs-e2`.
+- Procedure: verify data → engineering → smoke (300 steps each) → **report and wait for confirmation** → full training via queue.sh.
+
 ## Phase 2 — training objectives
 - [x] T0 Push-T × 3 seeds (`experiment=pusht_budget`; e10 + e3 evals + probe done)
 - [x] T1 multi-step unroll implemented (`rswm/objectives/t1_unroll.py`, K = 10, uniform weights, activation checkpointing; smoke OK) — [x] Push-T × 1 seed done 2026-11-13 (collapsed by both gate criteria)

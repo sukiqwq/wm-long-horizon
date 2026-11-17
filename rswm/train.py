@@ -9,9 +9,13 @@ upstream loop; T1/T2/T3 (and T0 on a trainable encoder, E2) replace the per-batc
 rswm.objectives.compute_loss and feed the trainer windows of num_hist + K frames. Everything else (datasets, model, optimisers, checkpoints, wandb,
 open-loop rollout validation) is upstream's. Deviations are listed in notes/dino_wm_patches.md.
 """
+import hashlib
+import json
 import os
+import time
 
 import hydra
+import numpy as np
 import torch
 from omegaconf import DictConfig, OmegaConf, open_dict
 from tqdm import tqdm
@@ -26,7 +30,13 @@ def _trainer_cls():
 
     class RswmTrainer(Trainer):
         def __init__(self, cfg):
-            self.upstream_objective = objectives.is_upstream(cfg)
+            tr = cfg.training
+            self.max_steps = int(tr.get("max_steps") or 0)                       # step-budget training (patches.md #10)
+            self.save_at_steps = sorted(int(x) for x in (tr.get("save_at_steps") or []))
+            # patches.md #10: with a step budget EVERY objective (E0+T0 included) runs the rswm loop, so that E0 and E2 share
+            # one loop, one loss definition and one batch sequence.
+            self.upstream_objective = objectives.is_upstream(cfg) and not self.max_steps
+            self.global_step = 0
             k_pred = objectives.window_pred_frames(cfg)
             # dino_wm sizes a training slice as num_hist + num_pred frames; unroll objectives need num_hist + K.
             # cfg.model.num_pred interpolates ${num_pred}, so swap it only while upstream builds datasets + model.
@@ -39,7 +49,67 @@ def _trainer_cls():
             if self.accelerator.is_main_process:
                 with open(os.path.join(os.getcwd(), "hydra.yaml"), "w") as f:  # re-write with num_pred = 1
                     f.write(OmegaConf.to_yaml(cfg, resolve=True))
-            log.info(f"objective: {cfg.objective.name} (training window = {cfg.num_hist} + {k_pred} frames)")
+            log.info(f"objective: {cfg.objective.name} (training window = {cfg.num_hist} + {k_pred} frames)"
+                     + (f"; step budget {self.max_steps}, checkpoints at {self.save_at_steps}, loop = rswm" if self.max_steps else ""))
+            if tr.get("data_seed") is not None:
+                self._reseed_slices(int(tr.data_seed))
+
+        # ---- deterministic batch order, independent of model initialisation (patches.md #10) -------------
+        def _reseed_slices(self, data_seed: int):
+            """dino_wm permutes the training slices with numpy's GLOBAL RNG at dataset construction (TrajSlicerDataset) and the
+            DataLoader iterates them in that order (shuffle=False). Re-permute from a canonical (sorted) order with a dedicated
+            generator so that the batch sequence depends only on data_seed and the dataset, never on anything that touched the
+            global RNGs (encoder / model construction differs between E0 and E2)."""
+            ds = self.datasets["train"]
+            canon = np.array(sorted(map(tuple, np.asarray(ds.slices).tolist())), dtype=np.int64)
+            ds.slices = canon[np.random.default_rng(data_seed).permutation(len(canon))]
+            self.slice_order_hash = hashlib.sha1(ds.slices.tobytes()).hexdigest()[:16]
+            log.info(f"train slices re-permuted with data_seed={data_seed}: {len(canon)} slices, order sha1 {self.slice_order_hash}")
+
+        def _module_hash(self, name: str) -> str:
+            m = getattr(self, name, None)
+            if m is None:
+                return ""
+            m = self.accelerator.unwrap_model(m) if hasattr(m, "module") else m
+            h = hashlib.sha1()
+            for k, v in m.state_dict().items():
+                h.update(k.encode()); h.update(v.detach().cpu().contiguous().numpy().tobytes())
+            return h.hexdigest()[:16]
+
+        def _save_step_ckpt(self):
+            """checkpoints/model_step{N}.pth (+ model_latest.pth), same payload as upstream save_ckpt plus global_step."""
+            self.accelerator.wait_for_everyone()
+            if not self.accelerator.is_main_process:
+                return
+            os.makedirs("checkpoints", exist_ok=True)
+            ckpt = {}
+            for k in self._keys_to_save:
+                v = self.__dict__[k]
+                ckpt[k] = self.accelerator.unwrap_model(v) if hasattr(v, "module") else v
+            ckpt["global_step"] = self.global_step
+            torch.save(ckpt, "checkpoints/model_latest.pth")
+            torch.save(ckpt, f"checkpoints/model_step{self.global_step}.pth")
+            log.info(f"Saved checkpoint at step {self.global_step}: {os.getcwd()}/checkpoints/model_step{self.global_step}.pth")
+
+        @torch.no_grad()
+        def _ckpt_monitor(self):
+            """Quick valid-split monitor at every step checkpoint (rswm/eval/monitor.py: action sensitivity, probe position
+            error, between-frame latent variance, E2 relative residual) -> log + checkpoints/monitor_step{N}.json."""
+            if not self.accelerator.is_main_process:
+                return
+            from rswm.eval.monitor import format_monitor, monitor_validation
+            mon = self.cfg.get("monitor") or {}
+            probe = mon.get("probe")
+            if probe and not os.path.exists(str(probe)):
+                probe = None
+            self.model.eval()
+            m = monitor_validation(self.model, self.val_traj_dset, int(self.cfg.num_hist), int(self.cfg.frameskip),
+                                   int(mon.get("horizon", 10)), int(mon.get("n_traj", 20)), probe, str(self.device), int(mon.get("batch_size", 10)))
+            m["global_step"] = self.global_step
+            log.info(f"step {self.global_step} monitor (valid) " + format_monitor(m))
+            with open(f"checkpoints/monitor_step{self.global_step}.json", "w") as f:
+                json.dump(m, f, indent=1)
+            self.model.train()
 
         # ---- T0: upstream training loop; validation under no_grad (patches.md #6) ----------------------
         def train(self):
@@ -77,13 +147,41 @@ def _trainer_cls():
 
         def _train_objective(self):
             n_batches = max(len(self.dataloaders["train"]), 1)
+            tr = self.cfg.training
+            dump_n, bs = int(tr.get("dump_batch_hashes") or 0), int(self.cfg.gpu_batch_size)
+            log_every = int(tr.get("log_every_steps") or 100)
+            hashes = {"init": {k: self._module_hash(k) for k in ("predictor", "decoder", "action_encoder", "proprio_encoder", "encoder")},
+                      "slice_order_sha1": getattr(self, "slice_order_hash", ""), "batches": []}
+            t0 = time.time(); t_last = t0; step_last = self.global_step
             for i, data in enumerate(tqdm(self.dataloaders["train"], desc=f"Epoch {self.epoch} Train")):
-                obs, act, _ = data
+                obs, act, state = data
+                if dump_n and len(hashes["batches"]) < dump_n and self.accelerator.is_main_process:
+                    sl = np.asarray(self.datasets["train"].slices[i * bs : (i + 1) * bs])
+                    hashes["batches"].append({"step": self.global_step, "slices_sha1": hashlib.sha1(sl.tobytes()).hexdigest()[:16],
+                                              "state_sha1": hashlib.sha1(state.detach().cpu().contiguous().numpy().tobytes()).hexdigest()[:16],
+                                              "first_slices": sl[:3].tolist()})
+                    if len(hashes["batches"]) == dump_n:
+                        with open("batch_hashes.json", "w") as f:
+                            json.dump(hashes, f, indent=1)
+                        log.info(f"batch_hashes.json written ({dump_n} batches)")
                 self.model.train()
                 t_epoch = (self.epoch - 1) + i / n_batches  # continuous training time for scheduled objectives (T2-v2)
                 loss, comps = objectives.compute_loss(self.model, obs, act, self.cfg, train=True, t_epoch=t_epoch)
                 self._step_optimizers(loss)
                 self._log_components(loss, comps, "train")
+                self.global_step += 1
+                if self.global_step % log_every == 0 and self.accelerator.is_main_process:
+                    now = time.time(); sit = (now - t_last) / max(self.global_step - step_last, 1); t_last, step_last = now, self.global_step
+                    total = self.max_steps or n_batches
+                    mem = torch.cuda.max_memory_allocated() / 2**30 if torch.cuda.is_available() else 0.0
+                    log.info(f"step {self.global_step}/{total}  loss {loss.item():.4f}  {sit:.3f} s/it  elapsed {(now - t0) / 3600:.2f} h  "
+                             f"ETA {(total - self.global_step) * sit / 3600:.2f} h  peak GPU {mem:.1f} GiB")
+                if self.global_step in self.save_at_steps:
+                    self._save_step_ckpt()
+                    self._ckpt_monitor()
+                if self.max_steps and self.global_step >= self.max_steps:
+                    log.info(f"step budget {self.max_steps} reached after {(time.time() - t0) / 3600:.2f} h; ending the epoch")
+                    break
             if torch.cuda.is_available():
                 peak = torch.cuda.max_memory_allocated() / 2**30
                 log.info(f"Epoch {self.epoch} peak GPU memory (allocated): {peak:.1f} GiB")

@@ -36,3 +36,19 @@ on predicted latents. Both terms use detached latents → predictor, action/prop
 metric (latent MSE, probe, action sensitivity, divergence) are unaffected; only the decoder (pixel PSNR / LPIPS)
 differs from an upstream-loop run. Not changed, so that the runs stay comparable; the diagnostic
 `scripts/diag/unroll_k1_vs_t0.py` verifies that the rswm total equals the upstream total plus this term.
+
+## 10. Step-budget training loop shared by E0 and E2 (`rswm/train.py`, 2026-11-17, main experiment E0-T0 vs E2-T0)
+With `training.max_steps` set, `RswmTrainer` runs EVERY objective — including E0+T0, which so far used the unmodified upstream
+loop — through its own `_train_objective` loop (loss from `rswm.objectives.t0_onestep`, i.e. upstream's z-loss + both decoder
+terms, patch #9), so that E0 and E2 share one loop, one loss definition and one batch sequence. Additions, all in the subclass
+(upstream `train.py` untouched): (a) stop after `max_steps` optimiser steps inside the epoch and save
+`checkpoints/model_step{N}.pth` (+ `model_latest.pth`, payload = upstream's + `global_step`) at `training.save_at_steps`, each
+followed by the valid-split monitor (`checkpoints/monitor_step{N}.json`); (b) `training.data_seed`: upstream permutes the
+training slices with numpy's global RNG at dataset construction (`TrajSlicerDataset`, DataLoader `shuffle=False`), we re-permute
+them from a sorted canonical order with `np.random.default_rng(data_seed)` so the batch order depends only on the data and that
+seed; (c) `training.dump_batch_hashes`: `batch_hashes.json` with the sha1 of each batch's slice triples and state tensor plus the
+initial-weight hashes of predictor / decoder / action & proprio encoders (run-to-run identity check); (d) throughput / ETA log
+every `log_every_steps`. Companion change in our E2 encoder (`rswm/models/e2_dino_ctrl.py`): the zero-initialised `W_zero`
+linear is created under `torch.random.fork_rng`, so constructing E2 consumes no global RNG and predictor / decoder initial
+weights are bit-identical between E0 and E2 for the same seed. Upstream `run()` still calls `val()` + `save_ckpt()`
+(`model_1.pth`) after the truncated epoch; `training.epochs` must be 1.

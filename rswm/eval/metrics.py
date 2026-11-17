@@ -197,5 +197,8 @@ def summarize(curve: torch.Tensor, horizons: Iterable[int]) -> Dict[str, Dict[st
     for h in horizons:
         if 1 <= h <= T:
             v = curve[:, h - 1].float()
+            v = v[~torch.isnan(v)]  # NaN = step beyond this window's horizon (sliding-start evals); n counts the finite entries
+            if v.numel() == 0:
+                continue
             out[str(h)] = {"mean": v.mean().item(), "std": v.std(unbiased=False).item() if v.numel() > 1 else 0.0, "n": int(v.numel())}
     return out

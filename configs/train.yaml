@@ -42,6 +42,14 @@ training:
   decoder_lr: 3e-4
   predictor_lr: 5e-4
   action_encoder_lr: 5e-4
+  # step-budget training (rswm/train.py, patches.md #10): stop after max_steps optimiser steps (null = epoch-based as upstream),
+  # save checkpoints/model_step{N}.pth at save_at_steps, re-permute the training slices with data_seed (null = upstream order),
+  # write batch_hashes.json for the first dump_batch_hashes batches (order check between runs), log throughput every log_every_steps.
+  max_steps: null
+  save_at_steps: []
+  data_seed: null
+  dump_batch_hashes: 0
+  log_every_steps: 100
 
 img_size: 224
 frameskip: 5
