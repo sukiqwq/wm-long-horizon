@@ -82,9 +82,14 @@ def _trainer_cls():
             if not self.accelerator.is_main_process:
                 return
             os.makedirs("checkpoints", exist_ok=True)
+            from accelerate.optimizer import AcceleratedOptimizer
             ckpt = {}
             for k in self._keys_to_save:
                 v = self.__dict__[k]
+                if isinstance(v, AcceleratedOptimizer):
+                    # mid-epoch the wrapper's GradientState references the live DataLoader iterator (worker weakrefs) and cannot be
+                    # pickled; the plain optimizer is what a resume / eval needs anyway (upstream re-creates optimizers on load)
+                    v = v.optimizer
                 ckpt[k] = self.accelerator.unwrap_model(v) if hasattr(v, "module") else v
             ckpt["global_step"] = self.global_step
             torch.save(ckpt, "checkpoints/model_latest.pth")
