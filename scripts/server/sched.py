@@ -17,7 +17,7 @@ Rules (user, 2026-11-17):
     model); after 3 failed attempts it is marked failed and left alone.
   * every assignment / completion / failure is logged with time, job, GPU and pid in <state_dir>/sched.log.
 
-Job dict fields: id (unique), cmd (bash, run from the repo root with .venv + .env + CUDA_VISIBLE_DEVICES), kind
+Job dict fields: id (unique), cpu (true = CPU-only job, no GPU / slot), cmd (bash, run from the repo root with .venv + .env + CUDA_VISIBLE_DEVICES), kind
 ("train" | "eval" | "probe" | "other"), mem_gib (estimate, default 8), affinity (train job id whose GPU may be shared),
 after (list of job ids that must be done), wait_file (path that must exist first), resume (bool), success_file (optional path that
 must exist for the job to count as done; also used to re-attach after a scheduler restart).
@@ -134,11 +134,12 @@ class Scheduler:
         j, st = self.jobs[jid], self.state[jid]
         st["attempts"] += 1
         logf = STATE_DIR / f"{jid}.{st['attempts']}.log"
+        vis = "" if gpu is None else str(gpu)  # cpu-only jobs (cpu: true) run with no GPU and take no slot
         env_cmd = (f"cd {REPO} && source .venv/bin/activate && set -a && source .env && set +a && "
-                   f"export CUDA_VISIBLE_DEVICES={gpu} SDL_VIDEODRIVER=dummy PYTHONUNBUFFERED=1 && {j['cmd']}")
+                   f"export CUDA_VISIBLE_DEVICES={vis} SDL_VIDEODRIVER=dummy PYTHONUNBUFFERED=1 && {j['cmd']}")
         p = subprocess.Popen(["bash", "-c", env_cmd], stdout=open(logf, "w"), stderr=subprocess.STDOUT, start_new_session=True, cwd=REPO)
         self.procs[jid] = p
-        st.update({"status": "running", "gpu": gpu, "pid": p.pid, "started": now(), "log": str(logf), "model": gpus[gpu]["name"]})
+        st.update({"status": "running", "gpu": gpu, "pid": p.pid, "started": now(), "log": str(logf), "model": gpus[gpu]["name"] if gpu is not None else st.get("model")})
         st["history"].append({"attempt": st["attempts"], "gpu": gpu, "started": now(), "pid": p.pid})
         log(f"ASSIGN job={jid} kind={j.get('kind', 'other')} gpu={gpu} attempt={st['attempts']} pid={p.pid} log={logf.name}")
 
@@ -206,6 +207,8 @@ class Scheduler:
             jid, st = j["id"], self.state[j["id"]]
             occ = self.running_gpus()
             need_model = st.get("model") or self.model
+            if j.get("cpu"):  # (0) cpu-only job: no GPU, no slot
+                self.launch(jid, None, gpus); continue
             # (1) share the GPU of the training job this job belongs to
             aff = j.get("affinity")
             if aff and self.state.get(aff, {}).get("status") == "running":
