@@ -622,3 +622,12 @@ step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been 
   throughput 1.20 / 1.28 s/it + monitors + concurrent checkpoint evals): E0 ≈ 2026-11-18 09:15 UTC, E2 ≈ 09:55 UTC. Queued behind
   them (scheduler): E2 probe curve at step 10 973 → probe_decide → evals of every checkpoint on the training run's GPU → authors'
   re-probe with n* → reports after each checkpoint pair and at the end.
+
+## 2026-11-18 02:00 UTC — main experiment: 1/3 checkpoints (step 10 973) reached; E2 collapse check
+- E0 saved step 10 973 at ≈ 01:43 UTC, E2 at ≈ 01:57 UTC (E0 1.19 s/it, E2 1.26 s/it steady; ETAs unchanged, E0 ≈ 09:10, E2 ≈ 10:10 UTC).
+- Checkpoint monitor (valid, 20 trajectories, h10, E0 probe `pusht_e0`): E0 action sens h5/h10 0.49 / 0.75, position h1 / h10
+  6.9 / 39.0 px (probe floor 4.6); E2 action sens 0.54 / 0.86, position 7.3 / 27.0 px (floor 6.8 with the E0 probe on E2 latents).
+  **E2 at 1/3: relative residual ‖Δ‖/‖z_dino‖ = 0.0757** (ρ = 0.1; the ρ = 1 runs sat at 0.026–0.032), between-frame latent variance
+  0.434 vs E0's 0.406 (constant for the frozen encoder) — no collapse (variance far from 0, h1 position error 7.3 px < 2 × E0's 6.9).
+- Scheduler: `probe_curve_e2_s10973` started 01:58 UTC on GPU 6 next to the E2 training (affinity rule); probe_decide and the
+  step-10 973 evals of both runs follow automatically.
