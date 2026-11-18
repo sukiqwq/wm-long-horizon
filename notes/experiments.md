@@ -706,3 +706,27 @@ chasing a representation that is still drifting. With one seed we cannot rule ou
 sweep are the next step. The earlier 10-scene-subset result (E2 slightly worse, +4.6 px on 108 scenes) is therefore confirmed in
 direction at the full budget, and the earlier reading of E2's low action sensitivity as a collapse is not supported on
 scene-disjoint data.
+
+## 2026-11-18 15:40 UTC — main experiment: post-hoc completion check of the two training runs (user request before the old-vs-new comparison)
+Why: the scheduler recorded `rc=None` for `train_e0` and `train_e2`. The scheduler was restarted twice while they ran — 22:06:00 UTC
+(to apply commit 80f8da9 "unbuffered job output", one second after the two trainings were launched) and 02:16:58 UTC (commit b557201
+"cpu-only jobs run without a GPU slot", so probe_decide would not wait for a GPU). On restart the scheduler re-attaches a running job
+by pid (`REATTACH job=train_e0 pid=1769301 gpu=1`, `train_e2 pid=1769302 gpu=6`, logged at both restarts) and from then on only
+watches `/proc/<pid>`; the exit code of a re-attached process is unavailable, so `finish()` records `rc=None` and decides success by
+`success_file` (the step-32 920 checkpoint). The training processes themselves were never stopped or restarted. Checks:
+1. **Checkpoints**: `model_step{10973,21947,32920}.pth` exist for both runs (378 MB E0, 532 MB E2), load with the upstream modules,
+   `global_step` = 10 973 / 21 947 / 32 920, `model_latest.pth` global_step 32 920; every parameter of predictor (20.12 M), decoder
+   (10.14 M), E2 encoder (27.53 M), action / proprio encoders is finite; optimizer objects present (predictor AdamW, decoder Adam,
+   E2 encoder Adam, action-encoder AdamW).
+2. **Logs**: no traceback / OOM / CUDA error / NaN / Inf in either `train.log` (0 matches); last 30 logged losses E0 0.067–0.101,
+   E2 0.070–0.113 (step 32 000 → 32 900: E0 0.082 0.071 0.082 0.068 0.072 0.072 0.091 0.096 0.101 0.074; E2 0.088 0.075 0.088 0.070
+   0.076 0.075 0.097 0.100 0.106 0.077 — same batch sequence, same fluctuation); throughput steady (1.182 / 1.262 s/it); logs end
+   with the epoch summary (E0 train 0.1498 / val 0.0775; E2 0.1638 / 0.0796) and "Saved checkpoint at step 32920 … model_1.pth".
+3. **Timestamps (UTC)**: E0 step-32 920 checkpoint (= success_file) 09:00:46 → validation pass → model_latest 09:02:32, model_1 /
+   last log line 09:02:33 → scheduler DONE 09:03:12 (pid gone). E2: 09:44:46 → 09:46:29 / 09:46:31 → DONE 09:47:25. The success
+   file is written before the upstream epoch-end validation by design; the scheduler marked DONE only after the process exited.
+4. **No resume**: one pid per job for the whole run (state.json history: one attempt, pid 1769301 / 1769302, started 22:05:59,
+   finished 09:03:12 / 09:47:25); one `train_e*.1.log`; `train.log` has one "Model saved dir" header, one "re-permuted" line, no
+   skip / resume line; one wandb offline run each; `batch_hashes_from0.json` of both runs: same permutation sha1 5448f5df757f7fba,
+   identical slice and state hashes for the 50 dumped batches (init hashes differ only because E2 has an encoder).
+Verdict: both runs completed normally; rc=None is a scheduler bookkeeping artefact of the restarts, not a training event.
