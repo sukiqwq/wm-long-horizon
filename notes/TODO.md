@@ -43,7 +43,10 @@ Server rules: at most two GPUs at a time, jobs go through `scripts/server/queue.
 - E2 = configs/encoder/e2_dino_ctrl.yaml with `encoder.rho=0.1` (ρ = 1 left only ≈ 3 % residual); everything else unchanged.
 - Evaluation on the valid split (21 trajectories = 21 distinct scenes, unseen by every model, as in DINO-WM), sliding starts every
   10 raw steps, scene-level bootstrap CIs, E2 − E0 paired by scene; authors' checkpoint as the reference. Branch `main-e0-vs-e2`.
-- Procedure: verify data → engineering → smoke (300 steps each) → **report and wait for confirmation** → full training via queue.sh.
+- Procedure: verify data → engineering → smoke (300 steps each) → report and wait for confirmation → full training via the scheduler.
+- **Done 2026-11-18 10:00 UTC**: both runs trained (E0 10.9 h on GPU 1, E2 11.6 h on GPU 6, scheduler `scripts/server/sched.py`),
+  evaluated at 1/3, 2/3 and the end; results in eval_tables.md (last section), figures in outputs/figures/e0_vs_e2/. Final: E2-T0 worse
+  than E0-T0 from h5 on (h10 +7.5 px [+4.6, +10.7]); interim lead of E2 at 1/3 and 2/3 reversed in the last third. Single seed.
 
 ## Phase 2 — training objectives
 - [x] T0 Push-T × 3 seeds (`experiment=pusht_budget`; e10 + e3 evals + probe done)

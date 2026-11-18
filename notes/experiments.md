@@ -676,3 +676,33 @@ probe) — no collapse. Probe floors on valid: E0 3.02 px, E2 (step-21 947 probe
 Reading: E2 still ahead at every step, but the gap narrowed from 1/3 to 2/3 (h10: −8.5 → −4.5 px; h20: −21 → −6 px, now with 0 in
 the CI) because E0 improved more over this interval (h10 29.1 → 24.7 px) than E2 (20.6 → 20.2 px). The latent-ratio advantage
 (−0.09 at h10, CI excludes 0) and the slightly higher action sensitivity (+0.08 at h10) persist. Final checkpoint decides.
+
+## 2026-11-18 10:00 UTC — main experiment finished: E0-T0 vs E2-T0 at the full budget (valid, scene-level, single seed)
+- Training: E0 32 920 steps in 10.91 h (GPU 1, 1.18 s/it, train loss 0.150, val 0.078), E2 11.64 h (GPU 6, 1.26 s/it, 0.164 / 0.080);
+  no failure, no resume needed; scheduler log `outputs/server_logs/sched/sched.log` (52 lines: every assignment / completion).
+  All evals ran on the training run's GPU as each checkpoint appeared (12–14 min each incl. the n* probe fit); final report + motion
+  analysis at 09:54 UTC. Scheduler stopped afterwards; GPUs 1 and 6 released.
+- **Result** (full table in eval_tables.md, last section): final checkpoint, Δ(E2 − E0) position error −0.4 px [−0.6, −0.2] at h1,
+  +2.6 [+1.8, +3.3] at h5, **+7.5 [+4.6, +10.7] at h10**, +14.0 [+6.3, +24.0] at h15, +14.8 [+6.8, +23.1] at h20 (14 scenes); latent /
+  copy-last ratio +0.08 [+0.03, +0.12] at h10; action sensitivity −0.06 [−0.11, −0.01] at h10. E0 final: 4.0 / 9.3 / 18.8 / 41.9 px at
+  h1/5/10/20 (authors 3.3 / 7.6 / 14.6 / 28.0); E2 3.6 / 11.9 / 26.3 / 56.7. Floors 3.02 (E0) / 2.50 (E2) px.
+- **Trajectory over training** (h10 / h20, px): E0 29.1 / 61.9 → 24.7 / 53.5 → 18.8 / 41.9; E2 20.6 / 40.5 → 20.2 / 47.3 → 26.3 / 56.7.
+  E2 led at 1/3 and 2/3 and regressed in the last third while E0 kept improving. E2 residual 0.076 → 0.060 → 0.056, latent variance
+  0.434 → 0.425 → 0.419: the representation was still moving (slowly) through the end, so the predictor's regression targets were
+  not stationary — the natural suspect for the late regression, but with one seed this cannot be separated from run-to-run noise.
+  No collapse by any criterion. Contact analysis: contact roughly doubles the per-step error growth for all three models; E2's
+  contact-phase growth (2.8 px/step) is the largest.
+- Caveats for the report: single seed; valid has 21 scenes (14 at h20) so h20 CIs are wide; probes not plateaued at 1600 (floors
+  2.5–3.0 px, difference < 1 px); 0.54 epoch of training (E0 still 4–14 px behind the authors' model).
+
+**Answer draft (main experiment, for the report).** Trained on the full Push-T split with identical batches and initialisation,
+a trainable ControlNet-style bypass on DINOv2 (E2-T0, ρ = 0.1, 5.6 % residual) does not reduce rollout error accumulation relative
+to the frozen encoder (E0-T0): on 21 unseen scenes its probe position error is 7.5 px [4.6, 10.7] higher at 10 steps and 15 px
+[7, 23] higher at 20 steps, its latent error relative to the copy-last baseline is higher (0.37 vs 0.29 at h10), and it loses to the
+baseline on more windows beyond step 12; only the one-step error is marginally lower (3.6 vs 4.0 px, floors 2.5 vs 3.0). The
+comparison is not a collapse story — action sensitivity and latent variance stay at E0's level — but a convergence one: E2 was
+ahead at one and two thirds of the budget and fell behind in the last third while E0 kept improving, consistent with the predictor
+chasing a representation that is still drifting. With one seed we cannot rule out run-to-run variability; a second seed and a ρ
+sweep are the next step. The earlier 10-scene-subset result (E2 slightly worse, +4.6 px on 108 scenes) is therefore confirmed in
+direction at the full budget, and the earlier reading of E2's low action sensitivity as a collapse is not supported on
+scene-disjoint data.

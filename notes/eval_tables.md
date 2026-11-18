@@ -370,3 +370,53 @@ position 5 → 11 px vs copy-last 4 → 15 px, the probe floor (5.3 px) is above
 ball is a few pixels in a static maze), so the ratio is 0.73–0.81 from h5 on and the latent skill horizon is "never" for only 34 % —
 in position the model is clearly better (0.7 vs 1.8 units, never 50 %). Our Wall T0/T2 e6 on the same set: ratio 0.11 → 0.30 and
 0.24 → 0.33, never 89 / 90 %, positions 10.5 / 11.1 px at h9 vs authors 11.4 (all at the probe floor).
+
+## 主实验 E0-T0 vs E2-T0（11-18，全量 train split，32 920 步，valid 滑动起点，场景级统计，单 seed）
+Setup: whole Push-T train split (185 scenes × 101 replays), 32 920 steps × batch 32 (≈ 0.54 epoch), identical batch sequence and
+identical predictor / decoder init for both runs (patches.md #10); E2 = `e2_dino_ctrl` with ρ = 0.1; seed 0. Evaluation: valid split
+(21 scenes, scene-disjoint from train), sliding starts every 10 raw steps (229 windows; n_scenes(t) = 21 up to t = 13, 19 at 15, 14 at
+20), mean over scenes, 95 % bootstrap over scenes (10 000), Δ = E2 − E0 paired per scene. Probes: n* = 1600 train trajectories
+(165 scenes, 20 scenes held out, all frames; learning curves below), E0 one probe (`probes/pusht_e0_n1600`), E2 one probe per
+checkpoint on its own encoder. Source: `outputs/figures/e0_vs_e2/{step10973,step21947,}/e0e2_tables.md`, fig_curves / fig_delta /
+fig_skill / fig_onset_contact; experiments.md 2026-11-17 22:10 → 2026-11-18 10:00.
+
+**Probe learning curves** (held-out 20 scenes, position px; valid floor in brackets): E0 6.79 / 5.26 / 4.88 / 3.79 / 2.98 (2.94) at
+100 / 200 / 400 / 800 / 1600; E2 @ step 10 973: 6.26 / 4.92 / 4.21 / 3.22 / 2.76 (2.78). Neither plateaus by 1600 (gain 800 → 1600:
+0.81 / 0.46 px) → n* = 1600 = largest level for both. **Floors on valid (true latents, n* probes)**: E0 3.02 px; E2 2.58 / 2.50 / 2.50 px
+at steps 10 973 / 21 947 / 32 920 (difference ≤ 0.5 px < 1 px → h1–h5 comparisons are not floor-limited).
+
+**Probe position error on valid (px, scene mean [95 % CI]; authors' checkpoint on the same windows and the same E0 probe):**
+| checkpoint | model | h1 (21) | h5 (21) | h10 (21) | h15 (19) | h20 (14) |
+|---|---|---|---|---|---|---|
+| step 10 973 (1/3) | E0 | 5.1 [4.7, 5.5] | 14.3 [12.6, 16.2] | 29.1 [24.5, 33.9] | 49.2 [41.3, 58.0] | 61.9 [50.9, 73.2] |
+| | E2 (res 0.073) | 4.4 [4.0, 4.8] | 11.7 [10.4, 13.1] | 20.6 [16.7, 25.4] | 31.7 [23.4, 42.4] | 40.5 [27.2, 56.4] |
+| | Δ E2 − E0 | −0.6 [−1.0, −0.3] | −2.6 [−3.8, −1.4] | −8.5 [−12.2, −5.2] | −17.5 [−25.7, −10.0] | −21.4 [−37.1, −6.9] |
+| step 21 947 (2/3) | E0 | 4.4 [4.1, 4.8] | 13.5 [11.7, 15.4] | 24.7 [20.8, 29.0] | 41.8 [34.3, 49.8] | 53.5 [40.4, 71.1] |
+| | E2 (res 0.060) | 4.0 [3.7, 4.4] | 9.7 [8.3, 11.5] | 20.2 [16.4, 24.4] | 32.7 [25.0, 41.7] | 47.3 [33.4, 63.3] |
+| | Δ | −0.4 [−0.6, −0.1] | −3.8 [−5.3, −2.3] | −4.5 [−8.4, −0.8] | −9.1 [−16.8, −1.3] | −6.2 [−21.2, +8.9] |
+| **step 32 920 (final)** | **E0** | 4.0 [3.7, 4.3] | 9.3 [8.0, 10.7] | 18.8 [14.9, 23.0] | 30.8 [23.1, 40.2] | 41.9 [31.5, 53.3] |
+| | **E2 (res 0.056)** | 3.6 [3.3, 4.0] | 11.9 [10.4, 13.6] | 26.3 [21.9, 31.1] | 44.8 [35.2, 55.4] | 56.7 [43.9, 70.2] |
+| | **Δ E2 − E0** | −0.4 [−0.6, −0.2] | +2.6 [+1.8, +3.3] | **+7.5 [+4.6, +10.7]** | +14.0 [+6.3, +24.0] | **+14.8 [+6.8, +23.1]** |
+| authors (full data, 100 ep) | | 3.3 [3.0, 3.6] | 7.6 [6.8, 8.4] | 14.6 [11.7, 18.2] | 25.8 [17.4, 36.0] | 28.0 [18.4, 40.7] |
+
+**Other metrics at the final checkpoint** (h5 / h10 / h20): latent MSE / copy-last ratio E0 0.21 / 0.29 / 0.48, E2 0.23 / 0.37 / 0.65,
+authors 0.19 / 0.26 / 0.40; Δ ratio +0.02 [+0.00, +0.03] / +0.08 [+0.03, +0.12] / +0.17 [+0.06, +0.30]. Action sensitivity (foreign-scene
+actions) E0 0.65 / 0.96 / 1.35, E2 0.64 / 0.90 / 1.62, authors 0.68 / 1.03 / 1.46; Δ −0.01 [−0.04, +0.01] / −0.06 [−0.11, −0.01] /
++0.28 [+0.02, +0.54]. Skill-horizon survival (fraction of windows still beating copy-last) at h10 / h20: position E0 0.99 / 1.00,
+E2 1.00 / 0.97, authors 1.00 / 1.00; latent E0 0.96 / 0.94, E2 0.96 / 0.86, authors 0.97 / 1.00. E2 collapse monitor: residual 0.076 →
+0.060 → 0.056, between-frame latent variance 0.434 → 0.425 → 0.419 (E0 0.406), h1 position always ≤ E0's → no collapse.
+
+**Onset / contact analysis (final checkpoints, 101 windows with a block-motion onset, 21 scenes).** Position error at onset −1 / 0 /
++2 / +5 / +10 steps: E0 5.4 / 6.8 / 11.5 / 18.3 / 29.3 px, E2 6.3 / 7.9 / 14.9 / 23.5 / 36.9, authors 4.6 / 5.5 / 9.0 / 13.4 / 21.0.
+Position-error growth per step, contact vs non-contact: E0 1.28 [0.96, 1.60] vs 0.69 [0.54, 0.85] (Δ +0.59 [+0.27, +0.94]); E2 2.78
+[2.12, 3.52] vs 1.27 [1.08, 1.46] (Δ +1.51 [+0.82, +2.28]); authors 0.96 [0.64, 1.32] vs 0.56 [0.32, 0.79] (Δ +0.40 [−0.04, +0.84]).
+Latent MSE growth contact / non-contact: E0 0.040 / 0.019, E2 0.055 / 0.025, authors 0.037 / 0.016 (all Δ CIs exclude 0).
+
+**Reading.** (1) One seed, so every Δ is "this pair of runs". (2) At the full budget E2-T0 is worse than E0-T0 from h5 on (h10 +7.5 px
+[+4.6, +10.7]; latent ratio +0.08 [+0.03, +0.12]), equal or slightly better at h1, and its latent survival drops after step 12. (3) The
+ordering flipped during training: E2 led at 1/3 (−8.5 px at h10) and 2/3 (−4.5), then regressed in the last third (h10 20.2 → 26.3 px,
+h20 47.3 → 56.7) while E0 kept improving (24.7 → 18.8, 53.5 → 41.9). The trainable bypass keeps moving the targets the predictor
+regresses on (residual still changing), which is the natural suspect for the late regression; a second seed and a ρ sweep would be
+needed to separate this from run-to-run variability. (4) Contact doubles the per-step error growth for every model; E2's contact-phase
+growth is the largest (2.8 px/step), i.e. its extra error is concentrated in the pushing phases. (5) Full-data E0-T0 at 0.54 epoch is
+still 4–14 px behind the authors' 100-epoch model (h10 18.8 vs 14.6; h20 41.9 vs 28.0).
