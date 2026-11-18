@@ -659,3 +659,20 @@ and −21 px at h20 — and sits roughly half-way between E0 and the authors' fu
 copy-last is also larger (ratio 0.31 vs 0.42 at h10), and action sensitivity is slightly higher (+0.06 at h10, CI excludes 0), i.e.
 no sign of the action-ignoring collapse. Survival vs copy-last: E2 1.00 / 0.96 (pos / latent) at h10 vs E0 0.99 / 0.95. This
 reverses the earlier 10-scene-subset result (E2+T0 − T0 = +4.6 px on 108 scenes); to be confirmed at 2/3 and at the full budget.
+
+## 2026-11-18 06:10 UTC — main experiment: step-21 947 (2/3) evaluation (valid, scene-level, single seed; probes n* = 1600)
+E2 at 2/3: relative residual 0.060 (0.076 at 1/3; monitor 0.063), latent variance 0.425 (E0 0.406), h1 position 5.6 px (monitor, E0
+probe) — no collapse. Probe floors on valid: E0 3.02 px, E2 (step-21 947 probe) 2.50 px (Δ 0.52 < 1 px).
+`outputs/figures/e0_vs_e2/step21947/`.
+
+| step (n_scenes) | E0 pos px [CI] | E2 pos px [CI] | Δ E2 − E0 px [CI] | latent ratio E0 / E2 | Δ ratio [CI] | action sens E0 / E2 |
+|---|---|---|---|---|---|---|
+| 1 (21) | 4.4 [4.1, 4.8] | 4.0 [3.7, 4.4] | −0.4 [−0.6, −0.1] | 0.30 / 0.30 | −0.01 [−0.01, +0.00] | 0 / 0 |
+| 5 (21) | 13.5 [11.7, 15.4] | 9.7 [8.3, 11.5] | −3.8 [−5.3, −2.3] | 0.28 / 0.22 | −0.06 [−0.09, −0.04] | 0.62 / 0.64 |
+| 10 (21) | 24.7 [20.8, 29.0] | 20.2 [16.4, 24.4] | −4.5 [−8.4, −0.8] | 0.39 / 0.30 | −0.09 [−0.14, −0.04] | 0.89 / 0.97 |
+| 15 (19) | 41.8 [34.3, 49.8] | 32.7 [25.0, 41.7] | −9.1 [−16.8, −1.3] | 0.55 / 0.41 | −0.15 [−0.25, −0.05] | 1.10 / 1.17 |
+| 20 (14) | 53.5 [40.4, 71.1] | 47.3 [33.4, 63.3] | −6.2 [−21.2, +8.9] | 0.59 / 0.47 | −0.12 [−0.31, +0.06] | 1.53 / 1.49 |
+
+Reading: E2 still ahead at every step, but the gap narrowed from 1/3 to 2/3 (h10: −8.5 → −4.5 px; h20: −21 → −6 px, now with 0 in
+the CI) because E0 improved more over this interval (h10 29.1 → 24.7 px) than E2 (20.6 → 20.2 px). The latent-ratio advantage
+(−0.09 at h10, CI excludes 0) and the slightly higher action sensitivity (+0.08 at h10) persist. Final checkpoint decides.
