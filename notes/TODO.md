@@ -39,6 +39,10 @@ Server rules: at most two GPUs at a time, jobs go through `scripts/server/queue.
 - Training data: the whole Push-T train split (18 685 trajectories = 185 scenes × 101 noisy replays), not the first-1000 subset.
 - Budget by steps: 32 920 optimiser steps (= 3 292 it × 10 epochs of the old budget) at batch 32 ≈ 0.54 epoch of the 1.98 M
   slices; batches = a fixed random permutation of all training slices (`training.data_seed`), checkpoints at 10 973 / 21 947 / 32 920.
+- **Budget correction 2026-11-18 (user decision)**: 32 920 steps were only 0.53 epoch; both runs are continued from their step-32 920
+  checkpoints to the full epoch, 61 929 steps (1 981 721 slices / 32; the last batch has 25 slices and is kept, DataLoader drop_last=False,
+  identical for E0 and E2). New checkpoints every 3 300 steps (36 220 … 59 320) + 61 929, each evaluated on valid like before. The
+  step-32 920 results stay in the notes as the interim result; 61 929 is the main result.
 - One seed (0); E0 and E2 see the identical batch sequence and identical predictor / decoder initial weights (patches.md #10).
 - E2 = configs/encoder/e2_dino_ctrl.yaml with `encoder.rho=0.1` (ρ = 1 left only ≈ 3 % residual); everything else unchanged.
 - Evaluation on the valid split (21 trajectories = 21 distinct scenes, unseen by every model, as in DINO-WM), sliding starts every

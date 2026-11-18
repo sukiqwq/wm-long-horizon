@@ -738,3 +738,34 @@ eval_tables.md (last section) and `outputs/figures/e0_vs_e2/old_vs_new_tables.md
 h1 / h5 / h10 / h20: old 6.3–6.4 / 17.0–19.0 / 29.3–32.7 / 51–57 px (3 seeds), full-data 4.0 / 9.3 / 18.8 / 41.9, authors 3.3 / 7.6 / 14.6 /
 28.0; paired Δ(new − mean of old seeds) −2.3 [−2.9, −1.8] / −8.7 [−10.1, −7.2] / −12.3 [−13.9, −10.8] / −12.3 [−18.1, −6.3]. Scheduler
 stopped afterwards; GPUs 1 and 5 released. Single seed for the new model.
+
+## 2026-11-18 16:00 UTC — budget correction: continue E0-T0 / E2-T0 from step 32 920 to one full epoch (61 929 steps); pre-flight checks
+User decision: 32 920 steps = 0.53 epoch; both runs are resumed from `checkpoints/model_latest.pth` (= model_step32920, weights
+verified identical module by module) to 61 929 steps = 1 981 721 slices / 32, with checkpoints every 3 300 steps (36 220, 39 520,
+42 820, 46 120, 49 420, 52 720, 56 020, 59 320) and 61 929. Checks before launching:
+- **Learning rates are constant.** Upstream `init_optimizers` builds plain Adam / AdamW with fixed lr (predictor 5e-4, decoder 3e-4,
+  action/proprio encoders 5e-4, E2 encoder bypass 1e-4); no `lr_scheduler`, warm-up or decay anywhere in `third_party/dino_wm` or
+  `rswm` (grep); the `param_groups` lr stored in every step checkpoint (10 973 / 21 947 / 32 920) equals the configured value.
+  Nothing is tied to `max_steps`, so raising it changes only where the loop stops.
+- **Resume point.** `_reseed_slices` re-permutes the canonical slice order with data_seed 1234 and skips global_step × 32 =
+  1 053 440 slices; the remaining 928 281 slices give 29 009 batches (the last one 25 slices, kept: plain DataLoader and the
+  accelerate-prepared one both have length 61 929 per full epoch, `drop_last=False`; identical for E0 and E2), so the epoch ends at
+  exactly step 61 929 = `max_steps`. Expected slice hashes of batches 32 920–32 969 were computed offline from the permutation
+  (`expected_from32920.json`; the method reproduces all 50 stored hashes of batches 0–49 of both runs) and are checked against
+  `batch_hashes_from32920.json` of both runs once they are written (see the next entry). Optimizer objects in the step-32 920
+  checkpoints hold Adam moments for every trained parameter with step = 32 920 (E2 encoder: 46 bypass tensors), and
+  `action_encoder_optimizer` is included.
+- **Clean resume test with the current code** (jobs rt_a2 / rt_a3 / rt_b2, GPUs 0 / 4 / 5, 15:49–15:59 UTC; E0-T0, same init as the
+  real run, batch hashes of a2 = a3 = the real run for steps 0–49): two straight 200-step runs (a2, a3) are bitwise identical in the
+  predictor, action / proprio encoders and their Adam states (the VQ-VAE decoder differs by 5.8e-2 max-abs between them — its
+  kernels are non-deterministic, and its loss is computed on `z_pred.detach()`, so it never touches the predictor). b2 = a2's
+  step-100 checkpoint resumed for 100 steps: log shows all three optimizers and both small modules restored; batches 100–199 have
+  identical slice and state hashes to a2's; Adam step counts 200; exp_avg_sq max-abs difference to a2 1.6e-7 (predictor), i.e. the
+  optimizer state is carried over. Predictor weights differ from a2 by 7.6e-3 max-abs after the 100 resumed steps (loss at step
+  200: 1.8747 vs 1.8753). Cause: the predictor uses dropout 0.1 and the torch RNG state is not part of the checkpoint, so the
+  resumed run draws different dropout masks — equivalent to a different dropout seed from the resume point on, the same for E0
+  and E2. Data order and optimizer state are exact. (The earlier 11-17 resume test ran before `action_encoder_optimizer` was saved.)
+- Scripts added: `rswm/eval/val_loss.py` (one-step validation loss of a checkpoint over the whole valid split) and
+  `rswm/eval/e0e2_steps.py` (position error / Δ / E2 monitor / losses over all checkpoints). Jobs: train_e0_ep1, train_e2_ep1
+  (`training.max_steps=61929 training.save_at_steps=[…]`, original hydra.yaml kept as hydra_33k.yaml), eval_e{0,2}_s<N> +
+  report_s<N> per new checkpoint, valloss_e{0,2} (12 checkpoints), motion_s61929, report_steps.
