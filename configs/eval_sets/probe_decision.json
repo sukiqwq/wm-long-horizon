@@ -1,0 +1,16 @@
+{
+ "n_star_e0": 1600,
+ "n_star_e2": 1600,
+ "n_star_final": 1600,
+ "changed": false,
+ "previous": 1600,
+ "rows": [
+  "n=100: E0 held-out 6.79 px / valid 6.87; E2 held-out 6.26 / valid 6.37",
+  "n=200: E0 held-out 5.26 px / valid 5.38; E2 held-out 4.92 / valid 4.92",
+  "n=400: E0 held-out 4.88 px / valid 5.08; E2 held-out 4.21 / valid 4.50",
+  "n=800: E0 held-out 3.79 px / valid 3.84; E2 held-out 3.22 / valid 3.39",
+  "n=1600: E0 held-out 2.98 px / valid 2.94; E2 held-out 2.76 / valid 2.78"
+ ],
+ "e2_source": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k @ step10973",
+ "time": "2026-11-18 02:17:02 UTC"
+}

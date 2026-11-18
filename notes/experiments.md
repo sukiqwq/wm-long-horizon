@@ -636,3 +636,26 @@ step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been 
   6.37 / 4.92 / 4.50 / 3.39 / 2.78 (E0 6.87 … 2.94). Same shape as E0, 0.2–0.6 px lower at every level, likewise no plateau by 1600
   (800 → 1600 gains 0.46 px) → n* stays 1600 for both encoders (probe_decide). E0 − E2 floor difference at n* ≈ 0.2 px on the
   held-out scenes and on valid (< 1 px, so h1–h5 position comparisons are not floor-limited).
+
+- probe_decide (2026-11-18 02:17:02 UTC): n*_E0 = 1600, n*_E2 (step-10973 encoder) = 1600 -> n* = 1600 (unchanged); n=100: E0 held-out 6.79 px / valid 6.87; E2 held-out 6.26 / valid 6.37 | n=200: E0 held-out 5.26 px / valid 5.38; E2 held-out 4.92 / valid 4.92 | n=400: E0 held-out 4.88 px / valid 5.08; E2 held-out 4.21 / valid 4.50 | n=800: E0 held-out 3.79 px / valid 3.84; E2 held-out 3.22 / valid 3.39 | n=1600: E0 held-out 2.98 px / valid 2.94; E2 held-out 2.76 / valid 2.78
+
+## 2026-11-18 02:35 UTC — main experiment: step-10 973 (1/3) evaluation, valid split, scene-level (single seed)
+Probes with n* = 1600 (all frames, probe.py defaults): E0 `probes/pusht_e0_n1600` (internal val 3.56 px, 100 held-out trajectories
+3.10 px, valid floor 3.02 px); E2 `probes/e2_dino_ctrl_0_full33k_step10973_n1600` (3.32 / 2.68 / valid floor 2.58 px). Floor
+difference 0.44 px (< 1 px → h1–h5 comparisons not floor-limited). Authors' checkpoint re-probed with the same E0 probe.
+`outputs/figures/e0_vs_e2/step10973/` (e0e2_tables.md, fig_curves / fig_delta / fig_skill). 229 windows, 21 scenes (14 at h20).
+
+| step (n_scenes) | E0 pos px [CI] | E2 pos px [CI] | authors | Δ E2 − E0 px [CI] | latent ratio E0 / E2 | Δ ratio [CI] | action sens E0 / E2 / authors |
+|---|---|---|---|---|---|---|---|
+| 1 (21) | 5.1 [4.7, 5.5] | 4.4 [4.0, 4.8] | 4.1 | −0.6 [−1.0, −0.3] | 0.33 / 0.32 | −0.01 [−0.02, −0.00] | 0 / 0 / 0 |
+| 5 (21) | 14.3 [12.6, 16.2] | 11.7 [10.4, 13.1] | 8.1 | −2.6 [−3.8, −1.4] | 0.29 / 0.24 | −0.05 [−0.08, −0.02] | 0.55 / 0.60 / 0.68 |
+| 10 (21) | 29.1 [24.5, 33.9] | 20.6 [16.7, 25.4] | 14.9 | −8.5 [−12.2, −5.2] | 0.42 / 0.31 | −0.11 [−0.15, −0.08] | 0.82 / 0.88 / 1.03 |
+| 15 (19) | 49.2 [41.3, 58.0] | 31.7 [23.4, 42.4] | 26.4 | −17.5 [−25.7, −10.0] | 0.61 / 0.46 | −0.14 [−0.20, −0.09] | 1.06 / 1.20 / 1.35 |
+| 20 (14) | 61.9 [50.9, 73.2] | 40.5 [27.2, 56.4] | 28.8 | −21.4 [−37.1, −6.9] | 0.63 / 0.45 | −0.18 [−0.29, −0.07] | 1.33 / 1.34 / 1.46 |
+
+Reading (interim, 1/3 of the budget, one seed): on scene-disjoint valid data with full-data training, E2-T0 (ρ = 0.1, residual
+0.073) accumulates less error than E0-T0 at every step — the paired per-scene Δ excludes 0 from h1 on, growing to −8.5 px at h10
+and −21 px at h20 — and sits roughly half-way between E0 and the authors' fully trained model; its latent-space margin over
+copy-last is also larger (ratio 0.31 vs 0.42 at h10), and action sensitivity is slightly higher (+0.06 at h10, CI excludes 0), i.e.
+no sign of the action-ignoring collapse. Survival vs copy-last: E2 1.00 / 0.96 (pos / latent) at h10 vs E0 0.99 / 0.95. This
+reverses the earlier 10-scene-subset result (E2+T0 − T0 = +4.6 px on 108 scenes); to be confirmed at 2/3 and at the full budget.
