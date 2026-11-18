@@ -631,3 +631,8 @@ step 8, the h20 > h40 dip, the 20× seed spread of action sensitivity) had been 
   0.434 vs E0's 0.406 (constant for the frozen encoder) — no collapse (variance far from 0, h1 position error 7.3 px < 2 × E0's 6.9).
 - Scheduler: `probe_curve_e2_s10973` started 01:58 UTC on GPU 6 next to the E2 training (affinity rule); probe_decide and the
   step-10 973 evals of both runs follow automatically.
+- **Step D, E2 probe curve on the step-10 973 encoder** (`outputs/probes/curve_e2_step10973/curve.json`, 18 min on GPU 6 next to the
+  training): held-out 6.26 / 4.92 / 4.21 / 3.22 / 2.76 px at 100 / 200 / 400 / 800 / 1600 (E0: 6.79 / 5.26 / 4.88 / 3.79 / 2.98), valid
+  6.37 / 4.92 / 4.50 / 3.39 / 2.78 (E0 6.87 … 2.94). Same shape as E0, 0.2–0.6 px lower at every level, likewise no plateau by 1600
+  (800 → 1600 gains 0.46 px) → n* stays 1600 for both encoders (probe_decide). E0 − E2 floor difference at n* ≈ 0.2 px on the
+  held-out scenes and on valid (< 1 px, so h1–h5 position comparisons are not floor-limited).
