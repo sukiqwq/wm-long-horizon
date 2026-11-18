@@ -730,3 +730,11 @@ watches `/proc/<pid>`; the exit code of a re-attached process is unavailable, so
    skip / resume line; one wandb offline run each; `batch_hashes_from0.json` of both runs: same permutation sha1 5448f5df757f7fba,
    identical slice and state hashes for the 50 dumped batches (init hashes differ only because E2 has an encoder).
 Verdict: both runs completed normally; rc=None is a scheduler bookkeeping artefact of the restarts, not a training event.
+
+## 2026-11-18 15:35 UTC — old-setting E0-T0 (scenes 0–9, seeds 0/1/2) evaluated on valid with the main-experiment pipeline
+Scheduler jobs eval_old_s{0,1,2} (`e0e2_chain.sh eval <run> e0 latest`, GPUs 1 / 5, ≈ 1.5 min each, no probe fit needed — the
+E0 probe `pusht_e0_n1600` is shared); new dirs `…/{0,1,2}_r1000e10/eval/valid_slide10_h20_latest` (nothing overwritten). Table in
+eval_tables.md (last section) and `outputs/figures/e0_vs_e2/old_vs_new_tables.md` (`rswm.eval.old_vs_new_report`). Position error
+h1 / h5 / h10 / h20: old 6.3–6.4 / 17.0–19.0 / 29.3–32.7 / 51–57 px (3 seeds), full-data 4.0 / 9.3 / 18.8 / 41.9, authors 3.3 / 7.6 / 14.6 /
+28.0; paired Δ(new − mean of old seeds) −2.3 [−2.9, −1.8] / −8.7 [−10.1, −7.2] / −12.3 [−13.9, −10.8] / −12.3 [−18.1, −6.3]. Scheduler
+stopped afterwards; GPUs 1 and 5 released. Single seed for the new model.

@@ -420,3 +420,18 @@ regresses on (residual still changing), which is the natural suspect for the lat
 needed to separate this from run-to-run variability. (4) Contact doubles the per-step error growth for every model; E2's contact-phase
 growth is the largest (2.8 px/step), i.e. its extra error is concentrated in the pushing phases. (5) Full-data E0-T0 at 0.54 epoch is
 still 4–14 px behind the authors' 100-epoch model (h10 18.8 vs 14.6; h20 41.9 vs 28.0).
+
+**旧设置 E0-T0 vs 全量 E0-T0（valid，同一滑动起点流水线，同一 E0 probe n* = 1600；11-18 15:30 UTC 补测）.** 旧设置 = 前 1000 条
+轨迹（场景 0–9）× 10 epoch，seeds 0/1/2，ckpt latest（epoch 10）；新 = 全量 32 920 步 seed 0。位置误差 px，场景均值 [场景 bootstrap 95 % CI]，
+n_scenes 21/21/21/19/14（h1/5/10/15/20）。来源 `outputs/figures/e0_vs_e2/old_vs_new_tables.md`（`rswm.eval.old_vs_new_report`）。
+| model | h1 | h5 | h10 | h15 | h20 |
+|---|---|---|---|---|---|
+| old s0 | 6.4 [5.7, 7.1] | 17.9 [15.5, 20.4] | 31.4 [26.1, 37.4] | 45.1 [37.7, 54.7] | 55.0 [42.2, 69.2] |
+| old s1 | 6.3 [5.6, 6.9] | 17.0 [14.6, 19.4] | 29.3 [24.1, 34.8] | 45.1 [36.5, 54.4] | 51.0 [38.8, 64.0] |
+| old s2 | 6.3 [5.7, 7.0] | 19.0 [16.6, 21.4] | 32.7 [28.1, 37.4] | 47.6 [40.8, 54.7] | 56.7 [47.2, 65.9] |
+| new full33k s0 | 4.0 [3.7, 4.3] | 9.3 [8.0, 10.7] | 18.8 [14.9, 23.0] | 30.8 [23.1, 40.2] | 41.9 [31.5, 53.3] |
+| authors | 3.3 [3.0, 3.6] | 7.6 [6.8, 8.4] | 14.6 [11.7, 18.2] | 25.8 [17.4, 36.0] | 28.0 [18.4, 40.7] |
+| Δ new − mean(old s0–s2) | −2.3 [−2.9, −1.8] | −8.7 [−10.1, −7.2] | −12.3 [−13.9, −10.8] | −15.1 [−19.4, −10.9] | −12.3 [−18.1, −6.3] |
+latent / copy-last ratio：old 0.44 / 0.39 / 0.45 / 0.56 / 0.55（s0；s1、s2 相近），new 0.27 / 0.21 / 0.29 / 0.42 / 0.48，authors 0.22 / 0.19 / 0.26 /
+0.40 / 0.40；Δ new − mean(old) −0.18 / −0.18 / −0.16 / −0.16 / −0.08 [−0.16, +0.01]。读法：全量训练把 E0-T0 的 valid 误差降了约 1/3–1/2
+（h10 31 → 19 px），覆盖了旧 3 个 seed 之间的差异（29–33 px），但仍高于作者模型（14.6 px）。
