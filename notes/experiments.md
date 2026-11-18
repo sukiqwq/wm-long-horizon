@@ -769,3 +769,16 @@ verified identical module by module) to 61 929 steps = 1 981 721 slices / 32, wi
   `rswm/eval/e0e2_steps.py` (position error / Δ / E2 monitor / losses over all checkpoints). Jobs: train_e0_ep1, train_e2_ep1
   (`training.max_steps=61929 training.save_at_steps=[…]`, original hydra.yaml kept as hydra_33k.yaml), eval_e{0,2}_s<N> +
   report_s<N> per new checkpoint, valloss_e{0,2} (12 checkpoints), motion_s61929, report_steps.
+
+## 2026-11-18 16:05 UTC — continuation launched (step 32 920 → 61 929), both runs resumed by the scheduler at 16:01:00 UTC
+- train_e0_ep1 → GPU 0 (pid 4040671), train_e2_ep1 → GPU 4 (pid 4040672); GPUs 1 / 3 / 6 / 7 were occupied by other users, GPU 2 excluded.
+- Resume verified in the logs of both runs: `resuming at global_step 32920 -> skipping the first 1053440 slices`; weights of the
+  action / proprio encoders restored; optimizer state restored for predictor / decoder / action-encoder (E2 also encoder)
+  optimizers. `batch_hashes_from32920.json` of both runs: permutation sha1 5448f5df757f7fba, batches 32 920–32 969 have exactly the
+  slice hashes computed offline for those permutation positions (first slice [7485, 95, 115]), and E0 and E2 agree on all 50 slice
+  and state-tensor hashes. First logged losses after the resume (step 33 000): E0 0.080, E2 0.085 — continuous with the last
+  logged losses before the stop (E0 0.067–0.101, E2 0.070–0.113).
+- Remaining 29 009 steps at the earlier steady throughput (1.18 / 1.26 s/it, plus the per-checkpoint evals that share the GPU):
+  E0 expected to finish ≈ 2026-11-19 01:45 UTC, E2 ≈ 02:30 UTC; evaluation of step 61 929, val-loss pass over 12 checkpoints and
+  the final reports ≈ 03:00 UTC. The old hydra.yaml / batch_hashes_from0.json of each run are kept as hydra_33k.yaml /
+  batch_hashes_from0_33k.json (the trainer rewrites hydra.yaml with the new max_steps).
