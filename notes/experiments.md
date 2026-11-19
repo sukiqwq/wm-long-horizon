@@ -782,3 +782,38 @@ verified identical module by module) to 61 929 steps = 1 981 721 slices / 32, wi
   E0 expected to finish ≈ 2026-11-19 01:45 UTC, E2 ≈ 02:30 UTC; evaluation of step 61 929, val-loss pass over 12 checkpoints and
   the final reports ≈ 03:00 UTC. The old hydra.yaml / batch_hashes_from0.json of each run are kept as hydra_33k.yaml /
   batch_hashes_from0_33k.json (the trainer rewrites hydra.yaml with the new max_steps).
+
+## 2026-11-19 03:30 UTC — continuation finished: E0-T0 vs E2-T0 at one full epoch (61 929 steps; valid, scene-level, single seed)
+- Training: resumed 16:01:00 UTC (E0 GPU 0 pid 4040671, E2 GPU 4 pid 4040672); E0 finished 02:17:16 UTC (29 009 steps in 10.27 h,
+  1.18 s/it; epoch-2 trainer val loss 0.0697), E2 02:26:19 UTC (10.42 h, 1.26 s/it; val loss 0.0958). rc = 0 for both, no failure, no
+  resume. Each new checkpoint was evaluated on its training GPU as it appeared (E0 2 min, E2 12 min incl. probe fit); val-loss pass over
+  the 12 checkpoints (34 min each run), motion analysis and the steps report ran afterwards; scheduler stopped 03:10 UTC, GPUs 0 / 4 / 7
+  released. Fix: `rswm.eval.val_loss` double-counted the total loss (comps["loss"] added to the returned loss); the 24 JSON files were
+  halved in place (`total_fixed: true`) and the steps report regenerated — the component losses were never affected.
+- **Main result (step 61 929)** — table in eval_tables.md (last section): Δ(E2 − E0) position error +0.8 [+0.5, +1.1] (h1), +3.9
+  [+2.8, +5.1] (h5), +6.5 [+3.0, +10.3] (h10), +12.1 [+4.6, +20.5] (h15, 19 scenes), +14.2 [+2.4, +26.7] (h20, 14 scenes); E0 3.4 / 8.8 /
+  19.0 / 50.6 px, E2 4.2 / 12.7 / 25.5 / 64.7, authors 3.3 / 7.6 / 14.6 / 28.0 (h1 / 5 / 10 / 20). Latent ratio Δ h10 +0.06 [+0.01, +0.12],
+  action sensitivity Δ h10 −0.04 [−0.13, +0.05], skill-horizon (latent) E0 20.5 vs E2 19.8 (93 % vs 88 % never beaten).
+- **Anomaly at the final E2 checkpoint**: E2's training loss shows 14 isolated spikes (> 0.15 in the 100-step log; E0 none) that recover
+  within the next log interval; the last ones at step 59 100 (0.60) and 61 900 (0.18). Step 61 929 lands right after the latter: E2
+  relative residual 0.201 (0.04–0.08 at all 11 other checkpoints), one-step valid loss 0.096 (0.075–0.085 before), h1 error with the
+  E0 probe 8.6 px (4.7–5.5 before). Weights moved little between 59 320 and 61 929 (bypass 2.3 %, predictor 13 % vs E0's 10 %), so it
+  is a transient state, not a divergence. The main-result numbers for E2 are therefore pessimistic; this is stated in the tables.
+- **Trajectory over the 9 continuation checkpoints** (Δ h10): −3.8, −0.8, +7.0, +10.4, −3.5, −1.4, −3.9, −0.4, +6.5 (mean +1.1 px; E0
+  h10 median 25.5, E2 26.0). Checkpoint-to-checkpoint swings (E0 h10 18.8–38.7 px) exceed the E0–E2 gap and both models swing
+  together (same batch sequence): the earlier "E2 regresses in the last third" reading (32 920) was one such swing, not a trend.
+  E0's one-step valid loss falls monotonically (0.0780 → 0.0701); E2's rises exactly at the checkpoints where its rollout error rises
+  (42 820, 49 420, 61 929) — no divergence between one-step and rollout quality, the spikes drive both. E2 latent variance 0.434 →
+  0.407 (E0 0.406), residual 0.076 → 0.04–0.05 outside spikes: the bypass output shrinks towards the frozen features.
+- Budget note for the report: 32 920 steps = 0.53 epoch (interim tables kept above); 61 929 = 1 epoch is the main result. Single seed.
+
+**Answer draft (main experiment, one epoch, for the report).** With identical data order and initialisation, a trainable ControlNet-style
+bypass on DINOv2 (E2-T0, ρ = 0.1) does not reduce rollout error accumulation relative to the frozen encoder (E0-T0) on 21 unseen
+Push-T scenes. At the end of one epoch its probe position error is 6.5 px [3.0, 10.3] higher at 10 steps and 14 px [2, 27] higher at 20
+steps, with the caveat that this checkpoint coincides with one of E2's recurring training-loss spikes (residual 0.20 instead of 0.05);
+averaged over the nine checkpoints of the second half-epoch the two models are indistinguishable (mean Δ at h10 +1.1 px, five
+checkpoints favouring E2, three favouring E0). E2 is not collapsed (latent variance and action sensitivity at E0's level), but its
+optimisation is less stable (14 loss spikes vs none for E0) and its representation drifts towards the frozen one (residual falling to
+0.04–0.05). The frozen encoder is thus the better default; any benefit of a trainable bypass would require stabilising its training
+(lower lr or gradient clipping on the bypass, averaging checkpoints) and more than one seed. Both of our one-epoch models remain
+behind the authors' 100-epoch checkpoint (h10 19.0 / 25.5 vs 14.6 px).

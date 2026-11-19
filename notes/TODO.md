@@ -42,7 +42,7 @@ Server rules: at most two GPUs at a time, jobs go through `scripts/server/queue.
 - **Budget correction 2026-11-18 (user decision)**: 32 920 steps were only 0.53 epoch; both runs are continued from their step-32 920
   checkpoints to the full epoch, 61 929 steps (1 981 721 slices / 32; the last batch has 25 slices and is kept, DataLoader drop_last=False,
   identical for E0 and E2). New checkpoints every 3 300 steps (36 220 … 59 320) + 61 929, each evaluated on valid like before. The
-  step-32 920 results stay in the notes as the interim result; 61 929 is the main result.
+  step-32 920 results stay in the notes as the interim result; 61 929 is the main result. **Done 2026-11-19 03:30 UTC** (experiments.md).
 - One seed (0); E0 and E2 see the identical batch sequence and identical predictor / decoder initial weights (patches.md #10).
 - E2 = configs/encoder/e2_dino_ctrl.yaml with `encoder.rho=0.1` (ρ = 1 left only ≈ 3 % residual); everything else unchanged.
 - Evaluation on the valid split (21 trajectories = 21 distinct scenes, unseen by every model, as in DINO-WM), sliding starts every

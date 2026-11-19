@@ -49,6 +49,8 @@ def main(argv=None):
                 b = act.shape[0]
                 sums["loss"] = sums.get("loss", 0.0) + float(loss) * b
                 for k, v in comps.items():
+                    if k == "loss":  # compute_loss returns the total separately; comps["loss"] would double-count it
+                        continue
                     sums[k] = sums.get(k, 0.0) + float(v.mean()) * b
                 n += b
         res = {k: v / n for k, v in sums.items()}
