@@ -864,3 +864,14 @@ from — wrote into a `checkpoints/` dir that did not exist yet; fixed (`os.make
 5. **Validation loss**: `t3_perturb.compute_loss(train=False)` uses noise_std = 0 → the clean one-step loss with the same
    `emb_loss_components` + `decoder_losses` as T0; the trainer's "Validation loss" and `rswm.eval.val_loss` are therefore the same
    quantity in all four cells (also recorded in the pre-registration above).
+
+## 2026-11-19 04:20 UTC — 2×2 second half, step 3: E0+T3 and E2+T3 launched by the scheduler
+- train_e0t3 → GPU 0 (pid 1954966) at 03:59:24 UTC; train_e2t3 → GPU 1 (pid 1984251) at 04:19:31 UTC (GPUs 1 / 3–7 were taken by other
+  users when the jobs were queued at 03:54; the scheduler started each run as soon as a card passed the two free-polls). Run dirs
+  `outputs/pusht/e0_dino/t3_perturb/0_full1ep`, `outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep`; permutation sha1 5448f5df757f7fba.
+- Throughput E0+T3 1.19 s/it (26.4 GiB) → 61 929 steps ≈ 20.4 h; E2+T3 expected ≈ 1.3 s/it ≈ 22.5 h. Expected end: E0+T3 ≈ 2026-11-20
+  00:45 UTC, E2+T3 ≈ 03:00 UTC (+ same-GPU evals at the 12 checkpoints, val-loss passes, avg5 weight averages and their evals →
+  final 2×2 report ≈ 2026-11-20 04:30 UTC). Failures auto-resume from the latest checkpoint (RNG states included) up to 3 attempts.
+- Queued behind them: eval_e{0,2}t3_s<N> + report_t3_s<N> per checkpoint (E0+T3 reuses `probes/pusht_e0_n1600`; E2+T3 fits a probe
+  per checkpoint with the shared n* setting), valloss_e{0,2}t3, avg_e{0,2}t3 + eval_*_avg5; the T0 cells' avg5 checkpoints were
+  built at 03:56 UTC (`checkpoints/model_avg5.pth`, new files) and their evals wait for a GPU slot behind the trainings.
