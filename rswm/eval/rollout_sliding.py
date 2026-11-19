@@ -1,7 +1,7 @@
 """Sliding-start open-loop rollout evaluation on a trajectory split (main experiment E0-T0 vs E2-T0, 2026-11-17).
 
     python -m rswm.eval.rollout_sliding --run_dir <run> --ckpt step10973 [--split valid --stride 10 --horizon 20
-                                        --out_dir <run>/eval/valid_slide10_h20_<ckpt>]
+                                        --out_dir <run>/eval/valid_slide10_h20_<ckpt> --traj_file configs/eval_sets/pusht_scenes_h20.json]
 
 Every trajectory of the split contributes one window per start s = 0, stride, 2·stride, … (raw steps); a window has
 `num_hist` context frames and as many rollout steps as the trajectory still allows, capped at --horizon (frame-skipped as in
@@ -63,6 +63,7 @@ def main(argv=None):
     ap.add_argument("--run_dir", required=True); ap.add_argument("--ckpt", default="latest", help="checkpoints/model_<ckpt>.pth")
     ap.add_argument("--split", default="valid"); ap.add_argument("--stride", type=int, default=10); ap.add_argument("--horizon", type=int, default=20)
     ap.add_argument("--n_traj", type=int, default=0, help="0 = all trajectories of the split"); ap.add_argument("--batch_size", type=int, default=16)
+    ap.add_argument("--traj_file", default=None, help='JSON {"traj_idx": [...]} — explicit trajectory list (scene-level eval sets, rswm.eval.pusht_scenes); overrides --n_traj')
     ap.add_argument("--out_dir", default=None); ap.add_argument("--device", default="cuda")
     a = ap.parse_args(argv)
     t0 = time.time()
@@ -70,8 +71,12 @@ def main(argv=None):
     model, train_cfg, ckpt_epoch = load_world_model(a.run_dir, a.ckpt, device)
     n_ctx, fs, H = int(train_cfg.num_hist), int(train_cfg.frameskip), int(a.horizon)
     dset = load_traj_datasets(train_cfg)[a.split]
-    n_traj = len(dset) if not a.n_traj else min(a.n_traj, len(dset))
-    lengths = [int(dset.get_seq_length(i)) for i in range(n_traj)]
+    if a.traj_file:
+        traj_ids = [int(i) for i in json.load(open(a.traj_file))["traj_idx"]]
+    else:
+        traj_ids = list(range(len(dset) if not a.n_traj else min(a.n_traj, len(dset))))
+    n_traj = len(traj_ids)
+    lengths = [int(dset.get_seq_length(j)) for j in traj_ids]
     windows = plan_windows(lengths, n_ctx, fs, a.stride, H)
     out_dir = Path(a.out_dir) if a.out_dir else Path(a.run_dir) / "eval" / f"{a.split}_slide{a.stride}_h{H}_{a.ckpt}"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -83,7 +88,7 @@ def main(argv=None):
     traj: Dict[int, dict] = {}
     rel_res = []
     for i in range(n_traj):
-        obs, act, state, _ = dset[i]
+        obs, act, state, _ = dset[traj_ids[i]]
         grid = torch.arange(0, lengths[i], fs)
         o = {k: v[grid] for k, v in obs.items()}
         zv, zp, rel = encode_trajectory(model, o, device)
@@ -108,7 +113,8 @@ def main(argv=None):
         z_true[w, :nf] = traj[i]["zv"][g0 : g0 + nf]; p_true[w, :nf] = traj[i]["zp"][g0 : g0 + nf]; state[w, :nf] = traj[i]["state"][g0 : g0 + nf]
         act_all[w, : nf - 1] = rearrange(traj[i]["act"][s : s + (nf - 1) * fs], "(n f) d -> n (f d)", f=fs)
         mask[w, :h] = True
-    traj_of = np.array([i for i, _, _ in windows]); start_of = np.array([s for _, s, _ in windows]); h_of = np.array([h for _, _, h in windows])
+    pos_of = np.array([i for i, _, _ in windows]); traj_of = np.array([traj_ids[i] for i, _, _ in windows])  # position in traj_ids / dataset index
+    start_of = np.array([s for _, s, _ in windows]); h_of = np.array([h for _, _, h in windows])
     # action-sensitivity partner: a window of another trajectory with horizon >= h_w (round-robin among candidates) -------
     rng = np.random.default_rng(0)
     partner = np.full(n, -1)
@@ -123,7 +129,7 @@ def main(argv=None):
         for b in range(0, len(idx), a.batch_size):
             sl = idx[b : b + a.batch_size]
             nf = n_ctx + h
-            obs = {k: torch.stack([traj[traj_of[w]]["obs"][k][start_of[w] // fs : start_of[w] // fs + nf] for w in sl]).to(device).float() for k in traj[0]["obs"]}
+            obs = {k: torch.stack([traj[pos_of[w]]["obs"][k][start_of[w] // fs : start_of[w] // fs + nf] for w in sl]).to(device).float() for k in traj[0]["obs"]}
             act = act_all[sl, : nf - 1].to(device)
             zt = z_true[sl, n_ctx:nf].to(device).float(); pt = p_true[sl, n_ctx:nf].to(device)
             zp = rollout_latents(model, obs, act, n_ctx)
@@ -152,7 +158,7 @@ def main(argv=None):
     summary["meta"] = {"run_dir": str(a.run_dir), "ckpt": a.ckpt, "epoch": ckpt_epoch, "env": str(train_cfg.env.name), "split": a.split,
                        "n_traj": n, "n_trajectories": n_traj, "n_windows": n, "stride": a.stride, "num_hist": n_ctx, "frameskip": fs, "horizon": H,
                        "n_scenes_t": n_scenes_t, "n_windows_t": n_windows_t, "lengths": lengths, "seconds": round(time.time() - t0, 1),
-                       "sliding": True, "traj_idx": traj_of.tolist()}
+                       "sliding": True, "traj_idx": traj_of.tolist(), "traj_file": str(a.traj_file or ""), "traj_ids": traj_ids}
     (out_dir / "metrics.json").write_text(json.dumps(summary, indent=1))
     np.savez(out_dir / "curves.npz", **curves, mask=mask, traj_idx=traj_of, start=start_of, h_w=h_of, partner=partner)
     torch.save({"z_pred": z_pred, "z_true": z_true, "proprio_pred": p_pred, "proprio_true": p_true, "state": state, "traj_idx": torch.from_numpy(traj_of),

@@ -887,3 +887,44 @@ from — wrote into a `checkpoints/` dir that did not exist yet; fixed (`os.make
   encoders; it is reported as pre-registered but interpreted as "weight averaging is not applicable to E2 as defined".
 - Supplementary diagnostic queued (not pre-registered): avg4 = mean of 49 420 … 59 320 (excluding the step-61 929 spike state) for both
   T0 cells, to see how much of the E2 failure is the spike checkpoint.
+
+## 2026-11-19 19:05 UTC — diagnostic: can object-mask geometry predict the 1-/5-step probe error? (E0+T0 avg5, pusht_scenes_h20; no training)
+Question: does the frozen DINO feature miss contact-related information that is visible in the frame? `rswm/eval/diag_mask.py`
+(new; CPU) + `rswm/eval/rollout_sliding.py --traj_file` (new option, same semantics as rollout.py's).
+- **Data.** `rollout_sliding` of `0_full33k` ckpt `avg5` on `configs/eval_sets/pusht_scenes_h20.json` (108 scenes × 2 replays, train
+  split idx ≥ 1010, i.e. scenes the model was trained on), stride 10, horizon 5 → `eval/scenes_h20_slide10_h5_avg5/` (2970 windows,
+  2538 with the full horizon 5; GPU 4, 7 min) + `probe apply` (pusht_e0_n1600): state_pos h1 2.90 px, h5 5.23 px, probe floor 2.46 /
+  2.51 px. Windows with h = 5 are used for both targets (2537 after segmentation, 108 scenes).
+- **Masks.** Colour thresholds on the 224×224 frames: T block = LightSlateGray fill/outline (B > G > R), agent = RoyalBlue; the
+  LightGreen goal T and the grey walls are excluded by the thresholds, largest connected component kept. Checks: agent-mask centroid
+  vs dataset agent position 1.73 px mean / 2.52 px p95 (world units); T stem axis from the mask's 3rd moment vs the dataset block
+  angle: constant offset on 170/170 test frames (no sign flips); T centroid vs body origin 41.0 ± 0.6 px (constant, as expected).
+  `outputs/figures/diag_mask/mask_check.png` (6 windows × 8 frames with overlays). The T's major PCA axis is NOT the bar (stem-axis
+  variance is larger), so the axes are identified by skewness, not by eigenvalue order.
+- **Features (14-d, last context frame + its predecessor = what the predictor sees).** agent–T centroid distance, disc–T gap,
+  contact flag (gap < 6 px or dilated masks touch; contact rate 0.52), overlap pixels, nearest-T-pixel coordinates in the T frame
+  (|u| along the bar, signed v towards the stem = which edge), T angle (sin, cos), agent bearing in the T frame (2), T displacement and
+  rotation over the last two context frames, agent speed and radial velocity (from the dataset state = unnormalised proprio).
+- **Regression.** Ridge, alpha by inner grouped grid search, 5-fold GroupKFold by scene, pooled out-of-fold R² [per-fold mean ± sd].
+  A = DINO (mean-pooled patches of the last true context frame, 384-d), B = mask features, C = A + B, R = N(0,1) 384-d.
+  | target (px, mean ± sd) | A | B | C | random | C − A |
+  |---|---|---|---|---|---|
+  | step-1 position error (3.0 ± 1.4) | +0.122 [+0.117 ± 0.037] | +0.116 [+0.114 ± 0.047] | +0.140 [+0.136 ± 0.037] | −0.001 | **+0.018** |
+  | step-5 position error (5.2 ± 3.5) | +0.061 [+0.052 ± 0.033] | +0.056 [+0.048 ± 0.047] | +0.069 [+0.060 ± 0.036] | −0.003 | **+0.008** |
+  Block-only / agent-only components (same probe): step-1 block A 0.063 / B 0.071 / C 0.080 (C − A +0.017), step-5 block 0.029 / 0.056 /
+  0.043 (+0.014); step-1 agent 0.078 / 0.068 / 0.087 (+0.009), step-5 agent 0.052 / 0.004 / 0.049 (−0.003). Oracle features from the
+  5 target frames (future contact fraction, T displacement / rotation to t+5) raise C by at most +0.02 (C+ − A = +0.021 / +0.018);
+  log1p targets give the same picture (C − A +0.018 / +0.008). Full tables: `outputs/figures/diag_mask/r2_table.md`.
+- **Which mask features matter (B, standardised coefficients / Spearman ρ; `feature_weights.md`).** Step-1 error is larger when the
+  agent is at the block: ρ(contact) +0.24, ρ(gap) −0.25, ρ(dist_ct) −0.26, ρ(overlap) +0.22, ρ(T displacement) +0.17, and smaller at
+  high agent speed (ρ −0.18, the far-away approach phase). Step-5 error correlates with nothing in the context (all |ρ| ≤ 0.15; the
+  largest are the T angle sin/cos at +0.15, i.e. a scene-pose effect, not contact; ρ(contact) −0.03).
+- **Conclusion: C − A ≈ 0 (+0.018 at step 1, +0.008 at step 5).** The mask branch adds no held-out explanatory power beyond DINO:
+  the part of the error that mask geometry can explain (contact / proximity at step 1) is already linearly readable from the DINO
+  features, so a mask branch into the latent is not justified by this test. Two further readings: (i) the explainable part is small
+  in absolute terms — even C reaches only R² 0.14 / 0.07 — because on these training scenes the avg5 model's error is close to the
+  probe floor (h1 2.90 vs 2.46 px), so most of the target variance is probe noise; (ii) the step-5 error is essentially unpredictable
+  from the context by either representation, and even oracle knowledge of future contact adds ≤ 0.02 — on this set the 5-step error
+  is not a "contact-is-coming" effect. Caveats: training-split scenes (by the task spec), one checkpoint, linear read-out only; a
+  valid-split repeat (21 scenes) would have far fewer scenes for the grouped CV.
+- Env: scikit-learn 1.7.2 installed into `.venv` (uv). Nothing in the run directory was modified; new files only.
