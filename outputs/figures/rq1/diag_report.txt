@@ -1,0 +1,36 @@
+[diag_jump] 50 trajectories, horizon 40, context 3 (frames 0..42, raw step = 5 × frame)
+block-motion onset (> 1 px per step), step:count -> 8:50
+fraction of trajectories with the block moving, steps 1..14: 0.00 0.00 0.00 0.00 0.00 0.00 0.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00
+mean block displacement px, steps 1..14: 0.0 0.0 0.0 0.0 0.0 0.0 0.0 11.8 42.0 43.2 25.7 30.6 20.5 14.6
+mean agent-block distance px, steps 1..14: 210 170 132 100 73 38 44 49 31 32 41 33 43 45
+mean agent displacement px, steps 1..14: 80.6 59.9 63.6 55.4 41.6 48.7 50.2 29.6 54.9 54.5 40.5 38.9 34.2 23.5
+mean true-latent step change, steps 1..14: 0.341 0.195 0.264 0.215 0.132 0.202 0.263 0.318 0.812 0.781 0.484 0.478 0.422 0.265
+mean copy-last latent MSE, steps 1..14: 0.341 0.335 0.432 0.459 0.456 0.412 0.554 0.446 1.020 1.032 0.943 1.066 1.372 1.452
+mean block distance to goal px, steps 1..40 every 4: 212 212 176 60 41 17 65 65 23 23
+between-trajectory latent variance, steps 1..40 every 4: 0.013 0.012 0.042 0.063 0.173 0.128 0.158 0.126 0.150 0.145
+copy-last latent MSE h10/h20/h40: 1.032 / 1.466 / 1.178
+block moving in steps 21-40: 0.48 of trajectory-steps; trajectories with total block displacement < 5 px in steps 21-40: 0 / 50
+-- T0 s0: divergence step c=5 (tau 0.394) mean 9.00 std 0.00, step:count -> 9:50; largest single-step increase step:count -> 9:6, 12:18, 15:9, 16:7, 17:1, 20:5, 21:3, 25:1
+   mean latent MSE steps 1..14: 0.081 0.116 0.096 0.096 0.163 0.235 0.235 0.244 0.564 0.481 0.282 0.599 0.547 0.619
+   median latent MSE steps 1..14: 0.079 0.118 0.098 0.096 0.162 0.234 0.242 0.243 0.558 0.466 0.262 0.596 0.490 0.538
+   divergence step vs block-motion onset: Spearman rho = 1.00 (n = 50), |delta| <= 1 step for 100%; mean onset 8.0 vs mean divergence 9.0
+   h40 < h20 in 94% of trajectories; mean h20 1.000 h40 0.632; median h20 0.865 h40 0.501; h40/h20 ratio median: block at rest in 21-40 (n=0) nan, block moving (n=50) 0.61; Spearman(ratio, block displacement 21-40) = -0.27
+   probe position error mean h10/h20/h40: 16.9 / 44.3 / 71.0 px; median 15.8 / 28.7 / 64.3
+-- T0 s1: divergence step c=5 (tau 0.394) mean 8.90 std 0.41, step:count -> 7:2, 8:1, 9:47; largest single-step increase step:count -> 9:27, 13:20, 20:2, 21:1
+   mean latent MSE steps 1..14: 0.072 0.085 0.105 0.163 0.252 0.230 0.355 0.321 0.883 0.809 0.706 0.863 1.402 1.502
+   median latent MSE steps 1..14: 0.068 0.087 0.105 0.163 0.256 0.235 0.366 0.310 0.881 0.788 0.696 0.864 1.427 1.503
+   divergence step vs block-motion onset: Spearman rho = 0.86 (n = 50), |delta| <= 1 step for 100%; mean onset 8.0 vs mean divergence 8.9
+   h40 < h20 in 66% of trajectories; mean h20 1.450 h40 1.305; median h20 1.412 h40 1.307; h40/h20 ratio median: block at rest in 21-40 (n=0) nan, block moving (n=50) 0.93; Spearman(ratio, block displacement 21-40) = 0.01
+   probe position error mean h10/h20/h40: 31.6 / 89.8 / 115.3 px; median 31.5 / 89.6 / 120.6
+-- T0 s2: divergence step c=5 (tau 0.394) mean 8.98 std 0.14, step:count -> 8:1, 9:49; largest single-step increase step:count -> 10:29, 13:2, 15:1, 20:8, 21:10
+   mean latent MSE steps 1..14: 0.083 0.111 0.105 0.107 0.167 0.230 0.240 0.224 0.508 1.164 1.125 1.288 1.810 1.896
+   median latent MSE steps 1..14: 0.081 0.111 0.106 0.107 0.167 0.230 0.242 0.215 0.502 1.160 1.123 1.302 1.859 1.927
+   divergence step vs block-motion onset: Spearman rho = 0.98 (n = 50), |delta| <= 1 step for 100%; mean onset 8.0 vs mean divergence 9.0
+   h40 < h20 in 36% of trajectories; mean h20 1.676 h40 1.794; median h20 1.560 h40 1.947; h40/h20 ratio median: block at rest in 21-40 (n=0) nan, block moving (n=50) 1.05; Spearman(ratio, block displacement 21-40) = 0.14
+   probe position error mean h10/h20/h40: 39.4 / 100.8 / 122.2 px; median 39.4 / 101.2 / 129.2
+-- authors: divergence step c=5 (tau 0.394) mean 15.90 std 5.02, step:count -> 9:3, 14:8, 15:25, 16:10, 17:1, 33:1, 34:1, 37:1; largest single-step increase step:count -> 14:9, 15:9, 16:9, 20:5, 21:2, 24:1, 32:1, 33:1, 36:7, 37:1, 40:5
+   mean latent MSE steps 1..14: 0.037 0.046 0.038 0.037 0.059 0.060 0.110 0.070 0.134 0.105 0.132 0.133 0.152 0.334
+   median latent MSE steps 1..14: 0.038 0.046 0.036 0.036 0.060 0.058 0.111 0.059 0.105 0.084 0.108 0.109 0.112 0.285
+   divergence step vs block-motion onset: Spearman rho = 0.17 (n = 50), |delta| <= 1 step for 6%; mean onset 8.0 vs mean divergence 15.9
+   h40 < h20 in 18% of trajectories; mean h20 0.341 h40 0.557; median h20 0.239 h40 0.525; h40/h20 ratio median: block at rest in 21-40 (n=0) nan, block moving (n=50) 2.15; Spearman(ratio, block displacement 21-40) = -0.10
+   probe position error mean h10/h20/h40: 9.5 / 11.8 / 37.9 px; median 9.0 / 6.1 / 31.4

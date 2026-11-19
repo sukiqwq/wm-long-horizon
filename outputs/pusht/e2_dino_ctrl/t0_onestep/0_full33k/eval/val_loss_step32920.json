@@ -1,0 +1,19 @@
+{
+ "loss": 0.08003033678230101,
+ "z_loss": 0.07760628659463098,
+ "z_visual_loss": 0.0794972344211371,
+ "z_proprio_loss": 0.004993938589710786,
+ "decoder_recon_loss_pred": 0.0014722889901334793,
+ "decoder_vq_loss_pred": 0.0,
+ "decoder_loss_pred": 0.0014722889901334793,
+ "decoder_recon_loss_reconstructed": 0.0006345951356143464,
+ "decoder_vq_loss_reconstructed": 0.0,
+ "decoder_loss_reconstructed": 0.0006345951356143464,
+ "residual_penalty": 0.0003171655838625466,
+ "rel_residual": 0.05631476198246011,
+ "ckpt": "step32920",
+ "n_windows": 2115,
+ "n_batches": 67,
+ "seconds": 158.7,
+ "total_fixed": true
+}

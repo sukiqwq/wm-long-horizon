@@ -1,0 +1,240 @@
+[2026-11-17 21:49:53 UTC] scheduler start pid=1747724 max_gpus=2 excluded=[2]
+[2026-11-17 21:49:53 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-17 21:49:53 UTC] WAIT   pending=['resume_A'] occupied=[] confirmed_free=[] mem={0: 43898, 1: 1, 3: 1, 4: 43896, 5: 43898, 6: 1, 7: 43898}
+[2026-11-17 21:50:53 UTC] ASSIGN job=resume_A kind=train gpu=1 attempt=1 pid=1747799 log=resume_A.1.log
+[2026-11-17 21:52:54 UTC] ASSIGN job=probe_curve_e0 kind=probe gpu=3 attempt=1 pid=1751327 log=probe_curve_e0.1.log
+[2026-11-17 21:58:56 UTC] DONE   job=resume_A rc=0
+[2026-11-17 21:58:56 UTC] ASSIGN job=resume_B kind=train gpu=6 attempt=1 pid=1761006 log=resume_B.1.log
+[2026-11-17 22:04:58 UTC] DONE   job=resume_B rc=0
+[2026-11-17 22:05:59 UTC] DONE   job=probe_curve_e0 rc=0
+[2026-11-17 22:05:59 UTC] ASSIGN job=train_e0 kind=train gpu=1 attempt=1 pid=1769301 log=train_e0.1.log
+[2026-11-17 22:05:59 UTC] ASSIGN job=train_e2 kind=train gpu=6 attempt=1 pid=1769302 log=train_e2.1.log
+[2026-11-17 22:06:00 UTC] scheduler stop (running jobs keep running)
+[2026-11-17 22:06:02 UTC] scheduler start pid=1769450 max_gpus=2 excluded=[2]
+[2026-11-17 22:06:02 UTC] REATTACH job=train_e0 pid=1769301 gpu=1
+[2026-11-17 22:06:02 UTC] REATTACH job=train_e2 pid=1769302 gpu=6
+[2026-11-17 22:06:02 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-18 01:58:13 UTC] ASSIGN job=probe_curve_e2_s10973 kind=probe gpu=6 attempt=1 pid=2527757 log=probe_curve_e2_s10973.1.log
+[2026-11-18 02:16:20 UTC] DONE   job=probe_curve_e2_s10973 rc=0
+[2026-11-18 02:16:20 UTC] WAIT   pending=['probe_decide'] occupied=[1, 6] confirmed_free=[3] mem={0: 44410, 1: 32388, 3: 1, 4: 43898, 5: 43898, 6: 34496, 7: 43898}
+[2026-11-18 02:16:58 UTC] scheduler stop (running jobs keep running)
+[2026-11-18 02:17:01 UTC] scheduler start pid=2588727 max_gpus=2 excluded=[2]
+[2026-11-18 02:17:01 UTC] REATTACH job=train_e0 pid=1769301 gpu=1
+[2026-11-18 02:17:01 UTC] REATTACH job=train_e2 pid=1769302 gpu=6
+[2026-11-18 02:17:01 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-18 02:17:01 UTC] ASSIGN job=probe_decide kind=other gpu=None attempt=1 pid=2588768 log=probe_decide.1.log
+[2026-11-18 02:18:01 UTC] DONE   job=probe_decide rc=0
+[2026-11-18 02:18:02 UTC] ASSIGN job=eval_e0_s10973 kind=eval gpu=1 attempt=1 pid=2592047 log=eval_e0_s10973.1.log
+[2026-11-18 02:18:02 UTC] ASSIGN job=eval_e2_s10973 kind=eval gpu=6 attempt=1 pid=2592048 log=eval_e2_s10973.1.log
+[2026-11-18 02:18:02 UTC] WAIT   pending=['eval_authors_nstar'] occupied=[1, 6] confirmed_free=[3] mem={0: 44410, 1: 42628, 3: 1, 4: 43898, 5: 43898, 6: 44736, 7: 43898}
+[2026-11-18 02:19:02 UTC] ASSIGN job=eval_authors_nstar kind=eval gpu=1 attempt=1 pid=2595671 log=eval_authors_nstar.1.log
+[2026-11-18 02:20:02 UTC] FAIL   job=eval_authors_nstar rc=-15 attempt=1 -> failed, left alone
+[2026-11-18 02:30:06 UTC] DONE   job=eval_e0_s10973 rc=0
+[2026-11-18 02:30:06 UTC] DONE   job=eval_e2_s10973 rc=0
+[2026-11-18 02:30:06 UTC] ASSIGN job=report_s10973 kind=other gpu=None attempt=1 pid=2632023 log=report_s10973.1.log
+[2026-11-18 02:30:07 UTC] ASSIGN job=eval_authors_nstar2 kind=eval gpu=1 attempt=1 pid=2632024 log=eval_authors_nstar2.1.log
+[2026-11-18 02:31:07 UTC] DONE   job=report_s10973 rc=0
+[2026-11-18 02:31:07 UTC] DONE   job=eval_authors_nstar2 rc=0
+[2026-11-18 05:24:03 UTC] ASSIGN job=eval_e0_s21947 kind=eval gpu=1 attempt=1 pid=3201503 log=eval_e0_s21947.1.log
+[2026-11-18 05:26:03 UTC] DONE   job=eval_e0_s21947 rc=0
+[2026-11-18 05:53:12 UTC] ASSIGN job=eval_e2_s21947 kind=eval gpu=6 attempt=1 pid=3296938 log=eval_e2_s21947.1.log
+[2026-11-18 06:03:15 UTC] DONE   job=eval_e2_s21947 rc=0
+[2026-11-18 06:03:15 UTC] ASSIGN job=report_s21947 kind=other gpu=None attempt=1 pid=3330215 log=report_s21947.1.log
+[2026-11-18 06:04:15 UTC] DONE   job=report_s21947 rc=0
+[2026-11-18 09:01:11 UTC] ASSIGN job=eval_e0_s32920 kind=eval gpu=1 attempt=1 pid=3912755 log=eval_e0_s32920.1.log
+[2026-11-18 09:03:12 UTC] DONE   job=train_e0 rc=None
+[2026-11-18 09:03:12 UTC] DONE   job=eval_e0_s32920 rc=0
+[2026-11-18 09:45:25 UTC] ASSIGN job=eval_e2_s32920 kind=eval gpu=6 attempt=1 pid=3988504 log=eval_e2_s32920.1.log
+[2026-11-18 09:47:25 UTC] DONE   job=train_e2 rc=None
+[2026-11-18 09:53:27 UTC] DONE   job=eval_e2_s32920 rc=0
+[2026-11-18 09:53:27 UTC] ASSIGN job=report_final kind=other gpu=None attempt=1 pid=3993856 log=report_final.1.log
+[2026-11-18 09:54:27 UTC] DONE   job=report_final rc=0
+[2026-11-18 09:55:01 UTC] scheduler stop (running jobs keep running)
+[2026-11-18 15:26:09 UTC] scheduler start pid=4004715 max_gpus=2 excluded=[2]
+[2026-11-18 15:26:10 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-18 15:27:10 UTC] ASSIGN job=eval_old_s0 kind=eval gpu=1 attempt=1 pid=4004931 log=eval_old_s0.1.log
+[2026-11-18 15:27:10 UTC] ASSIGN job=eval_old_s1 kind=eval gpu=5 attempt=1 pid=4004932 log=eval_old_s1.1.log
+[2026-11-18 15:27:10 UTC] WAIT   pending=['eval_old_s2'] occupied=[1, 5] confirmed_free=[1, 5] mem={0: 44442, 1: 1, 3: 44072, 4: 43646, 5: 1, 6: 44072, 7: 43898}
+[2026-11-18 15:29:10 UTC] DONE   job=eval_old_s0 rc=0
+[2026-11-18 15:29:10 UTC] DONE   job=eval_old_s1 rc=0
+[2026-11-18 15:30:11 UTC] ASSIGN job=eval_old_s2 kind=eval gpu=1 attempt=1 pid=4007440 log=eval_old_s2.1.log
+[2026-11-18 15:32:11 UTC] DONE   job=eval_old_s2 rc=0
+[2026-11-18 15:32:30 UTC] scheduler stop (running jobs keep running)
+[2026-11-18 15:47:55 UTC] scheduler start pid=4010554 max_gpus=2 excluded=[2]
+[2026-11-18 15:47:56 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-18 15:48:56 UTC] ASSIGN job=rt_a2 kind=train gpu=0 attempt=1 pid=4010664 log=rt_a2.1.log
+[2026-11-18 15:48:56 UTC] ASSIGN job=rt_a3 kind=train gpu=4 attempt=1 pid=4010665 log=rt_a3.1.log
+[2026-11-18 15:55:58 UTC] DONE   job=rt_a2 rc=0
+[2026-11-18 15:55:58 UTC] DONE   job=rt_a3 rc=0
+[2026-11-18 15:55:58 UTC] ASSIGN job=rt_b2 kind=train gpu=5 attempt=1 pid=4032505 log=rt_b2.1.log
+[2026-11-18 16:01:00 UTC] DONE   job=rt_b2 rc=0
+[2026-11-18 16:01:00 UTC] ASSIGN job=train_e0_ep1 kind=train gpu=0 attempt=1 pid=4040671 log=train_e0_ep1.1.log
+[2026-11-18 16:01:00 UTC] ASSIGN job=train_e2_ep1 kind=train gpu=4 attempt=1 pid=4040672 log=train_e2_ep1.1.log
+[2026-11-18 17:07:20 UTC] ASSIGN job=eval_e0_s36220 kind=eval gpu=0 attempt=1 pid=67254 log=eval_e0_s36220.1.log
+[2026-11-18 17:09:21 UTC] DONE   job=eval_e0_s36220 rc=0
+[2026-11-18 17:10:21 UTC] ASSIGN job=eval_e2_s36220 kind=eval gpu=4 attempt=1 pid=77260 log=eval_e2_s36220.1.log
+[2026-11-18 17:20:25 UTC] DONE   job=eval_e2_s36220 rc=0
+[2026-11-18 17:20:25 UTC] ASSIGN job=report_s36220 kind=other gpu=None attempt=1 pid=110627 log=report_s36220.1.log
+[2026-11-18 17:21:25 UTC] DONE   job=report_s36220 rc=0
+[2026-11-18 18:12:42 UTC] ASSIGN job=eval_e0_s39520 kind=eval gpu=0 attempt=1 pid=282799 log=eval_e0_s39520.1.log
+[2026-11-18 18:14:42 UTC] DONE   job=eval_e0_s39520 rc=0
+[2026-11-18 18:21:44 UTC] ASSIGN job=eval_e2_s39520 kind=eval gpu=4 attempt=1 pid=312684 log=eval_e2_s39520.1.log
+[2026-11-18 18:31:48 UTC] DONE   job=eval_e2_s39520 rc=0
+[2026-11-18 18:31:48 UTC] ASSIGN job=report_s39520 kind=other gpu=None attempt=1 pid=346256 log=report_s39520.1.log
+[2026-11-18 18:32:48 UTC] DONE   job=report_s39520 rc=0
+[2026-11-18 19:19:03 UTC] ASSIGN job=eval_e0_s42820 kind=eval gpu=0 attempt=1 pid=501637 log=eval_e0_s42820.1.log
+[2026-11-18 19:21:04 UTC] DONE   job=eval_e0_s42820 rc=0
+[2026-11-18 19:32:07 UTC] ASSIGN job=eval_e2_s42820 kind=eval gpu=4 attempt=1 pid=544773 log=eval_e2_s42820.1.log
+[2026-11-18 19:42:11 UTC] DONE   job=eval_e2_s42820 rc=0
+[2026-11-18 19:42:11 UTC] ASSIGN job=report_s42820 kind=other gpu=None attempt=1 pid=578170 log=report_s42820.1.log
+[2026-11-18 19:43:11 UTC] DONE   job=report_s42820 rc=0
+[2026-11-18 20:29:26 UTC] ASSIGN job=eval_e0_s46120 kind=eval gpu=0 attempt=1 pid=725454 log=eval_e0_s46120.1.log
+[2026-11-18 20:32:26 UTC] DONE   job=eval_e0_s46120 rc=0
+[2026-11-18 20:43:30 UTC] ASSIGN job=eval_e2_s46120 kind=eval gpu=4 attempt=1 pid=760419 log=eval_e2_s46120.1.log
+[2026-11-18 20:53:33 UTC] DONE   job=eval_e2_s46120 rc=0
+[2026-11-18 20:53:34 UTC] ASSIGN job=report_s46120 kind=other gpu=None attempt=1 pid=789001 log=report_s46120.1.log
+[2026-11-18 20:54:34 UTC] DONE   job=report_s46120 rc=0
+[2026-11-18 21:54:53 UTC] ASSIGN job=eval_e2_s49420 kind=eval gpu=4 attempt=1 pid=973031 log=eval_e2_s49420.1.log
+[2026-11-18 21:56:54 UTC] ASSIGN job=eval_e0_s49420 kind=eval gpu=0 attempt=1 pid=979562 log=eval_e0_s49420.1.log
+[2026-11-18 21:59:55 UTC] DONE   job=eval_e0_s49420 rc=0
+[2026-11-18 22:04:56 UTC] DONE   job=eval_e2_s49420 rc=0
+[2026-11-18 22:04:57 UTC] ASSIGN job=report_s49420 kind=other gpu=None attempt=1 pid=1006635 log=report_s49420.1.log
+[2026-11-18 22:05:57 UTC] DONE   job=report_s49420 rc=0
+[2026-11-18 23:02:15 UTC] ASSIGN job=eval_e0_s52720 kind=eval gpu=0 attempt=1 pid=1195260 log=eval_e0_s52720.1.log
+[2026-11-18 23:04:15 UTC] DONE   job=eval_e0_s52720 rc=0
+[2026-11-18 23:06:16 UTC] ASSIGN job=eval_e2_s52720 kind=eval gpu=4 attempt=1 pid=1208532 log=eval_e2_s52720.1.log
+[2026-11-18 23:16:19 UTC] DONE   job=eval_e2_s52720 rc=0
+[2026-11-18 23:16:20 UTC] ASSIGN job=report_s52720 kind=other gpu=None attempt=1 pid=1241949 log=report_s52720.1.log
+[2026-11-18 23:17:20 UTC] DONE   job=report_s52720 rc=0
+[2026-11-19 00:07:36 UTC] ASSIGN job=eval_e0_s56020 kind=eval gpu=0 attempt=1 pid=1410818 log=eval_e0_s56020.1.log
+[2026-11-19 00:09:36 UTC] DONE   job=eval_e0_s56020 rc=0
+[2026-11-19 00:17:39 UTC] ASSIGN job=eval_e2_s56020 kind=eval gpu=4 attempt=1 pid=1444000 log=eval_e2_s56020.1.log
+[2026-11-19 00:27:42 UTC] DONE   job=eval_e2_s56020 rc=0
+[2026-11-19 00:27:42 UTC] ASSIGN job=report_s56020 kind=other gpu=None attempt=1 pid=1477340 log=report_s56020.1.log
+[2026-11-19 00:28:42 UTC] DONE   job=report_s56020 rc=0
+[2026-11-19 01:15:57 UTC] ASSIGN job=eval_e0_s59320 kind=eval gpu=0 attempt=1 pid=1632203 log=eval_e0_s59320.1.log
+[2026-11-19 01:17:58 UTC] DONE   job=eval_e0_s59320 rc=0
+[2026-11-19 01:28:01 UTC] ASSIGN job=eval_e2_s59320 kind=eval gpu=4 attempt=1 pid=1663348 log=eval_e2_s59320.1.log
+[2026-11-19 01:38:04 UTC] DONE   job=eval_e2_s59320 rc=0
+[2026-11-19 01:38:04 UTC] ASSIGN job=report_s59320 kind=other gpu=None attempt=1 pid=1694907 log=report_s59320.1.log
+[2026-11-19 01:39:04 UTC] DONE   job=report_s59320 rc=0
+[2026-11-19 02:16:16 UTC] ASSIGN job=eval_e0_s61929 kind=eval gpu=0 attempt=1 pid=1817764 log=eval_e0_s61929.1.log
+[2026-11-19 02:17:16 UTC] DONE   job=train_e0_ep1 rc=0
+[2026-11-19 02:17:16 UTC] WAIT   pending=['valloss_e0'] occupied=[0, 4] confirmed_free=[] mem={0: 3160, 1: 44410, 3: 44578, 4: 34776, 5: 42915, 6: 42915, 7: 44578}
+[2026-11-19 02:18:16 UTC] DONE   job=eval_e0_s61929 rc=0
+[2026-11-19 02:19:17 UTC] ASSIGN job=valloss_e0 kind=eval gpu=0 attempt=1 pid=1824750 log=valloss_e0.1.log
+[2026-11-19 02:24:19 UTC] ASSIGN job=eval_e2_s61929 kind=eval gpu=4 attempt=1 pid=1836168 log=eval_e2_s61929.1.log
+[2026-11-19 02:26:19 UTC] DONE   job=train_e2_ep1 rc=0
+[2026-11-19 02:26:19 UTC] WAIT   pending=['valloss_e2'] occupied=[0, 4] confirmed_free=[7] mem={0: 46181, 1: 44410, 3: 44578, 4: 1152, 5: 43017, 6: 43095, 7: 1}
+[2026-11-19 02:31:21 UTC] WAIT   pending=['valloss_e2'] occupied=[0, 4] confirmed_free=[7] mem={0: 46181, 1: 44410, 3: 44578, 4: 9424, 5: 42010, 6: 42010, 7: 1}
+[2026-11-19 02:32:21 UTC] DONE   job=eval_e2_s61929 rc=0
+[2026-11-19 02:32:21 UTC] ASSIGN job=report_s61929 kind=other gpu=None attempt=1 pid=1848529 log=report_s61929.1.log
+[2026-11-19 02:32:21 UTC] ASSIGN job=valloss_e2 kind=eval gpu=7 attempt=1 pid=1848530 log=valloss_e2.1.log
+[2026-11-19 02:32:21 UTC] ASSIGN job=motion_s61929 kind=other gpu=None attempt=1 pid=1848532 log=motion_s61929.1.log
+[2026-11-19 02:33:21 UTC] DONE   job=report_s61929 rc=0
+[2026-11-19 02:33:21 UTC] DONE   job=motion_s61929 rc=0
+[2026-11-19 02:53:27 UTC] DONE   job=valloss_e0 rc=0
+[2026-11-19 03:05:31 UTC] DONE   job=valloss_e2 rc=0
+[2026-11-19 03:05:31 UTC] ASSIGN job=report_steps kind=other gpu=None attempt=1 pid=1894068 log=report_steps.1.log
+[2026-11-19 03:06:31 UTC] DONE   job=report_steps rc=0
+[2026-11-19 03:07:08 UTC] scheduler stop (running jobs keep running)
+[2026-11-19 03:27:14 UTC] scheduler start pid=1898505 max_gpus=2 excluded=[2]
+[2026-11-19 03:27:14 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-19 03:28:15 UTC] ASSIGN job=smoke_e0t3 kind=train gpu=0 attempt=1 pid=1898629 log=smoke_e0t3.1.log
+[2026-11-19 03:28:15 UTC] ASSIGN job=smoke_e2t3 kind=train gpu=1 attempt=1 pid=1898630 log=smoke_e2t3.1.log
+[2026-11-19 03:32:16 UTC] FAIL   job=smoke_e0t3 rc=1 attempt=1 -> failed, left alone
+[2026-11-19 03:32:16 UTC] FAIL   job=smoke_e2t3 rc=1 attempt=1 -> failed, left alone
+[2026-11-19 03:34:16 UTC] WAIT   pending=['smoke_e0t3_2', 'smoke_e2t3_2'] occupied=[] confirmed_free=[] mem={0: 5870, 1: 5854, 3: 43028, 4: 5870, 5: 42116, 6: 42116, 7: 5854}
+[2026-11-19 03:37:17 UTC] ASSIGN job=smoke_e0t3_2 kind=train gpu=0 attempt=1 pid=1909684 log=smoke_e0t3_2.1.log
+[2026-11-19 03:37:17 UTC] ASSIGN job=smoke_e2t3_2 kind=train gpu=1 attempt=1 pid=1909685 log=smoke_e2t3_2.1.log
+[2026-11-19 03:47:20 UTC] DONE   job=smoke_e0t3_2 rc=0
+[2026-11-19 03:47:20 UTC] DONE   job=smoke_e2t3_2 rc=0
+[2026-11-19 03:47:21 UTC] WAIT   pending=['rt_e0t3_2', 'rt_e2t3_2'] occupied=[] confirmed_free=[] mem={0: 768, 1: 1, 3: 33942, 4: 34010, 5: 42116, 6: 42116, 7: 34694}
+[2026-11-19 03:48:21 UTC] ASSIGN job=rt_e0t3_2 kind=train gpu=0 attempt=1 pid=1938281 log=rt_e0t3_2.1.log
+[2026-11-19 03:48:21 UTC] ASSIGN job=rt_e2t3_2 kind=train gpu=1 attempt=1 pid=1938282 log=rt_e2t3_2.1.log
+[2026-11-19 03:53:22 UTC] DONE   job=rt_e2t3_2 rc=0
+[2026-11-19 03:55:23 UTC] DONE   job=rt_e0t3_2 rc=0
+[2026-11-19 03:55:23 UTC] ASSIGN job=avg_e0t0 kind=other gpu=None attempt=1 pid=1953978 log=avg_e0t0.1.log
+[2026-11-19 03:55:23 UTC] ASSIGN job=avg_e2t0 kind=other gpu=None attempt=1 pid=1953979 log=avg_e2t0.1.log
+[2026-11-19 03:55:23 UTC] WAIT   pending=['train_e0t3', 'train_e2t3'] occupied=[] confirmed_free=[] mem={0: 1, 1: 26694, 3: 34314, 4: 35070, 5: 42116, 6: 42116, 7: 34392}
+[2026-11-19 03:56:23 UTC] DONE   job=avg_e0t0 rc=0
+[2026-11-19 03:56:23 UTC] DONE   job=avg_e2t0 rc=0
+[2026-11-19 03:59:24 UTC] ASSIGN job=train_e0t3 kind=train gpu=0 attempt=1 pid=1954966 log=train_e0t3.1.log
+[2026-11-19 04:00:25 UTC] WAIT   pending=['train_e2t3', 'eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0] confirmed_free=[] mem={0: 33211, 1: 41069, 3: 33018, 4: 35040, 5: 42116, 6: 42116, 7: 33880}
+[2026-11-19 04:05:26 UTC] WAIT   pending=['train_e2t3', 'eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0] confirmed_free=[] mem={0: 33431, 1: 41245, 3: 33522, 4: 33822, 5: 42116, 6: 42116, 7: 34316}
+[2026-11-19 04:10:28 UTC] WAIT   pending=['train_e2t3', 'eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0] confirmed_free=[] mem={0: 32388, 1: 40262, 3: 33166, 4: 33892, 5: 42116, 6: 42116, 7: 34240}
+[2026-11-19 04:15:29 UTC] WAIT   pending=['train_e2t3', 'eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0] confirmed_free=[] mem={0: 32388, 1: 40262, 3: 33498, 4: 33800, 5: 42116, 6: 42116, 7: 34482}
+[2026-11-19 04:19:31 UTC] ASSIGN job=train_e2t3 kind=train gpu=1 attempt=1 pid=1984251 log=train_e2t3.1.log
+[2026-11-19 04:20:31 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33200, 4: 33860, 5: 42116, 6: 42116, 7: 33958}
+[2026-11-19 04:25:33 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33434, 4: 33908, 5: 42116, 6: 42116, 7: 33812}
+[2026-11-19 04:30:34 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33442, 4: 34908, 5: 42116, 6: 42116, 7: 34394}
+[2026-11-19 04:35:36 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33442, 4: 33868, 5: 42116, 6: 42116, 7: 33782}
+[2026-11-19 04:40:37 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 25300, 4: 26728, 5: 42116, 6: 42116, 7: 34344}
+[2026-11-19 04:45:39 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33129, 1: 35237, 3: 33174, 4: 35090, 5: 42116, 6: 42116, 7: 34194}
+[2026-11-19 04:50:41 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33129, 1: 35237, 3: 33072, 4: 35060, 5: 42116, 6: 42116, 7: 34498}
+[2026-11-19 04:55:42 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[4] mem={0: 32388, 1: 34496, 3: 19213, 4: 1, 5: 42116, 6: 42116, 7: 34992}
+[2026-11-19 05:00:44 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33970, 4: 44562, 5: 42116, 6: 42116, 7: 33958}
+[2026-11-19 05:05:45 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33335, 1: 35443, 3: 33770, 4: 44562, 5: 42116, 6: 42116, 7: 34042}
+[2026-11-19 05:10:47 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33037, 1: 35363, 3: 34082, 4: 44562, 5: 42116, 6: 42116, 7: 33888}
+[2026-11-19 05:15:48 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33673, 1: 35781, 3: 33574, 4: 44562, 5: 42116, 6: 42116, 7: 34610}
+[2026-11-19 05:20:50 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 34080, 4: 44562, 5: 42116, 6: 42116, 7: 34208}
+[2026-11-19 05:25:52 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33792, 4: 44562, 5: 42116, 6: 42116, 7: 33978}
+[2026-11-19 05:30:53 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 34006, 4: 44562, 5: 42116, 6: 42116, 7: 34258}
+[2026-11-19 05:35:55 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33652, 4: 44562, 5: 42116, 6: 42116, 7: 34008}
+[2026-11-19 05:41:00 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33992, 4: 44562, 5: 42116, 6: 42116, 7: 34160}
+[2026-11-19 05:46:02 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33431, 1: 35483, 3: 34002, 4: 44562, 5: 42116, 6: 42116, 7: 34066}
+[2026-11-19 05:51:03 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33471, 1: 35501, 3: 33626, 4: 44562, 5: 42116, 6: 42116, 7: 34110}
+[2026-11-19 05:56:05 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33526, 4: 44562, 5: 42116, 6: 42116, 7: 34322}
+[2026-11-19 06:01:06 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 34114, 4: 44562, 5: 42116, 6: 42116, 7: 34336}
+[2026-11-19 06:06:08 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 34004, 4: 44562, 5: 42116, 6: 42116, 7: 42812}
+[2026-11-19 06:11:09 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33868, 4: 44562, 5: 42116, 6: 42116, 7: 43624}
+[2026-11-19 06:16:11 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 34062, 4: 44562, 5: 42116, 6: 42116, 7: 43646}
+[2026-11-19 06:21:13 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 34178, 4: 44562, 5: 42116, 6: 42116, 7: 43646}
+[2026-11-19 06:26:14 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33924, 4: 44562, 5: 42116, 6: 42116, 7: 1}
+[2026-11-19 06:31:16 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 34002, 4: 44562, 5: 42116, 6: 42116, 7: 42300}
+[2026-11-19 06:36:17 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 33782, 4: 44562, 5: 42116, 6: 42116, 7: 42502}
+[2026-11-19 06:41:19 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 35875, 1: 37983, 3: 26054, 4: 44562, 5: 42116, 6: 42116, 7: 42502}
+[2026-11-19 06:46:21 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 36315, 1: 38423, 3: 34028, 4: 44562, 5: 42116, 6: 42116, 7: 43510}
+[2026-11-19 06:51:22 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 37413, 1: 39521, 3: 33558, 4: 44562, 5: 42116, 6: 42116, 7: 43640}
+[2026-11-19 06:56:24 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 37413, 1: 35281, 3: 34054, 4: 44562, 5: 42116, 6: 42116, 7: 43640}
+[2026-11-19 07:01:25 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[7] mem={0: 33373, 1: 35379, 3: 33842, 4: 44562, 5: 42116, 6: 42116, 7: 1}
+[2026-11-19 07:06:27 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33495, 1: 35721, 3: 34246, 4: 44562, 5: 42116, 6: 42116, 7: 42550}
+[2026-11-19 07:11:28 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33973, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 42814}
+[2026-11-19 07:16:30 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 1}
+[2026-11-19 07:21:32 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 43206}
+[2026-11-19 07:26:34 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33195, 1: 35303, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 43662}
+[2026-11-19 07:31:36 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 43662}
+[2026-11-19 07:36:38 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 43662}
+[2026-11-19 07:41:39 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 1}
+[2026-11-19 07:46:41 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33395, 1: 35503, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 24718}
+[2026-11-19 07:51:42 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33369, 1: 35477, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 42988}
+[2026-11-19 07:56:44 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33855, 1: 35963, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 42988}
+[2026-11-19 08:01:46 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[7] mem={0: 34271, 1: 36379, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 1}
+[2026-11-19 08:06:47 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 33513, 1: 35621, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 44562}
+[2026-11-19 08:11:49 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 44562}
+[2026-11-19 08:16:50 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 44562}
+[2026-11-19 08:21:52 UTC] WAIT   pending=['eval_e0t0_avg5', 'eval_e2t0_avg5'] occupied=[0, 1] confirmed_free=[] mem={0: 32388, 1: 34496, 3: 44586, 4: 44562, 5: 42116, 6: 42116, 7: 44562}
+[2026-11-19 08:22:52 UTC] ASSIGN job=eval_e0t0_avg5 kind=eval gpu=0 attempt=1 pid=2606422 log=eval_e0t0_avg5.1.log
+[2026-11-19 08:22:52 UTC] ASSIGN job=eval_e2t0_avg5 kind=eval gpu=1 attempt=1 pid=2606423 log=eval_e2t0_avg5.1.log
+[2026-11-19 08:24:52 UTC] DONE   job=eval_e0t0_avg5 rc=0
+[2026-11-19 08:32:55 UTC] DONE   job=eval_e2t0_avg5 rc=0
+[2026-11-19 08:33:56 UTC] ASSIGN job=avg4_e0t0 kind=other gpu=None attempt=1 pid=2642950 log=avg4_e0t0.1.log
+[2026-11-19 08:33:56 UTC] ASSIGN job=avg4_e2t0 kind=other gpu=None attempt=1 pid=2642951 log=avg4_e2t0.1.log
+[2026-11-19 08:34:56 UTC] DONE   job=avg4_e0t0 rc=0
+[2026-11-19 08:34:56 UTC] DONE   job=avg4_e2t0 rc=0
+[2026-11-19 08:34:56 UTC] ASSIGN job=eval_e0t0_avg4 kind=eval gpu=0 attempt=1 pid=2646875 log=eval_e0t0_avg4.1.log
+[2026-11-19 08:34:56 UTC] ASSIGN job=eval_e2t0_avg4 kind=eval gpu=1 attempt=1 pid=2646876 log=eval_e2t0_avg4.1.log
+[2026-11-19 08:36:57 UTC] DONE   job=eval_e0t0_avg4 rc=0
+[2026-11-19 08:39:58 UTC] ASSIGN job=eval_e0t3_s10973 kind=eval gpu=0 attempt=1 pid=2663323 log=eval_e0t3_s10973.1.log
+[2026-11-19 08:42:59 UTC] DONE   job=eval_e0t3_s10973 rc=0
+[2026-11-19 08:46:00 UTC] DONE   job=eval_e2t0_avg4 rc=0
+[2026-11-19 09:12:08 UTC] ASSIGN job=eval_e2t3_s10973 kind=eval gpu=1 attempt=1 pid=2768628 log=eval_e2t3_s10973.1.log
+[2026-11-19 09:22:11 UTC] DONE   job=eval_e2t3_s10973 rc=0
+[2026-11-19 09:22:12 UTC] ASSIGN job=report_t3_s10973 kind=other gpu=None attempt=1 pid=2801644 log=report_t3_s10973.1.log
+[2026-11-19 09:23:12 UTC] DONE   job=report_t3_s10973 rc=0
+[2026-11-19 12:29:10 UTC] ASSIGN job=eval_e0t3_s21947 kind=eval gpu=0 attempt=1 pid=3376790 log=eval_e0t3_s21947.1.log
+[2026-11-19 12:31:10 UTC] DONE   job=eval_e0t3_s21947 rc=0
+[2026-11-19 13:17:25 UTC] ASSIGN job=eval_e2t3_s21947 kind=eval gpu=1 attempt=1 pid=3535400 log=eval_e2t3_s21947.1.log
+[2026-11-19 13:28:29 UTC] DONE   job=eval_e2t3_s21947 rc=0
+[2026-11-19 13:28:29 UTC] ASSIGN job=report_t3_s21947 kind=other gpu=None attempt=1 pid=3571798 log=report_t3_s21947.1.log
+[2026-11-19 13:29:29 UTC] DONE   job=report_t3_s21947 rc=0

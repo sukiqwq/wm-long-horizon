@@ -1,0 +1,28 @@
+[2026-11-09 01:58:32,060][train][INFO] - Model saved dir: /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 01:58:32,330][train][INFO] - rank: 0  model_name: pusht/e0_dino/t0_onestep/1_r1000e10_pusht_f5_h3_p1
+[2026-11-09 01:58:32,331][train][INFO] - device: cuda   model_name: pusht/e0_dino/t0_onestep/1_r1000e10_pusht_f5_h3_p1
+[2026-11-09 01:58:33,799][train][INFO] - Loading dataset from /home/rl12687/wm-long-horizon/data/pusht_noise ...
+[2026-11-09 01:58:35,042][train][INFO] - dataloader batch size: 32
+[2026-11-09 01:58:35,046][train][INFO] - Train encoder, predictor, decoder:            False            True            True
+[2026-11-09 01:58:35,184][dinov2][INFO] - using MLP layer as FFN
+[2026-11-09 01:58:40,156][train][INFO] - objective: t0_onestep (training window = 3 + 1 frames)
+[2026-11-09 03:04:11,381][train][INFO] - Epoch 1  Training loss: 0.6154                  Validation loss: 0.1753
+[2026-11-09 03:04:13,379][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 04:08:54,209][train][INFO] - Epoch 2  Training loss: 0.0904                  Validation loss: 0.1525
+[2026-11-09 04:08:56,121][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 05:06:40,064][train][INFO] - Epoch 3  Training loss: 0.0760                  Validation loss: 0.1489
+[2026-11-09 05:06:42,008][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 06:04:36,787][train][INFO] - Epoch 4  Training loss: 0.0692                  Validation loss: 0.1459
+[2026-11-09 06:04:38,701][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 07:05:30,578][train][INFO] - Epoch 5  Training loss: 0.0683                  Validation loss: 0.1456
+[2026-11-09 07:05:33,995][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 08:03:31,340][train][INFO] - Epoch 6  Training loss: 0.0631                  Validation loss: 0.1434
+[2026-11-09 08:03:33,648][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 09:01:08,563][train][INFO] - Epoch 7  Training loss: 0.0598                  Validation loss: 0.1426
+[2026-11-09 09:01:10,435][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 10:07:55,631][train][INFO] - Epoch 8  Training loss: 0.0573                  Validation loss: 0.1399
+[2026-11-09 10:07:57,591][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 11:04:42,629][train][INFO] - Epoch 9  Training loss: 0.0553                  Validation loss: 0.1385
+[2026-11-09 11:04:44,840][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10
+[2026-11-09 12:01:02,962][train][INFO] - Epoch 10  Training loss: 0.0536                  Validation loss: 0.1375
+[2026-11-09 12:01:05,033][train][INFO] - Saved model to /home/rl12687/wm-long-horizon/outputs/pusht/e0_dino/t0_onestep/1_r1000e10

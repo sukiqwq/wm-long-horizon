@@ -1,0 +1,93 @@
+{
+ "run_dir": "data/checkpoints/dino_wm/outputs/pusht",
+ "epoch": "latest",
+ "levels": [
+  100,
+  200,
+  400,
+  800,
+  1600
+ ],
+ "curve": {
+  "100": {
+   "n_traj": 100,
+   "n_frames": 2529,
+   "val10_pos_err": 6.893995761871338,
+   "heldout_pos_err": 6.7908220291137695,
+   "heldout_pos_err_median": 6.253482341766357,
+   "valid_pos_err": 6.866191387176514,
+   "valid_pos_err_median": 6.619202613830566,
+   "heldout_angle_err": 0.11750200390815735,
+   "valid_angle_err": 0.1256018877029419
+  },
+  "200": {
+   "n_traj": 200,
+   "n_frames": 5117,
+   "val10_pos_err": 5.265878200531006,
+   "heldout_pos_err": 5.2569050788879395,
+   "heldout_pos_err_median": 4.747808456420898,
+   "valid_pos_err": 5.3807291984558105,
+   "valid_pos_err_median": 4.923677444458008,
+   "heldout_angle_err": 0.06666288524866104,
+   "valid_angle_err": 0.06913162767887115
+  },
+  "400": {
+   "n_traj": 400,
+   "n_frames": 10194,
+   "val10_pos_err": 4.948063850402832,
+   "heldout_pos_err": 4.881675720214844,
+   "heldout_pos_err_median": 4.460133075714111,
+   "valid_pos_err": 5.076010704040527,
+   "valid_pos_err_median": 4.7023091316223145,
+   "heldout_angle_err": 0.04456609860062599,
+   "valid_angle_err": 0.04528496786952019
+  },
+  "800": {
+   "n_traj": 800,
+   "n_frames": 20520,
+   "val10_pos_err": 3.3428101539611816,
+   "heldout_pos_err": 3.793093204498291,
+   "heldout_pos_err_median": 3.4342174530029297,
+   "valid_pos_err": 3.8382678031921387,
+   "valid_pos_err_median": 3.3813138008117676,
+   "heldout_angle_err": 0.02962493523955345,
+   "valid_angle_err": 0.030932003632187843
+  },
+  "1600": {
+   "n_traj": 1600,
+   "n_frames": 41119,
+   "val10_pos_err": 3.5188097953796387,
+   "heldout_pos_err": 2.9781572818756104,
+   "heldout_pos_err_median": 2.6889524459838867,
+   "valid_pos_err": 2.9372479915618896,
+   "valid_pos_err_median": 2.69425368309021,
+   "heldout_angle_err": 0.022639965638518333,
+   "valid_angle_err": 0.021998398005962372
+  }
+ },
+ "n_star": 1600,
+ "plateau_px": 0.3,
+ "heldout_scenes": [
+  2,
+  7,
+  12,
+  30,
+  45,
+  52,
+  85,
+  89,
+  99,
+  103,
+  106,
+  108,
+  114,
+  115,
+  132,
+  141,
+  142,
+  161,
+  172,
+  174
+ ],
+ "seconds": 771.6
+}

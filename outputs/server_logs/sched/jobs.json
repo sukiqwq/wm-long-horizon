@@ -1,0 +1,1137 @@
+[
+ {
+  "id": "resume_A",
+  "kind": "train",
+  "mem_gib": 34,
+  "resume": false,
+  "cmd": "python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_full33k training.seed=0 tag=_resume_test_a training.max_steps=200 training.save_at_steps=[100,200] training.dump_batch_hashes=200 env.num_workers=8",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_resume_test_a/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "resume_B",
+  "kind": "train",
+  "mem_gib": 34,
+  "resume": false,
+  "after": [
+   "resume_A"
+  ],
+  "cmd": "mkdir -p outputs/pusht/e0_dino/t0_onestep/0_resume_test_b/checkpoints && cp outputs/pusht/e0_dino/t0_onestep/0_resume_test_a/checkpoints/model_step100.pth outputs/pusht/e0_dino/t0_onestep/0_resume_test_b/checkpoints/model_latest.pth && python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_full33k training.seed=0 tag=_resume_test_b training.max_steps=200 training.save_at_steps=[200] training.dump_batch_hashes=100 env.num_workers=8",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_resume_test_b/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "probe_curve_e0",
+  "kind": "probe",
+  "mem_gib": 12,
+  "resume": false,
+  "cmd": "python -m rswm.eval.probe_curve --run_dir data/checkpoints/dino_wm/outputs/pusht --epoch latest --out outputs/probes/curve_e0 --write_setting configs/eval_sets/probe_setting.json",
+  "success_file": "configs/eval_sets/probe_setting.json"
+ },
+ {
+  "id": "train_e0",
+  "kind": "train",
+  "mem_gib": 34,
+  "resume": true,
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step32920.pth",
+  "cmd": "python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_full33k training.seed=0"
+ },
+ {
+  "id": "train_e2",
+  "kind": "train",
+  "mem_gib": 36,
+  "resume": true,
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step32920.pth",
+  "cmd": "python -m rswm.train env=pusht objective=t0_onestep encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full33k training.seed=0"
+ },
+ {
+  "id": "probe_curve_e2_s10973",
+  "kind": "probe",
+  "mem_gib": 12,
+  "affinity": "train_e2",
+  "after": [
+   "probe_curve_e0"
+  ],
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step10973.pth",
+  "cmd": "python -m rswm.eval.probe_curve --run_dir outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k --epoch step10973 --out outputs/probes/curve_e2_step10973",
+  "success_file": "outputs/probes/curve_e2_step10973/curve.json"
+ },
+ {
+  "id": "probe_decide",
+  "kind": "other",
+  "mem_gib": 1,
+  "after": [
+   "probe_curve_e2_s10973"
+  ],
+  "cmd": "python -m rswm.eval.probe_decide --e0 outputs/probes/curve_e0/curve.json --e2 outputs/probes/curve_e2_step10973/curve.json",
+  "success_file": "configs/eval_sets/probe_decision.json",
+  "cpu": true
+ },
+ {
+  "id": "eval_e0_s10973",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0",
+  "after": [
+   "probe_decide"
+  ],
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step10973.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step10973",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step10973/metrics.json"
+ },
+ {
+  "id": "eval_e0_s21947",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0",
+  "after": [
+   "probe_decide"
+  ],
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step21947.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step21947",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step21947/metrics.json"
+ },
+ {
+  "id": "eval_e0_s32920",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0",
+  "after": [
+   "probe_decide"
+  ],
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step32920.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step32920",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step32920/metrics.json"
+ },
+ {
+  "id": "eval_e2_s10973",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2",
+  "after": [
+   "probe_decide"
+  ],
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step10973.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step10973",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step10973/metrics.json"
+ },
+ {
+  "id": "eval_e2_s21947",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2",
+  "after": [
+   "probe_decide"
+  ],
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step21947.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step21947",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step21947/metrics.json"
+ },
+ {
+  "id": "eval_e2_s32920",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2",
+  "after": [
+   "probe_decide"
+  ],
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step32920.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step32920",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step32920/metrics.json"
+ },
+ {
+  "id": "eval_authors_nstar",
+  "kind": "eval",
+  "mem_gib": 10,
+  "after": [
+   "probe_decide"
+  ],
+  "cmd": "scripts/server/e0e2_chain.sh eval data/checkpoints/dino_wm/outputs/pusht e0 latest",
+  "affinity": "train_e0"
+ },
+ {
+  "id": "report_final",
+  "kind": "other",
+  "mem_gib": 2,
+  "after": [
+   "eval_e0_s32920",
+   "eval_e2_s32920",
+   "eval_authors_nstar2"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step32920 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step32920 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest && python -m rswm.eval.motion_analysis --out outputs/figures/e0_vs_e2 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step32920 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step32920 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest",
+  "cpu": true
+ },
+ {
+  "id": "report_s10973",
+  "kind": "other",
+  "mem_gib": 2,
+  "after": [
+   "eval_e0_s10973",
+   "eval_e2_s10973"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step10973 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step10973 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step10973 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest",
+  "cpu": true
+ },
+ {
+  "id": "report_s21947",
+  "kind": "other",
+  "mem_gib": 2,
+  "after": [
+   "eval_e0_s21947",
+   "eval_e2_s21947"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step21947 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step21947 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step21947 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest",
+  "cpu": true
+ },
+ {
+  "id": "eval_authors_nstar2",
+  "kind": "eval",
+  "mem_gib": 10,
+  "after": [
+   "eval_e0_s10973"
+  ],
+  "cmd": "scripts/server/e0e2_chain.sh eval data/checkpoints/dino_wm/outputs/pusht e0 latest",
+  "affinity": "train_e0"
+ },
+ {
+  "id": "eval_old_s0",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_r1000e10 e0 latest",
+  "kind": "eval",
+  "mem_gib": 10,
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_r1000e10/eval/valid_slide10_h20_latest/metrics.json"
+ },
+ {
+  "id": "eval_old_s1",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/1_r1000e10 e0 latest",
+  "kind": "eval",
+  "mem_gib": 10,
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/1_r1000e10/eval/valid_slide10_h20_latest/metrics.json"
+ },
+ {
+  "id": "eval_old_s2",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/2_r1000e10 e0 latest",
+  "kind": "eval",
+  "mem_gib": 10,
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/2_r1000e10/eval/valid_slide10_h20_latest/metrics.json"
+ },
+ {
+  "id": "rt_a2",
+  "kind": "train",
+  "mem_gib": 30,
+  "cmd": "python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_full33k training.seed=0 tag=_resume_test_a2 training.max_steps=200 'training.save_at_steps=[100,200]' training.dump_batch_hashes=200",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_resume_test_a2/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "rt_a3",
+  "kind": "train",
+  "mem_gib": 30,
+  "cmd": "python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_full33k training.seed=0 tag=_resume_test_a3 training.max_steps=200 'training.save_at_steps=[100,200]' training.dump_batch_hashes=200",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_resume_test_a3/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "rt_b2",
+  "kind": "train",
+  "mem_gib": 30,
+  "after": [
+   "rt_a2"
+  ],
+  "cmd": "mkdir -p outputs/pusht/e0_dino/t0_onestep/0_resume_test_b2/checkpoints && cp outputs/pusht/e0_dino/t0_onestep/0_resume_test_a2/checkpoints/model_step100.pth outputs/pusht/e0_dino/t0_onestep/0_resume_test_b2/checkpoints/model_latest.pth && python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_full33k training.seed=0 tag=_resume_test_b2 training.max_steps=200 'training.save_at_steps=[200]' training.dump_batch_hashes=100",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_resume_test_b2/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "train_e0_ep1",
+  "kind": "train",
+  "mem_gib": 34,
+  "resume": true,
+  "cmd": "cp -n outputs/pusht/e0_dino/t0_onestep/0_full33k/hydra.yaml outputs/pusht/e0_dino/t0_onestep/0_full33k/hydra_33k.yaml; cp -n outputs/pusht/e0_dino/t0_onestep/0_full33k/batch_hashes_from0.json outputs/pusht/e0_dino/t0_onestep/0_full33k/batch_hashes_from0_33k.json; python -m rswm.train env=pusht objective=t0_onestep experiment=pusht_full33k training.seed=0 training.max_steps=61929 'training.save_at_steps=[36220,39520,42820,46120,49420,52720,56020,59320,61929]'",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step61929.pth"
+ },
+ {
+  "id": "train_e2_ep1",
+  "kind": "train",
+  "mem_gib": 34,
+  "resume": true,
+  "cmd": "cp -n outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/hydra.yaml outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/hydra_33k.yaml; cp -n outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/batch_hashes_from0.json outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/batch_hashes_from0_33k.json; python -m rswm.train env=pusht objective=t0_onestep encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full33k training.seed=0 training.max_steps=61929 'training.save_at_steps=[36220,39520,42820,46120,49420,52720,56020,59320,61929]'",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step61929.pth"
+ },
+ {
+  "id": "eval_e0_s36220",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step36220.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step36220",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step36220/metrics.json"
+ },
+ {
+  "id": "eval_e2_s36220",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step36220.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step36220",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step36220/metrics.json"
+ },
+ {
+  "id": "report_s36220",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s36220",
+   "eval_e2_s36220"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step36220 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step36220 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step36220 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0_s39520",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step39520.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step39520",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step39520/metrics.json"
+ },
+ {
+  "id": "eval_e2_s39520",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step39520.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step39520",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step39520/metrics.json"
+ },
+ {
+  "id": "report_s39520",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s39520",
+   "eval_e2_s39520"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step39520 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step39520 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step39520 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0_s42820",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step42820.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step42820",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step42820/metrics.json"
+ },
+ {
+  "id": "eval_e2_s42820",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step42820.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step42820",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step42820/metrics.json"
+ },
+ {
+  "id": "report_s42820",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s42820",
+   "eval_e2_s42820"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step42820 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step42820 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step42820 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0_s46120",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step46120.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step46120",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step46120/metrics.json"
+ },
+ {
+  "id": "eval_e2_s46120",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step46120.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step46120",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step46120/metrics.json"
+ },
+ {
+  "id": "report_s46120",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s46120",
+   "eval_e2_s46120"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step46120 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step46120 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step46120 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0_s49420",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step49420.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step49420",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step49420/metrics.json"
+ },
+ {
+  "id": "eval_e2_s49420",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step49420.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step49420",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step49420/metrics.json"
+ },
+ {
+  "id": "report_s49420",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s49420",
+   "eval_e2_s49420"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step49420 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step49420 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step49420 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0_s52720",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step52720.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step52720",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step52720/metrics.json"
+ },
+ {
+  "id": "eval_e2_s52720",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step52720.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step52720",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step52720/metrics.json"
+ },
+ {
+  "id": "report_s52720",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s52720",
+   "eval_e2_s52720"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step52720 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step52720 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step52720 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0_s56020",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step56020.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step56020",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step56020/metrics.json"
+ },
+ {
+  "id": "eval_e2_s56020",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step56020.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step56020",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step56020/metrics.json"
+ },
+ {
+  "id": "report_s56020",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s56020",
+   "eval_e2_s56020"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step56020 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step56020 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step56020 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0_s59320",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step59320.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step59320",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step59320/metrics.json"
+ },
+ {
+  "id": "eval_e2_s59320",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step59320.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step59320",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step59320/metrics.json"
+ },
+ {
+  "id": "report_s59320",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s59320",
+   "eval_e2_s59320"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step59320 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step59320 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step59320 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0_s61929",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "wait_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_step61929.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 step61929",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step61929/metrics.json"
+ },
+ {
+  "id": "eval_e2_s61929",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/checkpoints/model_step61929.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 step61929",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step61929/metrics.json"
+ },
+ {
+  "id": "report_s61929",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s61929",
+   "eval_e2_s61929"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0_vs_e2/step61929 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step61929 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step61929 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "valloss_e0",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0_ep1",
+  "after": [
+   "train_e0_ep1"
+  ],
+  "cmd": "python -m rswm.eval.val_loss --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step10973,step21947,step32920,step36220,step39520,step42820,step46120,step49420,step52720,step56020,step59320,step61929",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/val_loss_step61929.json"
+ },
+ {
+  "id": "valloss_e2",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2_ep1",
+  "after": [
+   "train_e2_ep1"
+  ],
+  "cmd": "python -m rswm.eval.val_loss --run_dir outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k --ckpts step10973,step21947,step32920,step36220,step39520,step42820,step46120,step49420,step52720,step56020,step59320,step61929",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/val_loss_step61929.json"
+ },
+ {
+  "id": "motion_s61929",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0_s61929",
+   "eval_e2_s61929"
+  ],
+  "cmd": "python -m rswm.eval.motion_analysis --out outputs/figures/e0_vs_e2/step61929 E0=outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_step61929 E2=outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_step61929 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "report_steps",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "valloss_e0",
+   "valloss_e2",
+   "report_s36220",
+   "report_s39520",
+   "report_s42820",
+   "report_s46120",
+   "report_s49420",
+   "report_s52720",
+   "report_s56020",
+   "report_s59320",
+   "report_s61929"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_steps --e0 outputs/pusht/e0_dino/t0_onestep/0_full33k --e2 outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k --steps 10973,21947,32920,36220,39520,42820,46120,49420,52720,56020,59320,61929 --out outputs/figures/e0_vs_e2/steps"
+ },
+ {
+  "id": "smoke_e0t3",
+  "kind": "train",
+  "mem_gib": 30,
+  "cmd": "python -m rswm.train env=pusht objective=t3_perturb experiment=pusht_full1ep training.seed=0 tag=_full1ep_smoke training.max_steps=300 'training.save_at_steps=[100,200,300]' training.dump_batch_hashes=200",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep_smoke/checkpoints/model_step300.pth"
+ },
+ {
+  "id": "smoke_e2t3",
+  "kind": "train",
+  "mem_gib": 32,
+  "cmd": "python -m rswm.train env=pusht objective=t3_perturb encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full1ep training.seed=0 tag=_full1ep_smoke training.max_steps=300 'training.save_at_steps=[100,200,300]' training.dump_batch_hashes=200",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke/checkpoints/model_step300.pth"
+ },
+ {
+  "id": "rt_e0t3",
+  "kind": "train",
+  "mem_gib": 30,
+  "after": [
+   "smoke_e0t3"
+  ],
+  "cmd": "mkdir -p outputs/pusht/e0_dino/t3_perturb/0_full1ep_rt/checkpoints && cp outputs/pusht/e0_dino/t3_perturb/0_full1ep_smoke/checkpoints/model_step100.pth outputs/pusht/e0_dino/t3_perturb/0_full1ep_rt/checkpoints/model_latest.pth && python -m rswm.train env=pusht objective=t3_perturb experiment=pusht_full1ep training.seed=0 tag=_full1ep_rt training.max_steps=200 'training.save_at_steps=[200]' training.dump_batch_hashes=100",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep_rt/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "rt_e2t3",
+  "kind": "train",
+  "mem_gib": 32,
+  "after": [
+   "smoke_e2t3"
+  ],
+  "cmd": "mkdir -p outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints && cp outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke/checkpoints/model_step100.pth outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints/model_latest.pth && python -m rswm.train env=pusht objective=t3_perturb encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full1ep training.seed=0 tag=_full1ep_rt training.max_steps=200 'training.save_at_steps=[200]' training.dump_batch_hashes=100",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "smoke_e0t3_2",
+  "kind": "train",
+  "mem_gib": 30,
+  "cmd": "python -m rswm.train env=pusht objective=t3_perturb experiment=pusht_full1ep training.seed=0 tag=_full1ep_smoke training.max_steps=300 'training.save_at_steps=[100,200,300]' training.dump_batch_hashes=200",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep_smoke/checkpoints/model_step300.pth"
+ },
+ {
+  "id": "smoke_e2t3_2",
+  "kind": "train",
+  "mem_gib": 32,
+  "cmd": "python -m rswm.train env=pusht objective=t3_perturb encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full1ep training.seed=0 tag=_full1ep_smoke training.max_steps=300 'training.save_at_steps=[100,200,300]' training.dump_batch_hashes=200",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke/checkpoints/model_step300.pth"
+ },
+ {
+  "id": "rt_e0t3_2",
+  "kind": "train",
+  "mem_gib": 30,
+  "after": [
+   "smoke_e0t3_2"
+  ],
+  "cmd": "mkdir -p outputs/pusht/e0_dino/t3_perturb/0_full1ep_rt/checkpoints && cp outputs/pusht/e0_dino/t3_perturb/0_full1ep_smoke/checkpoints/model_step100.pth outputs/pusht/e0_dino/t3_perturb/0_full1ep_rt/checkpoints/model_latest.pth && python -m rswm.train env=pusht objective=t3_perturb experiment=pusht_full1ep training.seed=0 tag=_full1ep_rt training.max_steps=200 'training.save_at_steps=[200]' training.dump_batch_hashes=100",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep_rt/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "rt_e2t3_2",
+  "kind": "train",
+  "mem_gib": 32,
+  "after": [
+   "smoke_e2t3_2"
+  ],
+  "cmd": "mkdir -p outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints && cp outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke/checkpoints/model_step100.pth outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints/model_latest.pth && python -m rswm.train env=pusht objective=t3_perturb encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full1ep training.seed=0 tag=_full1ep_rt training.max_steps=200 'training.save_at_steps=[200]' training.dump_batch_hashes=100",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints/model_step200.pth"
+ },
+ {
+  "id": "train_e0t3",
+  "kind": "train",
+  "mem_gib": 34,
+  "resume": true,
+  "cmd": "python -m rswm.train env=pusht objective=t3_perturb experiment=pusht_full1ep training.seed=0",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step61929.pth"
+ },
+ {
+  "id": "train_e2t3",
+  "kind": "train",
+  "mem_gib": 34,
+  "resume": true,
+  "cmd": "python -m rswm.train env=pusht objective=t3_perturb encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full1ep training.seed=0",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step61929.pth"
+ },
+ {
+  "id": "eval_e0t3_s10973",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step10973.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step10973",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step10973/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s10973",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step10973.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step10973",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step10973/metrics.json"
+ },
+ {
+  "id": "report_t3_s10973",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s10973",
+   "eval_e2t3_s10973"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step10973 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step10973 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step10973 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s21947",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step21947.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step21947",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step21947/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s21947",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step21947.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step21947",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step21947/metrics.json"
+ },
+ {
+  "id": "report_t3_s21947",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s21947",
+   "eval_e2t3_s21947"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step21947 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step21947 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step21947 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s32920",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step32920.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step32920",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step32920/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s32920",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step32920.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step32920",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step32920/metrics.json"
+ },
+ {
+  "id": "report_t3_s32920",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s32920",
+   "eval_e2t3_s32920"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step32920 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step32920 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step32920 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s36220",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step36220.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step36220",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step36220/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s36220",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step36220.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step36220",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step36220/metrics.json"
+ },
+ {
+  "id": "report_t3_s36220",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s36220",
+   "eval_e2t3_s36220"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step36220 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step36220 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step36220 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s39520",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step39520.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step39520",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step39520/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s39520",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step39520.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step39520",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step39520/metrics.json"
+ },
+ {
+  "id": "report_t3_s39520",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s39520",
+   "eval_e2t3_s39520"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step39520 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step39520 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step39520 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s42820",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step42820.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step42820",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step42820/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s42820",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step42820.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step42820",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step42820/metrics.json"
+ },
+ {
+  "id": "report_t3_s42820",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s42820",
+   "eval_e2t3_s42820"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step42820 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step42820 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step42820 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s46120",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step46120.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step46120",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step46120/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s46120",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step46120.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step46120",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step46120/metrics.json"
+ },
+ {
+  "id": "report_t3_s46120",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s46120",
+   "eval_e2t3_s46120"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step46120 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step46120 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step46120 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s49420",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step49420.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step49420",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step49420/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s49420",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step49420.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step49420",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step49420/metrics.json"
+ },
+ {
+  "id": "report_t3_s49420",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s49420",
+   "eval_e2t3_s49420"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step49420 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step49420 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step49420 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s52720",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step52720.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step52720",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step52720/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s52720",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step52720.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step52720",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step52720/metrics.json"
+ },
+ {
+  "id": "report_t3_s52720",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s52720",
+   "eval_e2t3_s52720"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step52720 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step52720 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step52720 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s56020",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step56020.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step56020",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step56020/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s56020",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step56020.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step56020",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step56020/metrics.json"
+ },
+ {
+  "id": "report_t3_s56020",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s56020",
+   "eval_e2t3_s56020"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step56020 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step56020 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step56020 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s59320",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step59320.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step59320",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step59320/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s59320",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step59320.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step59320",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step59320/metrics.json"
+ },
+ {
+  "id": "report_t3_s59320",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s59320",
+   "eval_e2t3_s59320"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step59320 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step59320 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step59320 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "eval_e0t3_s61929",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "wait_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_step61929.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 step61929",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step61929/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_s61929",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "wait_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/checkpoints/model_step61929.pth",
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 step61929",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step61929/metrics.json"
+ },
+ {
+  "id": "report_t3_s61929",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "eval_e0t3_s61929",
+   "eval_e2t3_s61929"
+  ],
+  "cmd": "python -m rswm.eval.e0e2_report --out outputs/figures/e0e2_t3/step61929 E0=outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_step61929 E2=outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_step61929 authors=data/checkpoints/dino_wm/outputs/pusht/eval/valid_slide10_h20_latest"
+ },
+ {
+  "id": "valloss_e0t3",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "after": [
+   "train_e0t3"
+  ],
+  "cmd": "python -m rswm.eval.val_loss --run_dir outputs/pusht/e0_dino/t3_perturb/0_full1ep --ckpts step10973,step21947,step32920,step36220,step39520,step42820,step46120,step49420,step52720,step56020,step59320,step61929",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/val_loss_step61929.json"
+ },
+ {
+  "id": "valloss_e2t3",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "after": [
+   "train_e2t3"
+  ],
+  "cmd": "python -m rswm.eval.val_loss --run_dir outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep --ckpts step10973,step21947,step32920,step36220,step39520,step42820,step46120,step49420,step52720,step56020,step59320,step61929",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/val_loss_step61929.json"
+ },
+ {
+  "id": "avg_e0t0",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "cmd": "python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step49420,step52720,step56020,step59320,step61929 --name avg5"
+ },
+ {
+  "id": "eval_e0t0_avg5",
+  "kind": "eval",
+  "mem_gib": 10,
+  "after": [
+   "avg_e0t0"
+  ],
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avg5",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avg5/metrics.json",
+  "affinity": "train_e0t3"
+ },
+ {
+  "id": "avg_e2t0",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "cmd": "python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k --ckpts step49420,step52720,step56020,step59320,step61929 --name avg5"
+ },
+ {
+  "id": "eval_e2t0_avg5",
+  "kind": "eval",
+  "mem_gib": 10,
+  "after": [
+   "avg_e2t0"
+  ],
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 avg5",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_avg5/metrics.json",
+  "affinity": "train_e2t3"
+ },
+ {
+  "id": "avg_e0t3",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "train_e0t3"
+  ],
+  "cmd": "python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t3_perturb/0_full1ep --ckpts step49420,step52720,step56020,step59320,step61929 --name avg5"
+ },
+ {
+  "id": "eval_e0t3_avg5",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "after": [
+   "avg_e0t3"
+  ],
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 avg5",
+  "success_file": "outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_avg5/metrics.json"
+ },
+ {
+  "id": "avg_e2t3",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "after": [
+   "train_e2t3"
+  ],
+  "cmd": "python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep --ckpts step49420,step52720,step56020,step59320,step61929 --name avg5"
+ },
+ {
+  "id": "eval_e2t3_avg5",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "after": [
+   "avg_e2t3"
+  ],
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 avg5",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep/eval/valid_slide10_h20_avg5/metrics.json"
+ },
+ {
+  "id": "avg4_e0t0",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "cmd": "python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step49420,step52720,step56020,step59320 --name avg4"
+ },
+ {
+  "id": "eval_e0t0_avg4",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e0t3",
+  "after": [
+   "avg4_e0t0"
+  ],
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avg4",
+  "success_file": "outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avg4/metrics.json"
+ },
+ {
+  "id": "avg4_e2t0",
+  "kind": "other",
+  "mem_gib": 2,
+  "cpu": true,
+  "cmd": "python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k --ckpts step49420,step52720,step56020,step59320 --name avg4"
+ },
+ {
+  "id": "eval_e2t0_avg4",
+  "kind": "eval",
+  "mem_gib": 10,
+  "affinity": "train_e2t3",
+  "after": [
+   "avg4_e2t0"
+  ],
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 avg4",
+  "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_avg4/metrics.json"
+ }
+]
