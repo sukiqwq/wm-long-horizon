@@ -875,3 +875,15 @@ from — wrote into a `checkpoints/` dir that did not exist yet; fixed (`os.make
 - Queued behind them: eval_e{0,2}t3_s<N> + report_t3_s<N> per checkpoint (E0+T3 reuses `probes/pusht_e0_n1600`; E2+T3 fits a probe
   per checkpoint with the shared n* setting), valloss_e{0,2}t3, avg_e{0,2}t3 + eval_*_avg5; the T0 cells' avg5 checkpoints were
   built at 03:56 UTC (`checkpoints/model_avg5.pth`, new files) and their evals wait for a GPU slot behind the trainings.
+
+## 2026-11-19 08:40 UTC — interim: weight-averaged checkpoints of the T0 cells (avg5 = mean of 49 420 … 61 929; evaluated on valid)
+- **E0+T0 avg5**: position error h1 / h5 / h10 / h20 = 3.3 [3.0, 3.6] / 6.7 [5.8, 7.8] / 12.9 [9.7, 16.8] / 26.7 [17.5, 38.6] px — better than
+  every single checkpoint (h10 19–39 px across the 12) and at or below the authors' 100-epoch model (14.6 / 28.0). The checkpoint-to-
+  checkpoint swings of the frozen-encoder model are therefore largely weight-space noise that averaging removes.
+- **E2+T0 avg5**: 8.6 / 26.0 / 45.5 [36.8, 54.5] / 78.8 px, relative residual of the averaged encoder 0.52 (single checkpoints 0.04–0.20),
+  probe floor 2.53 px. Averaging a trainable encoder together with the predictor trained on each checkpoint's features does not give a
+  usable model: the averaged bypass produces features far from any of the five feature spaces the (averaged) predictor saw, even
+  though they remain linearly decodable. Δ(E2T0 − E0T0) on avg5 = +32.6 px [+24.6, +41.1] at h10 is thus not a fair comparison of the
+  encoders; it is reported as pre-registered but interpreted as "weight averaging is not applicable to E2 as defined".
+- Supplementary diagnostic queued (not pre-registered): avg4 = mean of 49 420 … 59 320 (excluding the step-61 929 spike state) for both
+  T0 cells, to see how much of the E2 failure is the spike checkpoint.
