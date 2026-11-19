@@ -52,3 +52,9 @@ every `log_every_steps`. Companion change in our E2 encoder (`rswm/models/e2_din
 linear is created under `torch.random.fork_rng`, so constructing E2 consumes no global RNG and predictor / decoder initial
 weights are bit-identical between E0 and E2 for the same seed. Upstream `run()` still calls `val()` + `save_ckpt()`
 (`model_1.pth`) after the truncated epoch; `training.epochs` must be 1.
+- 2026-11-19 (2×2, E0/E2 × T0/T3 at one epoch): step checkpoints now also carry the RNG states (`ckpt["rng"]`: torch CPU, all CUDA
+  devices, numpy, python `random`), captured AFTER the checkpoint monitor so that they are the states the next training step uses;
+  `load_ckpt` keeps them and `_train_objective` restores them right before the first resumed batch (after the DataLoader iterator
+  has drawn its worker base seed). With this, dropout masks and the T3 input noise (`torch.randn_like`, CUDA RNG) continue
+  bitwise-identically after a resume; verified by "200 straight vs 100 + 100" with bitwise-equal predictor weights (experiments.md
+  2026-11-19). Checkpoints written before this change (the T0 pair) have no `rng` key and resume with fresh RNG streams.

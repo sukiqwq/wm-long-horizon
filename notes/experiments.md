@@ -817,3 +817,50 @@ optimisation is less stable (14 loss spikes vs none for E0) and its representati
 0.04–0.05). The frozen encoder is thus the better default; any benefit of a trainable bypass would require stabilising its training
 (lower lr or gradient clipping on the bypass, averaging checkpoints) and more than one seed. Both of our one-epoch models remain
 behind the authors' 100-epoch checkpoint (h10 19.0 / 25.5 vs 14.6 px).
+
+## 2026-11-19 03:30 UTC — 2×2 second half (E0+T3, E2+T3, one epoch, seed 0): pre-registered analysis plan (written BEFORE launch)
+Setting (fixed): `objective=t3_perturb` (noise_std 0.1 relative, noise_on visual_proprio, `configs/objective/t3_perturb.yaml`, no sweep);
+E0+T3 `encoder=e0_dino`; E2+T3 `encoder=e2_dino_ctrl encoder.rho=0.1`; `experiment=pusht_full1ep` (whole train split, data_seed 1234 →
+permutation sha1 5448f5df757f7fba, batch 32, 61 929 steps = one epoch, last batch 25 slices kept, checkpoints on the same 12-step grid as
+the T0 pair: 10 973 / 21 947 / 32 920 / 36 220 / 39 520 / 42 820 / 46 120 / 49 420 / 52 720 / 56 020 / 59 320 / 61 929); constant learning
+rates; run dirs `outputs/pusht/{e0_dino,e2_dino_ctrl}/t3_perturb/0_full1ep`. Both runs use the rswm loop (patches.md #10).
+Validation loss: `t3_perturb.compute_loss(train=False)` sets noise_std to 0, i.e. the clean one-step loss with the same
+`emb_loss_components` + `decoder_losses` as T0 — the trainer's "Validation loss" and `rswm.eval.val_loss` are the same quantity for
+all four cells.
+- **Primary metric**: mean over the LAST FIVE checkpoints (49 420 / 52 720 / 56 020 / 59 320 / 61 929) of the valid h10 probe position
+  error (sliding starts stride 10, scene means). CI: two-level bootstrap — resample the 21 scenes and the 5 checkpoints simultaneously,
+  10 000 draws. h5 and h20 (14 scenes) are secondary. Earlier checkpoints are reported as training dynamics only.
+- **Contrasts**, paired by scene and by checkpoint, each with point estimate and two-level bootstrap CI:
+  (a) T3 − T0 | E0; (b) T3 − T0 | E2; (c) E2 − E0 | T3; (d) interaction = (E2+T3 − E2+T0) − (E0+T3 − E0+T0).
+- **Secondary metrics** (same aggregation): latent MSE / copy-last ratio (no probe), action sensitivity (foreign-scene actions), E2
+  relative residual and between-frame latent variance (checkpoint monitors), number of training-loss spikes (100-step log value
+  > 2 × the median of the previous 20 entries; E2+T0 14 by the 1.3× criterion used earlier / 12 by this one, E0+T0 0) and whether
+  E2+T3's spikes fall on the same batches as E2+T0's (identical batch sequence).
+- **Weight-averaged variant**: per cell, arithmetic mean of the weights of the last five checkpoints (predictor, decoder, action /
+  proprio encoders; E2 also the bypass), saved as `checkpoints/model_avg5.pth` (new file, nothing overwritten); E2 cells get a freshly
+  fitted n* = 1600 probe on the averaged encoder; evaluated on valid with the same pipeline and reported next to the 5-checkpoint mean.
+- Probes: E0 cells reuse `probes/pusht_e0_n1600`; E2+T3 fits one probe per checkpoint with the same `probe_setting.json` (same 1600
+  trajectories, same hyper-parameters) as E2+T0.
+- Report: 2×2 table (5-checkpoint means h1 / h5 / h10 / h20 with n_scenes; contrasts (a)–(d)); h10 curves of all four cells over the 12
+  checkpoints, Δ curves (a), (b) and the interaction over steps; E2+T3 residual / variance / spikes vs E2+T0; one-step validation loss
+  curves of the four cells; RQ2 / RQ3 answer drafts (≤ 5 sentences each). Single seed throughout.
+
+## 2026-11-19 03:55 UTC — 2×2 second half, step 1: pre-launch checks of E0+T3 / E2+T3 (smoke 300 steps + resume test; all passed)
+Jobs smoke_e0t3_2 / smoke_e2t3_2 (GPUs 0 / 1, 03:37–03:47 UTC, `experiment=pusht_full1ep tag=_full1ep_smoke max_steps=300`) and
+rt_e0t3_2 / rt_e2t3_2 (each smoke's step-100 checkpoint copied into `0_full1ep_rt`, resumed to 200). A first attempt (03:28) failed at
+step 100 because the checkpoint monitor — now run BEFORE the save so that the saved RNG states are the ones training continues
+from — wrote into a `checkpoints/` dir that did not exist yet; fixed (`os.makedirs`), the failed dirs kept as `*_smoke_failed1_monitor_dir`.
+1. **Permutation / batches**: both T3 smokes re-permute with data_seed 1234 → sha1 5448f5df757f7fba; the first 50 batches have slice AND
+   state-tensor hashes identical to E0+T0 / E2+T0 (`batch_hashes_from0_33k.json`), 50/50 each. T3's noise (`torch.randn_like` on the
+   latents, CUDA RNG) touches neither the dataset nor the loader order.
+2. **Initial weights**: init hashes of predictor / decoder / action / proprio encoders identical to the T0 pair's (E0+T3 = E0+T0;
+   E2+T3 = E2+T0 incl. the E2 encoder with its bypass).
+3. **RNG states in checkpoints + bitwise resume** (patches.md #10 addendum): step checkpoints carry torch / CUDA / numpy / python RNG
+   states; after the resume the log shows "RNG states … restored"; batches 100–199 of the resumed runs have the smoke runs' hashes;
+   at step 200 the predictor, action / proprio encoders and (E2) the encoder are **bitwise identical** to the straight run's for both
+   E0+T3 and E2+T3 (max |diff| 0). The VQ-VAE decoder differs by ≤ 3e-2 as in every earlier test (non-deterministic kernels; its loss is
+   on detached latents and never reaches the predictor; two straight runs differ by the same amount).
+4. **Throughput**: E0+T3 1.26 s/it, 26.4 GiB; E2+T3 1.34 s/it, 28.5 GiB → 61 929 steps ≈ 21.7 h / 23.1 h (+ ≈ 1 h of same-GPU evals).
+5. **Validation loss**: `t3_perturb.compute_loss(train=False)` uses noise_std = 0 → the clean one-step loss with the same
+   `emb_loss_components` + `decoder_losses` as T0; the trainer's "Validation loss" and `rswm.eval.val_loss` are therefore the same
+   quantity in all four cells (also recorded in the pre-registration above).

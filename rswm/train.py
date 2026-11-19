@@ -12,6 +12,7 @@ open-loop rollout validation) is upstream's. Deviations are listed in notes/dino
 import hashlib
 import json
 import os
+import random
 import time
 
 import hydra
@@ -69,7 +70,9 @@ def _trainer_cls():
             for k, v in ckpt.items():
                 self.__dict__[k] = v
             self.global_step = int(ckpt.get("global_step", 0))
-            log.info(f"resume: loaded {filename} (epoch {ckpt.get('epoch')}, global_step {self.global_step})")
+            self._saved_rng = ckpt.get("rng")  # RNG states captured at the save (restored right before the first resumed step)
+            log.info(f"resume: loaded {filename} (epoch {ckpt.get('epoch')}, global_step {self.global_step}"
+                     + ("; RNG states present" if self._saved_rng else "; no RNG states in this checkpoint") + ")")
 
         def _restore_optimizers(self):
             for k, m_saved in (getattr(self, "_saved_small", None) or {}).items():
@@ -142,10 +145,31 @@ def _trainer_cls():
                     v = v.optimizer
                 ckpt[k] = self.accelerator.unwrap_model(v) if hasattr(v, "module") else v
             ckpt["global_step"] = self.global_step
+            ckpt["rng"] = self._rng_states()  # dropout masks / T3 noise continue bitwise-identically after a resume
             for nm in names:  # atomic: a crash during the save must not leave a truncated model_latest.pth (resume would fail)
                 torch.save(ckpt, f"checkpoints/{nm}.tmp")
                 os.replace(f"checkpoints/{nm}.tmp", f"checkpoints/{nm}")
             log.info(f"Saved checkpoint at step {self.global_step}: {os.getcwd()}/checkpoints/{names[-1]}")
+
+        @staticmethod
+        def _rng_states():
+            return {"torch": torch.get_rng_state(), "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else [],
+                    "numpy": np.random.get_state(), "python": random.getstate()}
+
+        def _restore_rng(self):
+            st = getattr(self, "_saved_rng", None)
+            self._saved_rng = None
+            if not st:
+                return
+            torch.set_rng_state(st["torch"])
+            if torch.cuda.is_available() and st.get("cuda"):
+                if len(st["cuda"]) != torch.cuda.device_count():
+                    log.warning(f"resume: {len(st['cuda'])} saved CUDA RNG states but {torch.cuda.device_count()} visible devices; restoring the first")
+                    torch.cuda.set_rng_state(st["cuda"][0])
+                else:
+                    torch.cuda.set_rng_state_all(st["cuda"])
+            np.random.set_state(st["numpy"]); random.setstate(st["python"])
+            log.info(f"resume: RNG states (torch / cuda / numpy / python) restored to those saved at step {self.global_step}")
 
         @torch.no_grad()
         def _ckpt_monitor(self):
@@ -158,6 +182,7 @@ def _trainer_cls():
             probe = mon.get("probe")
             if probe and not os.path.exists(str(probe)):
                 probe = None
+            os.makedirs("checkpoints", exist_ok=True)  # the monitor now runs before the first save of the run
             self.model.eval()
             m = monitor_validation(self.model, self.val_traj_dset, int(self.cfg.num_hist), int(self.cfg.frameskip),
                                    int(mon.get("horizon", 10)), int(mon.get("n_traj", 20)), probe, str(self.device), int(mon.get("batch_size", 10)))
@@ -210,6 +235,8 @@ def _trainer_cls():
                       "slice_order_sha1": getattr(self, "slice_order_hash", ""), "batches": []}
             t0 = time.time(); t_last = t0; step_last = self.global_step
             for i, data in enumerate(tqdm(self.dataloaders["train"], desc=f"Epoch {self.epoch} Train")):
+                if i == 0:
+                    self._restore_rng()
                 obs, act, state = data
                 if dump_n and len(hashes["batches"]) < dump_n and self.accelerator.is_main_process:
                     sl = np.asarray(self.datasets["train"].slices[i * bs : (i + 1) * bs])
@@ -233,8 +260,8 @@ def _trainer_cls():
                     log.info(f"step {self.global_step}/{total}  loss {loss.item():.4f}  {sit:.3f} s/it  elapsed {(now - t0) / 3600:.2f} h  "
                              f"ETA {(total - self.global_step) * sit / 3600:.2f} h  peak GPU {mem:.1f} GiB")
                 if self.global_step in self.save_at_steps:
+                    self._ckpt_monitor()   # before the save: the checkpoint's RNG states must be the ones the next step uses
                     self._save_step_ckpt()
-                    self._ckpt_monitor()
                 if self.max_steps and self.global_step >= self.max_steps:
                     log.info(f"step budget {self.max_steps} reached after {(time.time() - t0) / 3600:.2f} h; ending the epoch")
                     break

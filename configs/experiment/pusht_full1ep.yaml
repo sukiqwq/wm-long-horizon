@@ -1,0 +1,25 @@
+# @package _global_
+# Main experiment, one full epoch (decided 2026-11-18/19): the WHOLE Push-T train split, 61 929 optimiser steps x batch 32 =
+# 1 981 721 slices / 32 (the last batch has 25 slices and is kept), batches in the fixed permutation of training.data_seed
+# (sha1 5448f5df757f7fba), checkpoints on the same 12-step grid as the E0-T0 / E2-T0 pair (10 973 / 21 947 / 32 920 + every 3 300 to
+# 59 320, + 61 929) so that the four cells of the 2x2 (E0/E2 x T0/T3) are paired by checkpoint.
+#   python -m rswm.train env=pusht objective=t3_perturb experiment=pusht_full1ep training.seed=0                                        # E0+T3
+#   python -m rswm.train env=pusht objective=t3_perturb encoder=e2_dino_ctrl encoder.rho=0.1 experiment=pusht_full1ep training.seed=0   # E2+T3
+defaults:
+  - override /env: pusht
+
+tag: _full1ep
+
+env:
+  dataset:
+    n_rollout: null
+
+training:
+  epochs: 1
+  batch_size: 32
+  save_every_x_epoch: 1
+  max_steps: 61929
+  save_at_steps: [10973, 21947, 32920, 36220, 39520, 42820, 46120, 49420, 52720, 56020, 59320, 61929]
+  data_seed: 1234
+  dump_batch_hashes: 50
+  log_every_steps: 100
