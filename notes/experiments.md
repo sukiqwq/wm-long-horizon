@@ -986,3 +986,8 @@ is part of the recipe.
 - Jobs: `scripts/server/jobs_plan_2x2_4arms.json` (kind eval, mem_gib 34, resume false), queued in the order B, A, C, D; the scheduler
   (restarted 17:35 UTC) assigned B → GPU 0 and A → GPU 4 at 17:36 UTC; C and D wait for the first free slot. Logs
   `outputs/server_logs/sched/plan_<arm>.1.log`, outputs `outputs/plan_outputs/20261120_*_pusht_<model>_gHcfg/`.
+- 2026-11-21 00:05 UTC — two more arms queued behind C and D (`after: [plan_C…, plan_D…]`, `scripts/server/jobs_plan_2x2_arms_EF.json`,
+  same settings): E = E0+T0 `0_full33k` step61929 (the un-averaged counterpart of A), F = E0+T3 `0_full1ep` step61929 (counterpart of B).
+  Pre-launch: both `model_step61929.pth` exist (378 MB, epoch 2 / 1, global_step 61929, no encoder key, float32); plan.py's load_model
+  rebuilds both (CPU dry-run, GPUs 0/4 busy with A/B) and encodes a 2×3-frame batch to finite (2, 3, 196, 384) latents.
+  Interim (23:30 UTC): A iterations 0/1 = 0.90 / 0.90, B = 0.90 / 0.92, both in iteration 2; peak memory so far 33.8 GB.
