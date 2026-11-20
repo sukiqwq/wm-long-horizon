@@ -1,0 +1,27 @@
+[2026-11-19 03:48:30,575][train][INFO] - Model saved dir: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt
+[2026-11-19 03:48:31,184][train][INFO] - rank: 0  model_name: pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt_pusht_f5_h3_p1
+[2026-11-19 03:48:31,184][train][INFO] - device: cuda   model_name: pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt_pusht_f5_h3_p1
+[2026-11-19 03:48:32,188][train][INFO] - Loading dataset from /home/rl12687/wm-long-horizon/data/pusht_noise ...
+[2026-11-19 03:48:35,017][train][INFO] - dataloader batch size: 32
+[2026-11-19 03:48:35,023][train][INFO] - Train encoder, predictor, decoder:            True            True            True
+[2026-11-19 03:48:36,111][train][INFO] - resume: loaded /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints/model_latest.pth (epoch 1, global_step 100; RNG states present)
+[2026-11-19 03:48:36,112][train][INFO] - Resuming from epoch 1: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints/model_latest.pth
+[2026-11-19 03:48:36,166][train][INFO] - objective: t3_perturb (training window = 3 + 1 frames); step budget 200, checkpoints at [200], loop = rswm
+[2026-11-19 03:48:44,880][train][INFO] - train slices re-permuted with data_seed=1234: 1981721 slices, order sha1 5448f5df757f7fba; resuming at global_step 100 -> skipping the first 3200 slices
+[2026-11-19 03:48:44,891][train][INFO] - resume: weights of action_encoder restored into the re-instantiated module
+[2026-11-19 03:48:44,892][train][INFO] - resume: weights of proprio_encoder restored into the re-instantiated module
+[2026-11-19 03:48:44,896][train][INFO] - resume: optimizer state restored for encoder_optimizer
+[2026-11-19 03:48:44,897][train][INFO] - resume: optimizer state restored for predictor_optimizer
+[2026-11-19 03:48:44,898][train][INFO] - resume: optimizer state restored for decoder_optimizer
+[2026-11-19 03:48:44,899][train][INFO] - resume: optimizer state restored for action_encoder_optimizer
+[2026-11-19 03:49:00,674][train][INFO] - resume: RNG states (torch / cuda / numpy / python) restored to those saved at step 100
+[2026-11-19 03:51:07,098][train][INFO] - batch hashes written (100 batches from step 100)
+[2026-11-19 03:51:08,316][train][INFO] - step 200/200  loss 2.0734  1.431 s/it  elapsed 0.04 h  ETA 0.00 h  peak GPU 28.5 GiB
+[2026-11-19 03:51:13,896][train][INFO] - step 200 monitor (valid) n=20 h=10: action_sens_h1=0  action_sens_h5=0.007235  action_sens_h10=0.01276  latent_frame_var=0.417  rel_residual=0.1925  state_pos_h1=85.46  state_pos_h10=117.9  state_pos_floor_h1=7.704
+[2026-11-19 03:51:16,508][train][INFO] - Saved checkpoint at step 200: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints/model_step200.pth
+[2026-11-19 03:51:16,511][train][INFO] - step budget 200 reached after 0.04 h; ending the epoch
+[2026-11-19 03:51:17,444][train][INFO] - Epoch 2 peak GPU memory (allocated): 28.5 GiB
+[2026-11-19 03:52:44,354][train][INFO] - Epoch 2 monitor (valid) n=20 h=10: action_sens_h1=0  action_sens_h5=0.007235  action_sens_h10=0.01276  latent_frame_var=0.417  rel_residual=0.1925  state_pos_h1=85.46  state_pos_h10=117.9  state_pos_floor_h1=7.704
+[2026-11-19 03:52:44,357][train][INFO] - Epoch 2 components: train_residual_penalty=0.0016  train_rel_residual=0.1236  val_rel_residual=0.1932
+[2026-11-19 03:52:44,359][train][INFO] - Epoch 2  Training loss: 2.2238                  Validation loss: 2.0794
+[2026-11-19 03:52:47,721][train][INFO] - Saved checkpoint at step 200: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_rt/checkpoints/model_2.pth

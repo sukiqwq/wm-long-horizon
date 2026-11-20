@@ -1133,5 +1133,12 @@
   ],
   "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k e2 avg4",
   "success_file": "outputs/pusht/e2_dino_ctrl/t0_onestep/0_full33k/eval/valid_slide10_h20_avg4/metrics.json"
+ },
+ {
+  "id": "eval_e2t3_avg5_2",
+  "kind": "eval",
+  "mem_gib": 12,
+  "cmd": "scripts/server/e0e2_chain.sh eval outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep e2 avg5",
+  "success_file": "outputs/probes/e2_dino_ctrl_0_full1ep_avg5_n1600/probe.pt"
  }
 ]

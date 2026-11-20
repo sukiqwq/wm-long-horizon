@@ -1,0 +1,13 @@
+{
+ "n_traj": 20.0,
+ "horizon": 10.0,
+ "action_sens_h1": 0.0,
+ "action_sens_h5": 0.5735534429550171,
+ "action_sens_h10": 0.9375616908073425,
+ "latent_frame_var": 0.42151620984077454,
+ "rel_residual": 0.1184796616435051,
+ "state_pos_h1": 6.402307033538818,
+ "state_pos_h10": 27.45391845703125,
+ "state_pos_floor_h1": 6.192514896392822,
+ "global_step": 36220
+}

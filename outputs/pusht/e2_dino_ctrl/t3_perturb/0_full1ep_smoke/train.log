@@ -1,0 +1,25 @@
+[2026-11-19 03:37:25,483][train][INFO] - Model saved dir: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke
+[2026-11-19 03:37:26,215][train][INFO] - rank: 0  model_name: pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke_pusht_f5_h3_p1
+[2026-11-19 03:37:26,216][train][INFO] - device: cuda   model_name: pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke_pusht_f5_h3_p1
+[2026-11-19 03:37:27,338][train][INFO] - Loading dataset from /home/rl12687/wm-long-horizon/data/pusht_noise ...
+[2026-11-19 03:37:30,401][train][INFO] - dataloader batch size: 32
+[2026-11-19 03:37:30,407][train][INFO] - Train encoder, predictor, decoder:            True            True            True
+[2026-11-19 03:37:30,961][dinov2][INFO] - using MLP layer as FFN
+[2026-11-19 03:37:41,410][train][INFO] - objective: t3_perturb (training window = 3 + 1 frames); step budget 300, checkpoints at [100, 200, 300], loop = rswm
+[2026-11-19 03:37:48,593][train][INFO] - train slices re-permuted with data_seed=1234: 1981721 slices, order sha1 5448f5df757f7fba
+[2026-11-19 03:40:15,846][train][INFO] - step 100/300  loss 2.3483  1.470 s/it  elapsed 0.04 h  ETA 0.08 h  peak GPU 28.5 GiB
+[2026-11-19 03:40:21,072][train][INFO] - step 100 monitor (valid) n=20 h=10: action_sens_h1=0  action_sens_h5=0.002495  action_sens_h10=0.003691  latent_frame_var=0.4162  rel_residual=0.06534  state_pos_h1=89.29  state_pos_h10=92.52  state_pos_floor_h1=4.854
+[2026-11-19 03:40:23,763][train][INFO] - Saved checkpoint at step 100: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke/checkpoints/model_step100.pth
+[2026-11-19 03:42:28,374][train][INFO] - batch hashes written (200 batches from step 0)
+[2026-11-19 03:42:29,592][train][INFO] - step 200/300  loss 2.0733  1.337 s/it  elapsed 0.08 h  ETA 0.04 h  peak GPU 28.5 GiB
+[2026-11-19 03:42:34,937][train][INFO] - step 200 monitor (valid) n=20 h=10: action_sens_h1=0  action_sens_h5=0.007235  action_sens_h10=0.01276  latent_frame_var=0.417  rel_residual=0.1925  state_pos_h1=85.46  state_pos_h10=117.9  state_pos_floor_h1=7.704
+[2026-11-19 03:42:37,783][train][INFO] - Saved checkpoint at step 200: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke/checkpoints/model_step200.pth
+[2026-11-19 03:44:43,896][train][INFO] - step 300/300  loss 1.7149  1.343 s/it  elapsed 0.12 h  ETA 0.00 h  peak GPU 28.5 GiB
+[2026-11-19 03:44:52,603][train][INFO] - step 300 monitor (valid) n=20 h=10: action_sens_h1=0  action_sens_h5=0.05489  action_sens_h10=0.08759  latent_frame_var=0.4066  rel_residual=0.01111  state_pos_h1=75.51  state_pos_h10=77.74  state_pos_floor_h1=4.664
+[2026-11-19 03:44:55,873][train][INFO] - Saved checkpoint at step 300: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke/checkpoints/model_step300.pth
+[2026-11-19 03:44:55,876][train][INFO] - step budget 300 reached after 0.12 h; ending the epoch
+[2026-11-19 03:44:56,450][train][INFO] - Epoch 1 peak GPU memory (allocated): 28.5 GiB
+[2026-11-19 03:46:44,968][train][INFO] - Epoch 1 monitor (valid) n=20 h=10: action_sens_h1=0  action_sens_h5=0.05489  action_sens_h10=0.08759  latent_frame_var=0.4066  rel_residual=0.01111  state_pos_h1=75.51  state_pos_h10=77.74  state_pos_floor_h1=4.664
+[2026-11-19 03:46:44,970][train][INFO] - Epoch 1 components: train_residual_penalty=0.0009  train_rel_residual=0.0757  val_rel_residual=0.0111
+[2026-11-19 03:46:44,971][train][INFO] - Epoch 1  Training loss: 2.1881                  Validation loss: 1.6891
+[2026-11-19 03:46:49,001][train][INFO] - Saved checkpoint at step 300: /home/rl12687/wm-long-horizon/outputs/pusht/e2_dino_ctrl/t3_perturb/0_full1ep_smoke/checkpoints/model_1.pth
