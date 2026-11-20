@@ -961,3 +961,28 @@ variance and probe floor unchanged), so the gain comes from a slightly adapted, 
 seed, 21 scenes, and that weight averaging — which cannot be applied to E2+T0 — reverses the E2 vs E0 ordering under T3 (E0+T3 avg5
 8.9 vs E2+T3 avg5 10.5 px); whether the trainable encoder is worth its instability therefore depends on whether checkpoint averaging
 is part of the recipe.
+
+## 2026-11-20 17:35 UTC — Push-T planning, 4 arms on the same 50 goals (branch main-e0-vs-e2, HEAD de3ede6)
+- Arms (upstream plan.py, `plan_pusht.yaml` defaults: seed 99, n_evals 50, goal_source dset, goal_H 5, CEM 300 / topk 30 / opt_steps 30,
+  alpha 1, `planner.max_iter=3`): A = E0+T0 `0_full33k` avg5; B = E0+T3 `0_full1ep` avg5; C = E2+T3 `0_full1ep` step61929;
+  D = authors' `pusht` latest (`$RSWM_DATA_DIR/checkpoints/dino_wm`). A–C use `ckpt_base_path=$RSWM_OUTPUT_DIR/..` (repo root) as on 11-15.
+- Pre-launch checks (all passed; dry-run log in the scratchpad, summary here):
+  1. Files: A/B `model_avg5.pth` 136 MB each, payload keys {action_encoder, averaged_from, decoder, epoch, global_step, predictor,
+     proprio_encoder}, `averaged_from = [step49420, step52720, step56020, step59320, step61929]`, global_step 61929 (A epoch 2, B epoch 1);
+     C `model_step61929.pth` 532 MB (encoder `rswm.models.e2_dino_ctrl.DinoV2CtrlEncoder` pickled in the payload, epoch 1);
+     D `model_latest.pth` 378 MB (epoch 2, no encoder key — frozen DINO rebuilt from hydra.yaml, same as A/B).
+  2. plan.py load path (`plan.load_model(hydra.yaml, model_<epoch>.pth)` imported from the unmodified plan.py, GPU 0): all four build a
+     VWorldModel and encode a 2×3-frame batch to (2, 3, 196, 384) float32 finite latents; A/B/D encoder DinoV2Encoder (52.3 M params),
+     C DinoV2CtrlEncoder (57.8 M params, last_rel_residual 0.170 on random input). hydra.yaml dataset blocks are identical across the
+     four (pusht_noise, n_rollout null, split_ratio 0.9; the authors' `${oc.env:DATASET_DIR}` resolves through rswm.paths); the valid split
+     is the fixed `pusht_noise/val` directory, so `goal_source=dset` with seed 99 should draw the same 50 goals in every arm (to be
+     verified by hashing plan_targets.pkl).
+  3. No half precision on the planning path: grep for autocast / .half() / float16 / bfloat16 over plan.py, planning/,
+     models/visual_world_model.py, rswm/compat.py, rswm/models/ → no hits. (Hits exist only in rswm/eval/rollout*.py and probe.py —
+     fp16 storage of latents in our own rollout evaluator, not used by plan.py.) All loaded parameters are float32.
+  4. Memory: 11-15 Push-T planning jobs ≈ 30.5 GB → `mem_gib 34`, no affinity, one job per GPU; the scheduler's slot rule (max 2 GPUs,
+     GPU 2 excluded, foreign-occupied GPUs untouched) applies. Peak memory is sampled every 30 s by the new wrapper
+     `scripts/server/gpu_peak.sh` → `outputs/server_logs/sched/plan_<arm>.gpu_peak.txt`.
+- Jobs: `scripts/server/jobs_plan_2x2_4arms.json` (kind eval, mem_gib 34, resume false), queued in the order B, A, C, D; the scheduler
+  (restarted 17:35 UTC) assigned B → GPU 0 and A → GPU 4 at 17:36 UTC; C and D wait for the first free slot. Logs
+  `outputs/server_logs/sched/plan_<arm>.1.log`, outputs `outputs/plan_outputs/20261120_*_pusht_<model>_gHcfg/`.
