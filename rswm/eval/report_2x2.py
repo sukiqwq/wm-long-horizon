@@ -79,7 +79,7 @@ def main(argv=None):
     for k, r in runs.items():
         for s in STEPS + ["avg5"]:
             e = load(r / "eval" / f"valid_slide10_h20_{s if s == 'avg5' else f'step{s}'}")
-            if e is None:
+            if e is None or "state_pos" not in e:  # not evaluated yet, or probe not applied yet
                 continue
             sc = np.unique(e["scene"])
             scenes_ref = sc if scenes_ref is None else scenes_ref

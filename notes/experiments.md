@@ -928,3 +928,36 @@ Question: does the frozen DINO feature miss contact-related information that is 
   is not a "contact-is-coming" effect. Caveats: training-split scenes (by the task spec), one checkpoint, linear read-out only; a
   valid-split repeat (21 scenes) would have far fewer scenes for the grouped CV.
 - Env: scikit-learn 1.7.2 installed into `.venv` (uv). Nothing in the run directory was modified; new files only.
+
+## 2026-11-20 05:00 UTC — 2×2 second half finished: E0+T3 and E2+T3 at one epoch; full 2×2 analysis (pre-registered plan of 11-19 03:30)
+- Training: train_e0t3 GPU 0, 2026-11-19 03:59:24 → 11-20 02:20:31 UTC (22.4 h; 1.18 s/it with slow phases of 2.6–2.8 s/it under host load);
+  train_e2t3 GPU 1, 04:19:31 → 03:49:58 UTC (23.5 h). rc = 0, no failure, no resume, 13 checkpoints each (12 grid + model_latest).
+  Epoch-end: E0+T3 train (noisy) 0.1165 / clean val 0.0701 (E0+T0 0.0697); E2+T3 0.1762 / 0.1301 (residual 0.136, latent var 0.414).
+- Pipeline: per-checkpoint valid evals on the training GPU (E0+T3 2 min, E2+T3 12 min incl. probe fit), val-loss passes (fixed script),
+  avg5 weight averages + evals. Incident: eval_e2t3_avg5 ran on GPU 6 which another user filled right after assignment → probe fit
+  OOM after the rollout had written metrics.json; the scheduler counted it DONE because the success file existed → fixed
+  (`finish`: non-zero rc is a failure even with the success file, commit bf2abf3), re-run as eval_e2t3_avg5_2 on GPU 1 (rc 0).
+- **Results**: eval_tables.md last section (2×2 table, contrasts (a)–(d), weight-averaged variant, dynamics, spikes, val loss).
+  Primary (last-5 mean h10, two-level bootstrap): E0T0 26.5 [19.9, 34.3], E2T0 26.0 [19.5, 33.1], E0T3 24.8 [18.4, 31.6],
+  E2T3 18.8 [14.7, 23.2] px; (a) T3 − T0 | E0 −1.7 [−7.3, +3.6]; (b) T3 − T0 | E2 −7.2 [−13.7, −0.9]; (c) E2 − E0 | T3 −6.0 [−9.6, −2.2];
+  (d) interaction −5.5 [−9.9, −0.6]. Weight-averaged: E0T0 12.9, E2T0 45.5 (unusable, residual 0.52), E0T3 8.9 [7.1, 11.0],
+  E2T3 10.5 [8.6, 12.5]; (a) avg5 −4.0 [−7.5, −1.5] at h10, −13.1 [−24.1, −4.4] at h20.
+- Scheduler stopped 04:30 UTC; GPUs released. Single seed throughout.
+
+**RQ2 answer draft (does noise injection during training reduce rollout error accumulation?).** With the frozen DINOv2 encoder
+(E0), T3's input-noise injection (σ = 0.1 of the latent std) does not change the one-step validation loss and gives only a small,
+non-significant reduction of the 10-step rollout error at the end of one epoch (−1.7 px [−7.3, +3.6] on 21 unseen scenes, last five
+checkpoints). Its effect becomes clear once checkpoint noise is removed by weight averaging: E0+T3 avg5 reaches 8.9 px [7.1, 11.0]
+at h10 and 13.6 px [10.4, 16.8] at h20, 4 px and 13 px below E0+T0 avg5 and half the 20-step error of the authors' 100-epoch
+checkpoint. On the trainable encoder (E2) the noise helps already at single checkpoints (−7.2 px [−13.7, −0.9] at h10) and halves the
+number of training-loss spikes (13 → 3). Action sensitivity is unchanged by T3 in both encoders. Single seed.
+
+**RQ3 answer draft (does a trainable representation change error accumulation, and does it interact with the objective?).** Alone,
+the ControlNet-style bypass (E2+T0) does not reduce error accumulation (E2 − E0 | T0 = −0.6 px [−4.1, +3.6] at h10 over the last five
+checkpoints; its training is less stable, 13 loss spikes vs 0). Combined with noise injection it does: E2+T3 is the best cell on the
+pre-registered metric (18.8 px vs 24.8 for E0+T3, −6.0 [−9.6, −2.2]), with a negative interaction of −5.5 px [−9.9, −0.6] — the
+benefits of the two interventions are super-additive. The bypass keeps the representation close to DINOv2 (residual 0.10, latent
+variance and probe floor unchanged), so the gain comes from a slightly adapted, not a collapsed, representation. The caveats are one
+seed, 21 scenes, and that weight averaging — which cannot be applied to E2+T0 — reverses the E2 vs E0 ordering under T3 (E0+T3 avg5
+8.9 vs E2+T3 avg5 10.5 px); whether the trainable encoder is worth its instability therefore depends on whether checkpoint averaging
+is part of the recipe.
