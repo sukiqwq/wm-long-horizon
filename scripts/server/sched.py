@@ -160,7 +160,7 @@ class Scheduler:
         sf = j.get("success_file")
         ok = (rc == 0) if rc is not None else True
         if sf:
-            ok = Path(sf).exists()
+            ok = ok and Path(sf).exists()  # a non-zero exit is a failure even if an intermediate success file exists (2026-11-20)
         st["history"][-1].update({"finished": now(), "rc": rc, "ok": ok}) if st["history"] else None
         st.update({"pid": None, "finished": now()})
         if ok:
