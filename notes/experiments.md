@@ -1011,3 +1011,11 @@ is part of the recipe.
   (r1000e10) and is not comparable.
 - Committed: logs.json, plan_targets.pkl, output_final.png, plan.log of the six runs (no mp4 / per-goal png), gpu_peak files, job logs,
   scheduler log / state, plan_report.{md,json}.
+
+## 2026-11-21 16:50 UTC — Push-T planning, arms G and H queued (branch main-e0-vs-e2, HEAD 1e5ec0a)
+- Same settings and command template as A–F. G = E0+T0 `0_full33k` step52720 (worst h10 of the last 5 checkpoints, 38.7 px);
+  H = E0+T3 `0_full1ep` step59320 (second-to-last checkpoint, h10 21.8 px). `scripts/server/jobs_plan_arms_GH.json`: kind eval,
+  mem_gib 46 (so the two jobs never share a GPU), no affinity, resume false.
+- Pre-launch: both `model_step*.pth` exist (378 MB, global_step 52720 / 59320, no encoder key, float32); plan.py's load_model rebuilds
+  both on CPU and encodes a 2×3-frame batch to finite (2, 3, 196, 384) latents. Pre-registered reading rule (i)/(ii)/(iii) written to
+  hypotheses.md before launch.
