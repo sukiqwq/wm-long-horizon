@@ -1,0 +1,53 @@
+Planning report (c42c64b); targets field-level identical across arms: True
+
+| arm | iter 0 | iter 1 | iter 2 | final (Wilson 95% CI) | successes | wall-clock | GPU | peak MiB | rc | dir |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E E0+T0 step61929 | 0.88 | 0.90 | 0.90 | 0.90 [0.79, 0.96] | 45/50 | 6.85 h | 1 | 45444 | 0 | 20261121_072442_pusht_e0_dino_t0_onestep_0_full33k_gHcfg |
+| F E0+T3 step61929 | 0.74 | 0.78 | 0.78 | 0.78 [0.65, 0.87] | 39/50 | 6.83 h | 0 | 45444 | 0 | 20261121_063526_pusht_e0_dino_t3_perturb_0_full1ep_gHcfg |
+| A E0+T0 avg5 | 0.90 | 0.90 | 0.92 | 0.92 [0.81, 0.97] | 46/50 | 6.82 h | 4 | 45444 | 0 | 20261120_173616_pusht_e0_dino_t0_onestep_0_full33k_gHcfg |
+| B E0+T3 avg5 | 0.90 | 0.92 | 0.94 | 0.94 [0.84, 0.98] | 47/50 | 6.85 h | 0 | 45444 | 0 | 20261120_173616_pusht_e0_dino_t3_perturb_0_full1ep_gHcfg |
+| C E2+T3 step61929 | 0.90 | 0.92 | 0.92 | 0.92 [0.81, 0.97] | 46/50 | 6.99 h | 6 | 46310 | 0 | 20261121_002528_pusht_e2_dino_ctrl_t3_perturb_0_full1ep_gHcfg |
+| D authors latest | 0.90 | 0.92 | 0.92 | 0.92 [0.81, 0.97] | 46/50 | 6.13 h | 4 | 45444 | 0 | 20261121_002726_pusht_gHcfg |
+
+2×2 grid (cumulative success rate after MPC iteration 0 / iteration 2, Wilson 95% CI, 50 goals):
+
+| | T0 | T3 |
+|---|---|---|
+| single step61929 | iter 0: 0.88 [0.76, 0.94] / iter 2: 0.90 [0.79, 0.96] | iter 0: 0.74 [0.60, 0.84] / iter 2: 0.78 [0.65, 0.87] |
+| avg5 | iter 0: 0.90 [0.79, 0.96] / iter 2: 0.92 [0.81, 0.97] | iter 0: 0.90 [0.79, 0.96] / iter 2: 0.94 [0.84, 0.98] |
+| C E2+T3 step61929 | iter 0: 0.90 [0.79, 0.96] / iter 2: 0.92 [0.81, 0.97] | |
+| D authors latest | iter 0: 0.90 [0.79, 0.96] / iter 2: 0.92 [0.81, 0.97] | |
+
+Per-goal success (final iteration, goal index 0–49):
+- E E0+T0 step61929: 11111111111110111111111101101101101111111111111111
+- F E0+T3 step61929: 11101111011100111111011111001111111011111001111110
+- A E0+T0 avg5: 11111111111111111111111111001101111111111111111110
+- B E0+T3 avg5: 11111111111111111111111111001111111111111111111110
+- C E2+T3 step61929: 11111111111111111111111111101101111011111111111110
+- D authors latest: 11111111111111111111111111010111111111111111111010
+
+| pair | Δ success rate | paired bootstrap 95% CI | won only by first / only by second / both |
+|---|---|---|---|
+| E E0+T0 step61929 − F E0+T3 step61929 | +0.12 | [+0.00, +0.26] | 9 / 3 / 36 |
+| E E0+T0 step61929 − A E0+T0 avg5 | -0.02 | [-0.10, +0.06] | 2 / 3 / 43 |
+| E E0+T0 step61929 − B E0+T3 avg5 | -0.04 | [-0.14, +0.06] | 2 / 4 / 43 |
+| E E0+T0 step61929 − C E2+T3 step61929 | -0.02 | [-0.10, +0.06] | 2 / 3 / 43 |
+| E E0+T0 step61929 − D authors latest | -0.02 | [-0.14, +0.10] | 4 / 5 / 41 |
+| F E0+T3 step61929 − A E0+T0 avg5 | -0.14 | [-0.26, -0.04] | 1 / 8 / 38 |
+| F E0+T3 step61929 − B E0+T3 avg5 | -0.16 | [-0.26, -0.06] | 0 / 8 / 39 |
+| F E0+T3 step61929 − C E2+T3 step61929 | -0.14 | [-0.26, -0.04] | 1 / 8 / 38 |
+| F E0+T3 step61929 − D authors latest | -0.14 | [-0.26, -0.02] | 2 / 9 / 37 |
+| A E0+T0 avg5 − B E0+T3 avg5 | -0.02 | [-0.06, +0.00] | 0 / 1 / 46 |
+| A E0+T0 avg5 − C E2+T3 step61929 | +0.00 | [-0.06, +0.06] | 1 / 1 / 45 |
+| A E0+T0 avg5 − D authors latest | +0.00 | [-0.08, +0.08] | 2 / 2 / 44 |
+| B E0+T3 avg5 − C E2+T3 step61929 | +0.02 | [-0.04, +0.10] | 2 / 1 / 45 |
+| B E0+T3 avg5 − D authors latest | +0.02 | [-0.04, +0.08] | 2 / 1 / 45 |
+| C E2+T3 step61929 − D authors latest | +0.00 | [-0.10, +0.10] | 3 / 3 / 43 |
+
+plan_targets.pkl: file sha1 / field hashes
+- E E0+T0 step61929: file cc1f0bf77115f8d7; fields {"goal_H": "5", "gt_actions": "e5628336f8fc2357", "obs_0": {"proprio": "89ade8bbb623888f", "visual": "d57f77cc2dc9eb5d"}, "obs_g": {"proprio": "a3b1533a7def0eb1", "visual": "47e10076f95e8265"}, "state_0": "fd01603f75039fcf", "state_g": "9d6695cac5b0852f"}
+- F E0+T3 step61929: file beb21d4f16ca1837; fields {"goal_H": "5", "gt_actions": "e5628336f8fc2357", "obs_0": {"proprio": "89ade8bbb623888f", "visual": "d57f77cc2dc9eb5d"}, "obs_g": {"proprio": "a3b1533a7def0eb1", "visual": "47e10076f95e8265"}, "state_0": "fd01603f75039fcf", "state_g": "9d6695cac5b0852f"}
+- A E0+T0 avg5: file 1d768f4f7c6dd572; fields {"goal_H": "5", "gt_actions": "e5628336f8fc2357", "obs_0": {"proprio": "89ade8bbb623888f", "visual": "d57f77cc2dc9eb5d"}, "obs_g": {"proprio": "a3b1533a7def0eb1", "visual": "47e10076f95e8265"}, "state_0": "fd01603f75039fcf", "state_g": "9d6695cac5b0852f"}
+- B E0+T3 avg5: file 60a43448ad6a1085; fields {"goal_H": "5", "gt_actions": "e5628336f8fc2357", "obs_0": {"proprio": "89ade8bbb623888f", "visual": "d57f77cc2dc9eb5d"}, "obs_g": {"proprio": "a3b1533a7def0eb1", "visual": "47e10076f95e8265"}, "state_0": "fd01603f75039fcf", "state_g": "9d6695cac5b0852f"}
+- C E2+T3 step61929: file 845c5c9f9801aa7f; fields {"goal_H": "5", "gt_actions": "e5628336f8fc2357", "obs_0": {"proprio": "89ade8bbb623888f", "visual": "d57f77cc2dc9eb5d"}, "obs_g": {"proprio": "a3b1533a7def0eb1", "visual": "47e10076f95e8265"}, "state_0": "fd01603f75039fcf", "state_g": "9d6695cac5b0852f"}
+- D authors latest: file 3a88ce8844a65d14; fields {"goal_H": "5", "gt_actions": "e5628336f8fc2357", "obs_0": {"proprio": "89ade8bbb623888f", "visual": "d57f77cc2dc9eb5d"}, "obs_g": {"proprio": "a3b1533a7def0eb1", "visual": "47e10076f95e8265"}, "state_0": "fd01603f75039fcf", "state_g": "9d6695cac5b0852f"}
