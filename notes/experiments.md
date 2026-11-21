@@ -991,3 +991,23 @@ is part of the recipe.
   Pre-launch: both `model_step61929.pth` exist (378 MB, epoch 2 / 1, global_step 61929, no encoder key, float32); plan.py's load_model
   rebuilds both (CPU dry-run, GPUs 0/4 busy with A/B) and encodes a 2×3-frame batch to finite (2, 3, 196, 384) latents.
   Interim (23:30 UTC): A iterations 0/1 = 0.90 / 0.90, B = 0.90 / 0.92, both in iteration 2; peak memory so far 33.8 GB.
+
+## 2026-11-21 14:30 UTC — Push-T planning, six arms finished (A–F, same 50 goals); facts only
+- All six jobs rc 0, no retries, one job per GPU (scheduler: A GPU 4, B GPU 0, C GPU 6, D GPU 4, E GPU 1, F GPU 0). Wall-clock
+  A 6.82 h, B 6.85 h, C 6.99 h, D 6.13 h, E 6.85 h, F 6.83 h (≈ 2.3 h per MPC iteration; the three iterations re-plan every goal that is not
+  yet solved with the full CEM budget). Peak memory 45.4 GB (C 46.3 GB) in the final decode; ≈ 28.9 GB (E2 26.6 GB) while planning.
+  Scheduler stopped at 14:30 UTC, GPUs released.
+- Goal identity: the six plan_targets.pkl are identical field by field (obs_0 / obs_g / state_0 / state_g / gt_actions / goal_H sha1);
+  the file-level sha1 differs between runs only in 24 bytes inside the pickled `gt_actions` torch tensor (storage persistent id),
+  the same goals as the 11-15/16 runs (same field hashes as 20261116_120415_*).
+- Cumulative success after MPC iteration 0 / 1 / 2 (50 goals): A E0+T0 avg5 0.90 / 0.90 / 0.92; B E0+T3 avg5 0.90 / 0.92 / 0.94;
+  C E2+T3 step61929 0.90 / 0.92 / 0.92; D authors latest 0.90 / 0.92 / 0.92; E E0+T0 step61929 0.88 / 0.90 / 0.90;
+  F E0+T3 step61929 0.74 / 0.78 / 0.78. Wilson CIs, per-goal lists, all 15 paired differences with paired-bootstrap CIs:
+  `outputs/figures/planning_2x2/plan_report.md` (+ .json) and the new Planning section of eval_tables.md. D's 0.92 at max_iter 3 is
+  consistent with the 11-08 run of the same checkpoint (0.90 after iteration 1, experiments.md 2026-11-08).
+- Differences outside the ±7-pt resolution of 50 goals: B − F = +0.16 [+0.06, +0.26], C − F = +0.14 [+0.04, +0.26], F − D = −0.14
+  [−0.26, −0.02], F − E = −0.12 [−0.26, +0.00]; everything else (incl. B − A = +0.02, A − E = +0.02, C − E = +0.02 and every
+  comparison with D) is within noise. Single seed throughout (training seed 0, planning seed 99); 11-15's table is a different budget
+  (r1000e10) and is not comparable.
+- Committed: logs.json, plan_targets.pkl, output_final.png, plan.log of the six runs (no mp4 / per-goal png), gpu_peak files, job logs,
+  scheduler log / state, plan_report.{md,json}.
