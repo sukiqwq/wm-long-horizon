@@ -1,0 +1,27 @@
+output: outputs/visual_bench_pilot_v1
+pusht_data: data/pusht_noise
+wall_data: data/wall_pilot
+pusht_source: outputs/pusht_official_checkpoint
+wall_source: outputs/wall_lora_pilot/frozen
+wall_protocol: outputs/wall_lora_pilot/protocol.json
+task_seed: 14800000
+tasks_per_stratum: 2
+training_seed: 0
+batch_seed: 8361
+steps: 400
+batch: 8
+lr: 0.0003
+train_frames: 2
+pusht_train: 200
+pusht_val: 20
+wall_train: 128
+wall_val: 20
+wall_test: 30
+train_conditions: [clean, static_t, clutter, texture, blur]
+pusht_conditions: [clean, static_t, moving_t, clutter, texture, blur, composed]
+wall_conditions: [clean, static_t, clutter, texture, blur, composed]
+eval_severity: strong
+arms: [baseline, head, lora]
+planner: {samples: 64, iterations: 5, cycles: 10}
+memory_fraction: 0.15
+

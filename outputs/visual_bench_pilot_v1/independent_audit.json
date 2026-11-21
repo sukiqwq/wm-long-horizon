@@ -1,0 +1,12 @@
+{
+  "push_controls": 126,
+  "wall_rollouts": 540,
+  "all_expected_combinations_present": true,
+  "push_initial_states_goals_and_images_paired": true,
+  "push_final_pose_success_recomputed": true,
+  "wall_position_errors_recomputed_from_saved_predictions": true,
+  "training_and_checkpoint_hashes_verified": true,
+  "frame_archives_checked": 126,
+  "mean_summaries_recomputed": true,
+  "wall_persistence_mean_selected_horizons": 10.70060940136512
+}
