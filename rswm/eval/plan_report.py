@@ -51,6 +51,7 @@ def targets_hash(pkl: Path):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", action="append", required=True, help='"label=plan_out_dir:job_log:job_id"')
+    ap.add_argument("--cell", action="append", default=[], help='"row|col=label" for the 2x2 grid (e.g. "single|T0=E E0+T0 step61929")')
     ap.add_argument("--out", required=True); ap.add_argument("--n_boot", type=int, default=10000); ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -71,7 +72,7 @@ def main(argv=None):
         pk = re.search(r"peak_mib=(\d+)", peak.read_text()).group(1) if peak.exists() else "NA"
         th, bh = targets_hash(d / "plan_targets.pkl")
         arms[label] = dict(dir=str(d), job=jid, rates=rates, final=final[0] if final else None, per_goal=pg.tolist(),
-                           per_iter_lists=[l.tolist() for l in lists], gpu=st.get("gpu"), started=st.get("started"), finished=st.get("finished"),
+                           per_iter_lists=[l.tolist() for l in lists], gpu=hist.get("gpu", st.get("gpu")), started=hist.get("started", st.get("started")), finished=hist.get("finished", st.get("finished")),
                            rc=hist.get("rc"), peak_mib=pk, targets_fields=th, targets_file_sha1=bh)
     rng = np.random.default_rng(a.seed)
     pairs = []
@@ -94,6 +95,22 @@ def main(argv=None):
             t = datetime.fromisoformat(v["finished"]) - datetime.fromisoformat(v["started"]); wall = f"{t.total_seconds() / 3600:.2f} h"
         r = v["rates"] + [None] * (3 - len(v["rates"]))
         lines.append(f"| {l} | " + " | ".join("" if x is None else f"{x:.2f}" for x in r) + f" | {k / 50:.2f} [{lo:.2f}, {hi:.2f}] | {k}/50 | {wall} | {v['gpu']} | {v['peak_mib']} | {v['rc']} | {Path(v['dir']).name} |")
+    if a.cell:
+        cells = {}
+        for c in a.cell:
+            rc_, lab = c.split("=", 1); r, col = rc_.split("|"); cells[(r, col)] = lab
+        rows = list(dict.fromkeys(r for r, _ in cells)); cols = list(dict.fromkeys(c for _, c in cells))
+        def cell_txt(lab):
+            v = arms[lab]; k0, k2 = int(sum(v["per_iter_lists"][0])), int(sum(v["per_goal"]))
+            (l0, h0), (l2, h2) = wilson(k0, 50), wilson(k2, 50)
+            return f"iter 0: {k0 / 50:.2f} [{l0:.2f}, {h0:.2f}] / iter 2: {k2 / 50:.2f} [{l2:.2f}, {h2:.2f}]"
+        lines += ["", "2×2 grid (cumulative success rate after MPC iteration 0 / iteration 2, Wilson 95% CI, 50 goals):", "",
+                  "| | " + " | ".join(cols) + " |", "|---|" + "---|" * len(cols)]
+        for r in rows:
+            lines.append(f"| {r} | " + " | ".join(cell_txt(cells[(r, c)]) if (r, c) in cells else "" for c in cols) + " |")
+        extra = [l for l in arms if l not in cells.values()]
+        for l in extra:
+            lines.append(f"| {l} | " + cell_txt(l) + " |" + " |" * (len(cols) - 1))
     lines += ["", "Per-goal success (final iteration, goal index 0–49):"]
     for l, v in arms.items():
         lines.append(f"- {l}: " + "".join(str(x) for x in v["per_goal"]))
