@@ -1019,3 +1019,13 @@ is part of the recipe.
 - Pre-launch: both `model_step*.pth` exist (378 MB, global_step 52720 / 59320, no encoder key, float32); plan.py's load_model rebuilds
   both on CPU and encodes a 2×3-frame batch to finite (2, 3, 196, 384) latents. Pre-registered reading rule (i)/(ii)/(iii) written to
   hypotheses.md before launch.
+
+## 2026-11-22 00:10 UTC — Push-T planning, arms G and H finished; facts only
+- Both rc 0, no retries, started 17:00:41 UTC 11-21 on GPU 0 (G) / GPU 1 (H), 7.02 h each, peak 45.4 GB (final decode). Scheduler stopped
+  00:05 UTC, GPUs released. plan_targets.pkl field hashes identical to A–F.
+- Cumulative success after iteration 0 / 1 / 2: G E0+T0 step52720 0.38 / 0.42 / 0.46 (23/50); H E0+T3 step59320 0.82 / 0.92 / 0.92 (46/50).
+  G − E = −0.44 [−0.60, −0.28] (25 goals solved by E only, 3 by G only); H − F = +0.14 [+0.06, +0.24] (7 goals by H only, 0 by F only);
+  H − B = −0.02 [−0.06, +0.00]; G − A = −0.46 [−0.60, −0.32]. Full report `outputs/figures/planning_2x2/plan_report.md` (8 arms).
+- Pre-registered rule (hypotheses.md, 11-21): G = 0.46 ≤ 0.80 → case (iii). Verdict recorded in hypotheses.md.
+- Per-checkpoint rollout h10 of the same checkpoints (eval_tables, valid): E0+T0 step52720 38.7 px, step61929 26.5-ish (last-5 mean 26.5);
+  E0+T3 step59320 21.8 px, step61929 24.8-ish — planning success of the single checkpoints ranks the same way as their h10 error.
