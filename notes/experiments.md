@@ -1027,5 +1027,6 @@ is part of the recipe.
   G − E = −0.44 [−0.60, −0.28] (25 goals solved by E only, 3 by G only); H − F = +0.14 [+0.06, +0.24] (7 goals by H only, 0 by F only);
   H − B = −0.02 [−0.06, +0.00]; G − A = −0.46 [−0.60, −0.32]. Full report `outputs/figures/planning_2x2/plan_report.md` (8 arms).
 - Pre-registered rule (hypotheses.md, 11-21): G = 0.46 ≤ 0.80 → case (iii). Verdict recorded in hypotheses.md.
-- Per-checkpoint rollout h10 of the same checkpoints (eval_tables, valid): E0+T0 step52720 38.7 px, step61929 26.5-ish (last-5 mean 26.5);
-  E0+T3 step59320 21.8 px, step61929 24.8-ish — planning success of the single checkpoints ranks the same way as their h10 error.
+- Per-checkpoint rollout h10 of the same checkpoints (tables_2x2.md, valid, px): E0+T0 step52720 38.7 vs step61929 19.0 (planning 0.46 vs
+  0.90, same order); E0+T3 step59320 21.8 vs step61929 17.5 (planning 0.92 vs 0.78, opposite order). So within E0+T0 the h10 error and the
+  planning success rank the two checkpoints the same way, within E0+T3 they do not.
