@@ -1,0 +1,270 @@
+{
+  "pusht": {
+    "clean": {
+      "baseline": {
+        "mean_overlap": 78.08239587225245,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "head": {
+        "mean_overlap": 80.5032539020899,
+        "pose_success": 6,
+        "held_success": 6,
+        "coverage95": 0,
+        "mean_gain_pp": 2.420858029837438,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.0
+      },
+      "lora": {
+        "mean_overlap": 81.83086938012376,
+        "pose_success": 6,
+        "held_success": 6,
+        "coverage95": 0,
+        "mean_gain_pp": 3.74847350787131,
+        "improved_tasks": 4,
+        "mean_realized_occlusion": 0.0
+      },
+      "e2pred": {
+        "mean_overlap": 72.16406409508906,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": -5.918331777163396,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.0
+      }
+    },
+    "static_t": {
+      "baseline": {
+        "mean_overlap": 66.63493396941327,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.2515889315108564
+      },
+      "head": {
+        "mean_overlap": 69.94014730347237,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": 3.305213334059103,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.2518477688665821
+      },
+      "lora": {
+        "mean_overlap": 82.22178161728807,
+        "pose_success": 6,
+        "held_success": 6,
+        "coverage95": 0,
+        "mean_gain_pp": 15.586847647874796,
+        "improved_tasks": 5,
+        "mean_realized_occlusion": 0.245720467759081
+      },
+      "e2pred": {
+        "mean_overlap": 71.65307241492665,
+        "pose_success": 4,
+        "held_success": 4,
+        "coverage95": 0,
+        "mean_gain_pp": 5.01813844551338,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.2262219441444813
+      }
+    },
+    "moving_t": {
+      "baseline": {
+        "mean_overlap": 69.02759286055374,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.20554228156158494
+      },
+      "head": {
+        "mean_overlap": 65.61162353598822,
+        "pose_success": 6,
+        "held_success": 6,
+        "coverage95": 0,
+        "mean_gain_pp": -3.4159693245655185,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.205744761241571
+      },
+      "lora": {
+        "mean_overlap": 66.06209470124158,
+        "pose_success": 4,
+        "held_success": 4,
+        "coverage95": 0,
+        "mean_gain_pp": -2.965498159312162,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.20661914237511772
+      },
+      "e2pred": {
+        "mean_overlap": 55.69817636585188,
+        "pose_success": 2,
+        "held_success": 2,
+        "coverage95": 0,
+        "mean_gain_pp": -13.329416494701865,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.20556598770419923
+      }
+    },
+    "clutter": {
+      "baseline": {
+        "mean_overlap": 20.119858615444656,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "head": {
+        "mean_overlap": 18.498211296301502,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -1.621647319143156,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.0
+      },
+      "lora": {
+        "mean_overlap": 10.941770969522452,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -9.178087645922206,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.0
+      },
+      "e2pred": {
+        "mean_overlap": 29.18198228701856,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 9.062123671573902,
+        "improved_tasks": 4,
+        "mean_realized_occlusion": 0.0
+      }
+    },
+    "texture": {
+      "baseline": {
+        "mean_overlap": 54.74884819829415,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "head": {
+        "mean_overlap": 73.89228533797659,
+        "pose_success": 4,
+        "held_success": 3,
+        "coverage95": 1,
+        "mean_gain_pp": 19.143437139682444,
+        "improved_tasks": 4,
+        "mean_realized_occlusion": 0.0
+      },
+      "lora": {
+        "mean_overlap": 61.83466821699378,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 7.085820018699635,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.0
+      },
+      "e2pred": {
+        "mean_overlap": 49.440164173801044,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": -5.308684024493101,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.0
+      }
+    },
+    "blur": {
+      "baseline": {
+        "mean_overlap": 74.71991033779393,
+        "pose_success": 4,
+        "held_success": 4,
+        "coverage95": 1,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "head": {
+        "mean_overlap": 74.27600315188776,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": -0.4439071859061758,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.0
+      },
+      "lora": {
+        "mean_overlap": 78.68063319664311,
+        "pose_success": 6,
+        "held_success": 6,
+        "coverage95": 0,
+        "mean_gain_pp": 3.960722858849163,
+        "improved_tasks": 4,
+        "mean_realized_occlusion": 0.0
+      },
+      "e2pred": {
+        "mean_overlap": 66.17690890947114,
+        "pose_success": 2,
+        "held_success": 2,
+        "coverage95": 1,
+        "mean_gain_pp": -8.543001428322809,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.0
+      }
+    },
+    "composed": {
+      "baseline": {
+        "mean_overlap": 51.56644411728706,
+        "pose_success": 1,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.24804608355329807
+      },
+      "head": {
+        "mean_overlap": 64.08429445421154,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": 12.517850336924482,
+        "improved_tasks": 5,
+        "mean_realized_occlusion": 0.26638821099284177
+      },
+      "lora": {
+        "mean_overlap": 52.4950310367021,
+        "pose_success": 2,
+        "held_success": 2,
+        "coverage95": 0,
+        "mean_gain_pp": 0.9285869194150344,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.25122761941295274
+      },
+      "e2pred": {
+        "mean_overlap": 39.880980470148735,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -11.685463647138326,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.270202188088369
+      }
+    }
+  }
+}
