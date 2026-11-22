@@ -91,7 +91,7 @@ def main():
     result = json.loads((root/'results.json').read_text())['pusht']
     seconds = {a: float(np.mean([r['seconds'] for r in rows if r['arm'] == a])) for a in arms}
     cols = ' | '.join(LABELS[a] for a in arms)
-    lines = [f'视觉干扰适配 e2pred 臂（fp32 规划，训练 seed {c["training_seed"]}）：PushT 六任务、{len(conditions)} 个视觉条件、{len(arms)} 臂',
+    lines = [f'视觉干扰适配 e2pred 臂（fp32 规划，训练 seed {c["training_seed"]}）：PushT {len(ids)} 任务、{len(conditions)} 个视觉条件、{len(arms)} 臂',
              f'全部 {len(rows)} 次 PushT 闭环规划完成，输入/权重哈希已核对；precision = {precisions[0]}（RSWM_PLAN_FP32=1）。',
              '这是自建小规模测试套件；同一环境的多种视觉条件不是多个独立任务环境。Wall 本次未跑。', '',
              'PushT平均最终块重合度%，越高越好（本次 fp32 + 重训适配器）：',
@@ -137,7 +137,7 @@ def main():
         lines += ['', f"e2pred 训练：最后一次记录(step {last['step']}) 预测损失 {last['prediction_loss']:.4f}（同 batch 冻结特征 {last['prediction_loss_frozen_same_batch']:.4f}），"
                   f"相对残差 {last['relative_residual']:.4f}，残差惩罚 {last['residual_penalty']:.5f}；验证集干扰输入→干净特征 MSE 均值 "
                   f"{t['validation_clean_target_mse_initial_mean']:.4f} → {t['validation_clean_target_mse_final_mean']:.4f}（e2pred 不优化这个量）。",
-                  f"塌缩检查（20 条验证轨迹，适配特征帧间方差 / 冻结特征帧间方差，< {cc['threshold']} 标红）：" + ', '.join(f'{k} {v:.3f}' for k, v in cc['mean_ratio'].items())
+                  f"塌缩检查（{c['pusht_val']} 条验证轨迹，适配特征帧间方差 / 冻结特征帧间方差，< {cc['threshold']} 标红）：" + ', '.join(f'{k} {v:.3f}' for k, v in cc['mean_ratio'].items())
                   + ('；**标红：'+', '.join(cc['flagged_conditions'])+'**' if cc['flag_red'] else '；未标红。')]
         for a in ('head', 'lora'):
             if a in train:
