@@ -1,0 +1,31 @@
+# visual_bench_e2: the pilot matrix (configs/experiment/visual_bench_pilot.yaml) plus a fourth arm e2pred
+# (same DualDinoLoRA as lora, trained with the frozen official predictor's one-step prediction loss instead of
+# clean-feature regression), PushT only, planning in fp32 (RSWM_PLAN_FP32=1), training seed 1.
+output: outputs/visual_bench_e2_s1
+envs: [pusht]
+pusht_data: data/pusht_noise
+wall_data: data/wall_pilot
+pusht_source: outputs/pusht_official_checkpoint
+wall_source: outputs/wall_lora_pilot/frozen
+wall_protocol: outputs/wall_lora_pilot/protocol.json
+task_seed: 14800000
+tasks_per_stratum: 2
+training_seed: 1
+batch_seed: 8361
+steps: 400
+batch: 8
+lr: 0.0003
+train_frames: 2
+pusht_train: 200
+pusht_val: 20
+wall_train: 128
+wall_val: 20
+wall_test: 30
+train_conditions: [clean, static_t, clutter, texture, blur]
+pusht_conditions: [clean, static_t, moving_t, clutter, texture, blur, composed]
+wall_conditions: [clean, static_t, clutter, texture, blur, composed]
+eval_severity: strong
+arms: [baseline, head, lora, e2pred]
+e2pred: {rho: 0.1, context: 3, stride: 5}
+planner: {samples: 64, iterations: 5, cycles: 10}
+memory_fraction: 0.15

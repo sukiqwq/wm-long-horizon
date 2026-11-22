@@ -1,0 +1,91 @@
+{
+  "top_level_keys": [
+    "action_encoder",
+    "decoder",
+    "decoder_optimizer",
+    "epoch",
+    "predictor",
+    "predictor_optimizer",
+    "proprio_encoder"
+  ],
+  "fields": {
+    "epoch": {
+      "kind": "scalar",
+      "value": 2
+    },
+    "predictor": {
+      "kind": "module",
+      "class": "ViTPredictor",
+      "parameters": 20122600
+    },
+    "predictor_optimizer": {
+      "kind": "optimizer",
+      "class": "AcceleratedOptimizer",
+      "param_states": 69,
+      "distinct_step_counts": [
+        123858
+      ],
+      "param_groups": [
+        {
+          "lr": 0.0005,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0.01,
+          "amsgrad": false,
+          "foreach": null,
+          "maximize": false,
+          "capturable": false,
+          "differentiable": false,
+          "fused": null,
+          "decoupled_weight_decay": true
+        }
+      ]
+    },
+    "decoder": {
+      "kind": "module",
+      "class": "VQVAE",
+      "parameters": 10140163
+    },
+    "decoder_optimizer": {
+      "kind": "optimizer",
+      "class": "AcceleratedOptimizer",
+      "param_states": 44,
+      "distinct_step_counts": [
+        123858
+      ],
+      "param_groups": [
+        {
+          "lr": 0.0003,
+          "betas": [
+            0.9,
+            0.999
+          ],
+          "eps": 1e-08,
+          "weight_decay": 0,
+          "amsgrad": false,
+          "maximize": false,
+          "foreach": null,
+          "capturable": false,
+          "differentiable": false,
+          "fused": null,
+          "decoupled_weight_decay": false
+        }
+      ]
+    },
+    "action_encoder": {
+      "kind": "module",
+      "class": "ProprioceptiveEmbedding",
+      "parameters": 110
+    },
+    "proprio_encoder": {
+      "kind": "module",
+      "class": "ProprioceptiveEmbedding",
+      "parameters": 50
+    }
+  },
+  "checkpoint": "data/checkpoints/dino_wm/outputs/pusht/checkpoints/model_latest.pth",
+  "checkpoint_sha256": "e909f0cec958fc0b49a79f2e85730ae6b5f83dee61a224705f91883eb3bb74c5"
+}

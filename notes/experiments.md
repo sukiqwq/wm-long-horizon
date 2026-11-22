@@ -410,3 +410,36 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
   held-out h20 action sensitivity does not separate E0 from E2. Caveat found on the way: **h1 action sensitivity is 0 by
   construction** (the action producing frame 1 is part of the shared context; rollout.py swaps actions from frame n_ctx on),
   so every h1 column of that metric in the tables is uninformative; h2 is the first informative step.
+- 2026-11-22 21:50 UTC — **visual-bench e2pred 准备（分支 exp/visual-bench-e2，自 origin/exp/visual-bench-pilot ec469fc 新建）**。
+  **第 0 步，作者 checkpoint 的训练量**（CPU，`scripts/convert_official_pusht.py` 顺带写 `outputs/pusht_official_checkpoint/payload_keys.json`）：
+  `data/checkpoints/dino_wm/outputs/pusht/checkpoints/model_latest.pth` 顶层键 = action_encoder, decoder, decoder_optimizer, epoch,
+  predictor, predictor_optimizer, proprio_encoder（整个 nn.Module 和 accelerate 的 AcceleratedOptimizer 对象被 pickle，不是 state_dict；
+  没有 global_step、rng、encoder、hydra 配置）。标量字段只有 epoch = 2。两个 optimizer 的 Adam 状态里每个参数的 step 计数都是
+  **123 858**（predictor 69 个参数张量、decoder 44 个，全部相同；predictor lr 5e-4 wd 0.01，decoder lr 3e-4）。对照：我们的
+  `pusht/e0_dino/t0_onestep/0_full33k/model_avg5.pth`（键 action_encoder, averaged_from, decoder, epoch=2, global_step=61929,
+  predictor, proprio_encoder）和 `t3_perturb/0_full1ep/model_step61929.pth`（键多 3 个 optimizer 和 rng，epoch=1, global_step=61929，
+  predictor_optimizer 的 step 计数 61929）。pusht_noise/train 18 685 条轨迹、4 帧 × frameskip 5 的切片共 1 981 721 个，batch 32 →
+  每 epoch 61 929 次更新（与我们的 global_step 一致）。所以作者 checkpoint 的参数更新次数能从 payload 确定：123 858 次 =
+  2 × 61 929，即同一切片数据、每进程 batch 32 下恰好 2 个 epoch，是我们 61 929 次的 2 倍；看过的样本数不能确定（accelerate 的进程数
+  不在 payload 里，多卡时每次更新消耗 进程数 × 32 个切片）。epoch 字段 = 2 与 2 个完整 epoch 一致。只记录，表不改。
+  **第 1 步，重建固定 predictor 和 tail**：作者 payload 的 predictor / action_encoder / proprio_encoder 的 state_dict 分别 strict
+  加载到 `rswm.pilot.Dynamics` 的 f / a / p（ViTPredictor depth 6, heads 16, mlp 2048, dim 404, pos_embedding (1, 588, 404)；
+  Conv1d(10→10) / Conv1d(4→10)）。20 条 valid 轨迹（id 0–19，长度 ≥ 30）各取帧 10/15/20/25：上游 VWorldModel.encode →
+  predict 与 Dynamics.pack → forward 的一步输出最大绝对差 **0.0**（输入拼接差 0.0；冻结前 10 块 + DinoTail 与上游 DinoV2Encoder
+  的 patch 特征差 0.0；预测输出均值绝对值 1.90）。写入 `outputs/pusht_official_checkpoint/conversion.json`。
+  sha256：tail.pt = 1e5f808f28835c17d30b75fad76c1a55683474af1b82b26e61980c4932c16ef4，与队友报告的 1e5f808f…c16ef4 一致；
+  dynamics.pt = e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213，前 8 位与报告的 e329afe6…c5a5213 一致，
+  末 7 位不一致（我们 …25d0a5213，报告 …c5a5213）；队友的文件读不到，无法判断是抄录差异还是序列化差异，predictor 权重本身
+  已用上游模型逐元素核对。Wall：`rswm/visual_bench.py` 加 `envs` 配置键（默认 [pusht, wall]，行为不变；visual_bench_e2 设 [pusht]
+  后 init / checked / summarize 不再要求 Wall 的源文件、划分和评估），Wall 不跑。
+  **第 2 步，精度**：`rswm/pusht_control.plan` 的 fp16 autocast 加环境变量 RSWM_PLAN_FP32=1 → enabled=False（默认不变）；
+  `controls_*.json` 每行和 `verification_*.json` 记录 precision（fp32 / fp16_autocast）。
+  **第 3 步，e2pred 臂**：`rswm/visual_bench.py` train 增加 e2pred（DualDinoLoRA rank 4 blend 0.1，12 288 参数，与 lora 同构同初始化）；
+  训练数据 = 单帧缓存的每个 (轨迹, 锚帧, 条件) 例子对应的 4 帧窗口 [s, s+5, s+10, s+15]，s = min(锚帧, T−16)，4 帧都用该例子的
+  layout 和 severity 施加同一干扰；顺序与单帧缓存相同，batch 索引流相同（batch_sha256 必须与 head / lora 一致）；predictor =
+  `outputs/pusht_official_checkpoint/dynamics.pt` 冻结（训练前后 tensor_hash 核对）；损失 = `rswm.pilot.prediction_loss`（3 步
+  teacher-forced，目标 = 适配后的下一帧特征，detach）+ 0.1 · ‖z − z_frozen‖² / ‖z_frozen‖²；400 步、batch 8、lr 3e-4、AdamW wd 0.01；
+  每 100 步记录预测损失、残差惩罚、相对残差、同一 batch 下冻结特征的预测损失、验证集"干扰输入 → 干净特征" MSE；训练后在 20 条
+  验证轨迹（帧 0,5,…,45）上算适配特征帧间方差 / 冻结特征帧间方差，干净和 4 种训练干扰（strong）各一个，< 0.5 标红。
+  配置 `configs/experiment/visual_bench_e2_s{0,1}.yaml`（arms [baseline, head, lora, e2pred]，training_seed 0 / 1，其余同 pilot）。
+  队友提交的 results.json 没有每个 control 的 seconds（只有均值汇总），总时长改用我们自己 fp32 冒烟跑的单次 control 用时估计。

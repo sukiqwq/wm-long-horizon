@@ -21,3 +21,12 @@ E0 与 E2 之间不比 latent 误差绝对值（latent 空间不同），只比�
 - **T1 门**（GPU 4，决定第二个 E2 run）：T1 s0 的 epoch-10 评估满足 动作敏感度 h20 ≥ 0.3 且 h1 位置误差 ≤ 2 × T0 → "T1 未塌缩" → E2+T1；否则 E2+T3 s0，迁移测试改用 E2+T3 编码器。
 - **T2-v2 门**（GPU 5）：E0+T2-v2 s0 的 epoch-3 评估若疑似塌缩（动作敏感度 h20 < 0.3 或 h1 位置误差 > 2 × T0）→ 后续 E2+T2-v2 换成 E2+T3 s0，迁移测试改用 E2+T3 编码器。
 - 不早停；疑似塌缩只标记（`<eval_dir>/collapse_check.json` + experiments.md 一行）。
+
+## 视觉干扰适配：e2pred 臂（预先判读，写于 2026-11-22 21:55 UTC，跑之前）
+e2pred = 与 lora 同构的 DualDinoLoRA，只是训练信号换成冻结官方 predictor 的一步预测损失（不用干净特征）。PushT 六任务、fp32 规划、
+seed 0 和 seed 1 分开判，看 static_t / texture / composed 三个条件的平均最终重合度（百分点）：
+- e2pred 与 lora 的差在 ±5 个点内 → "预测损失足以驱动抗干扰适配"；
+- e2pred 接近 frozen（|e2pred − frozen| ≤ 3 个点）→ "需要干净监督"；
+- e2pred 低于 frozen 5 个点以上 → "被预测损失带偏"。
+其余情况（例如 e2pred 高于 lora 5 个点以上，或在 frozen 与 lora 之间）按条件逐个写明，不归入上面三类。跑完对号，一次判定。
+附带观察项（不参与判定）：训练期相对残差、塌缩检查（帧间方差比 < 0.5 标红）、验证集"干扰输入 → 干净特征" MSE 是否下降。

@@ -6,6 +6,7 @@ not a full-data retraining or reproduction of the upstream planning budget.
 """
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 import numpy as np
@@ -65,7 +66,8 @@ def plan(model, history, goal, args, rng, mu):
     for _ in range(args.iterations):
         candidates = mu + sigma*torch.randn(args.samples,args.horizon,10,device=mu.device,generator=rng)
         candidates[0] = mu
-        with torch.autocast(mu.device.type,dtype=torch.float16,enabled=mu.is_cuda):
+        # RSWM_PLAN_FP32=1 disables the fp16 autocast (visual_bench_e2 re-runs); default unchanged.
+        with torch.autocast(mu.device.type,dtype=torch.float16,enabled=mu.is_cuda and os.environ.get('RSWM_PLAN_FP32')!='1'):
             values = torch.cat([costs(model,history,chunk,goal) for chunk in candidates.split(16)])
         if not torch.isfinite(values).all():
             raise RuntimeError('Nonfinite planning cost')
