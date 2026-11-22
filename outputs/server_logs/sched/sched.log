@@ -424,3 +424,10 @@
 [2026-11-21 13:25:26 UTC] DONE   job=plan_F_e0t3_step61929 rc=0
 [2026-11-21 14:15:41 UTC] DONE   job=plan_E_e0t0_step61929 rc=0
 [2026-11-21 14:17:00 UTC] scheduler stop (running jobs keep running)
+[2026-11-21 16:59:40 UTC] scheduler start pid=2253126 max_gpus=2 excluded=[2]
+[2026-11-21 16:59:41 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-21 17:00:41 UTC] ASSIGN job=plan_G_e0t0_step52720 kind=eval gpu=0 attempt=1 pid=2253160 log=plan_G_e0t0_step52720.1.log
+[2026-11-21 17:00:41 UTC] ASSIGN job=plan_H_e0t3_step59320 kind=eval gpu=1 attempt=1 pid=2253161 log=plan_H_e0t3_step59320.1.log
+[2026-11-22 00:01:49 UTC] DONE   job=plan_G_e0t0_step52720 rc=0
+[2026-11-22 00:01:49 UTC] DONE   job=plan_H_e0t3_step59320 rc=0
+[2026-11-22 00:02:58 UTC] scheduler stop (running jobs keep running)

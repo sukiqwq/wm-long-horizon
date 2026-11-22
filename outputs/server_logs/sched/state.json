@@ -2576,5 +2576,47 @@
   "started": "2026-11-21 06:35:21",
   "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_F_e0t3_step61929.1.log",
   "finished": "2026-11-21 13:25:26"
+ },
+ "plan_G_e0t0_step52720": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 0,
+    "started": "2026-11-21 17:00:41",
+    "pid": 2253160,
+    "finished": "2026-11-22 00:01:49",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-21 17:00:41",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_G_e0t0_step52720.1.log",
+  "finished": "2026-11-22 00:01:49"
+ },
+ "plan_H_e0t3_step59320": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 1,
+    "started": "2026-11-21 17:00:41",
+    "pid": 2253161,
+    "finished": "2026-11-22 00:01:49",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-21 17:00:41",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_H_e0t3_step59320.1.log",
+  "finished": "2026-11-22 00:01:49"
  }
 }

@@ -1,0 +1,2 @@
+[2026-11-21 17:00:49,979][__main__][INFO] - Planning result saved dir: /home/rl12687/wm-long-horizon/outputs/plan_outputs/20261121_170045_pusht_e0_dino_t0_onestep_0_full33k_gHcfg
+[2026-11-21 17:00:55,384][dinov2][INFO] - using MLP layer as FFN

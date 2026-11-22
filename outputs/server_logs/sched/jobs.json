@@ -1188,5 +1188,19 @@
    "plan_D_authors"
   ],
   "cmd": "source scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy WANDB_MODE=offline scripts/server/gpu_peak.sh outputs/server_logs/sched/plan_F_e0t3_step61929.gpu_peak.txt python scripts/upstream.py plan --config-name plan_pusht.yaml ckpt_base_path=$RSWM_OUTPUT_DIR/.. model_name=pusht/e0_dino/t3_perturb/0_full1ep model_epoch=step61929 planner.max_iter=3"
+ },
+ {
+  "id": "plan_G_e0t0_step52720",
+  "kind": "eval",
+  "mem_gib": 46,
+  "resume": false,
+  "cmd": "source scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy WANDB_MODE=offline scripts/server/gpu_peak.sh outputs/server_logs/sched/plan_G_e0t0_step52720.gpu_peak.txt python scripts/upstream.py plan --config-name plan_pusht.yaml ckpt_base_path=$RSWM_OUTPUT_DIR/.. model_name=pusht/e0_dino/t0_onestep/0_full33k model_epoch=step52720 planner.max_iter=3"
+ },
+ {
+  "id": "plan_H_e0t3_step59320",
+  "kind": "eval",
+  "mem_gib": 46,
+  "resume": false,
+  "cmd": "source scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy WANDB_MODE=offline scripts/server/gpu_peak.sh outputs/server_logs/sched/plan_H_e0t3_step59320.gpu_peak.txt python scripts/upstream.py plan --config-name plan_pusht.yaml ckpt_base_path=$RSWM_OUTPUT_DIR/.. model_name=pusht/e0_dino/t3_perturb/0_full1ep model_epoch=step59320 planner.max_iter=3"
  }
 ]
