@@ -1,0 +1,26 @@
+[
+ {
+  "id": "plan_I_e0t0_step49420_r4",
+  "kind": "eval",
+  "mem_gib": 46,
+  "resume": false,
+  "after": [],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy WANDB_MODE=offline /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_I_e0t0_step49420_r4.gpu_peak.txt python scripts/upstream.py plan --config-name plan_pusht.yaml ckpt_base_path=/home/rl12687/wm-lh-planning-curve model_name=pusht/e0_dino/t0_onestep/0_full33k model_epoch=step49420 planner.max_iter=3 hydra.run.dir=/home/rl12687/wm-lh-planning-curve/outputs/plan_outputs/20261123_planI_pusht_e0_dino_t0_onestep_0_full33k_step49420_gHcfg"
+ },
+ {
+  "id": "plan_J_e0t0_step56020_r4",
+  "kind": "eval",
+  "mem_gib": 46,
+  "resume": false,
+  "after": [],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy WANDB_MODE=offline /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_J_e0t0_step56020_r4.gpu_peak.txt python scripts/upstream.py plan --config-name plan_pusht.yaml ckpt_base_path=/home/rl12687/wm-lh-planning-curve model_name=pusht/e0_dino/t0_onestep/0_full33k model_epoch=step56020 planner.max_iter=3 hydra.run.dir=/home/rl12687/wm-lh-planning-curve/outputs/plan_outputs/20261123_planJ_pusht_e0_dino_t0_onestep_0_full33k_step56020_gHcfg"
+ },
+ {
+  "id": "plan_K_e0t0_step59320_r3",
+  "kind": "eval",
+  "mem_gib": 46,
+  "resume": false,
+  "after": [],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy WANDB_MODE=offline /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_K_e0t0_step59320_r3.gpu_peak.txt python scripts/upstream.py plan --config-name plan_pusht.yaml ckpt_base_path=/home/rl12687/wm-lh-planning-curve model_name=pusht/e0_dino/t0_onestep/0_full33k model_epoch=step59320 planner.max_iter=3 hydra.run.dir=/home/rl12687/wm-lh-planning-curve/outputs/plan_outputs/20261123_planK_pusht_e0_dino_t0_onestep_0_full33k_step59320_gHcfg"
+ }
+]
