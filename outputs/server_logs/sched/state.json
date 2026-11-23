@@ -693,55 +693,67 @@
   "finished": "2026-11-23 05:04:47"
  },
  "plan_K_e0t0_step59320_r3": {
-  "status": "running",
+  "status": "done",
   "attempts": 1,
-  "gpu": 4,
-  "pid": 2378119,
+  "gpu": null,
+  "pid": null,
   "model": "NVIDIA RTX A6000",
   "history": [
    {
     "attempt": 1,
     "gpu": 4,
     "started": "2026-11-23 05:04:47",
-    "pid": 2378119
+    "pid": 2378119,
+    "finished": "2026-11-23 14:06:07",
+    "rc": null,
+    "ok": true
    }
   ],
   "started": "2026-11-23 05:04:47",
-  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_K_e0t0_step59320_r3.1.log"
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_K_e0t0_step59320_r3.1.log",
+  "finished": "2026-11-23 14:06:07"
  },
  "plan_I_e0t0_step49420_r4": {
-  "status": "running",
+  "status": "done",
   "attempts": 1,
-  "gpu": 0,
-  "pid": 2379085,
+  "gpu": null,
+  "pid": null,
   "model": "NVIDIA RTX A6000",
   "history": [
    {
     "attempt": 1,
     "gpu": 0,
     "started": "2026-11-23 05:05:47",
-    "pid": 2379085
+    "pid": 2379085,
+    "finished": "2026-11-23 14:24:13",
+    "rc": null,
+    "ok": true
    }
   ],
   "started": "2026-11-23 05:05:47",
-  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_I_e0t0_step49420_r4.1.log"
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_I_e0t0_step49420_r4.1.log",
+  "finished": "2026-11-23 14:24:13"
  },
  "plan_J_e0t0_step56020_r4": {
-  "status": "running",
+  "status": "done",
   "attempts": 1,
-  "gpu": 6,
-  "pid": 2432227,
+  "gpu": null,
+  "pid": null,
   "model": "NVIDIA RTX A6000",
   "history": [
    {
     "attempt": 1,
     "gpu": 6,
     "started": "2026-11-23 08:19:19",
-    "pid": 2432227
+    "pid": 2432227,
+    "finished": "2026-11-23 15:10:27",
+    "rc": 0,
+    "ok": true
    }
   ],
   "started": "2026-11-23 08:19:19",
-  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_J_e0t0_step56020_r4.1.log"
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_J_e0t0_step56020_r4.1.log",
+  "finished": "2026-11-23 15:10:27"
  },
  "vbrand_smoke_init": {
   "status": "done",
@@ -1057,5 +1069,593 @@
   "started": "2026-11-23 08:57:31",
   "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbrand_s1_summarize.1.log",
   "finished": "2026-11-23 08:58:31"
+ },
+ "avgw_e0t0_avgW1": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:38:47",
+    "pid": 2529635,
+    "finished": "2026-11-23 19:39:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:38:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/avgw_e0t0_avgW1.1.log",
+  "finished": "2026-11-23 19:39:47"
+ },
+ "evalw_e0t0_avgW1": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 0,
+    "started": "2026-11-23 19:39:47",
+    "pid": 2531788,
+    "finished": "2026-11-23 19:41:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:39:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW1.1.log",
+  "finished": "2026-11-23 19:41:47"
+ },
+ "avgw_e0t0_avgW2": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:38:47",
+    "pid": 2529636,
+    "finished": "2026-11-23 19:39:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:38:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/avgw_e0t0_avgW2.1.log",
+  "finished": "2026-11-23 19:39:47"
+ },
+ "evalw_e0t0_avgW2": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 4,
+    "started": "2026-11-23 19:39:47",
+    "pid": 2531789,
+    "finished": "2026-11-23 19:41:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:39:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW2.1.log",
+  "finished": "2026-11-23 19:41:47"
+ },
+ "avgw_e0t0_avgW3": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:38:47",
+    "pid": 2529639,
+    "finished": "2026-11-23 19:39:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:38:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/avgw_e0t0_avgW3.1.log",
+  "finished": "2026-11-23 19:39:47"
+ },
+ "evalw_e0t0_avgW3": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 5,
+    "started": "2026-11-23 19:39:47",
+    "pid": 2531792,
+    "finished": "2026-11-23 19:41:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:39:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW3.1.log",
+  "finished": "2026-11-23 19:41:47"
+ },
+ "avgw_e0t0_avgW4": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:38:47",
+    "pid": 2529642,
+    "finished": "2026-11-23 19:39:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:38:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/avgw_e0t0_avgW4.1.log",
+  "finished": "2026-11-23 19:39:47"
+ },
+ "evalw_e0t0_avgW4": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 6,
+    "started": "2026-11-23 19:39:47",
+    "pid": 2531794,
+    "finished": "2026-11-23 19:41:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:39:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW4.1.log",
+  "finished": "2026-11-23 19:41:47"
+ },
+ "avgw_e0t3_avgW1": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:38:47",
+    "pid": 2529646,
+    "finished": "2026-11-23 19:39:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:38:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/avgw_e0t3_avgW1.1.log",
+  "finished": "2026-11-23 19:39:47"
+ },
+ "evalw_e0t3_avgW1": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 7,
+    "started": "2026-11-23 19:41:48",
+    "pid": 2536322,
+    "finished": "2026-11-23 19:43:48",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:41:48",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t3_avgW1.1.log",
+  "finished": "2026-11-23 19:43:48"
+ },
+ "avgw_e0t3_avgW2": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:38:47",
+    "pid": 2529652,
+    "finished": "2026-11-23 19:39:47",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:38:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/avgw_e0t3_avgW2.1.log",
+  "finished": "2026-11-23 19:39:47"
+ },
+ "evalw_e0t3_avgW2": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 0,
+    "started": "2026-11-23 19:42:48",
+    "pid": 2537241,
+    "finished": "2026-11-23 19:44:48",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:42:48",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t3_avgW2.1.log",
+  "finished": "2026-11-23 19:44:48"
+ },
+ "vbpred_smoke_init": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:49:50",
+    "pid": 2539441,
+    "finished": "2026-11-23 19:50:50",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:49:50",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_smoke_init.1.log",
+  "finished": "2026-11-23 19:50:50"
+ },
+ "vbpred_smoke_train": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 0,
+    "started": "2026-11-23 19:50:50",
+    "pid": 2539581,
+    "finished": "2026-11-23 19:51:51",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:50:50",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_smoke_train.1.log",
+  "finished": "2026-11-23 19:51:51"
+ },
+ "vbpred_smoke_pusht0": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 4,
+    "started": "2026-11-23 19:51:51",
+    "pid": 2539822,
+    "finished": "2026-11-23 19:57:52",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:51:51",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_smoke_pusht0.1.log",
+  "finished": "2026-11-23 19:57:52"
+ },
+ "vbpred_smoke_pusht1": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 5,
+    "started": "2026-11-23 19:51:51",
+    "pid": 2539823,
+    "finished": "2026-11-23 19:54:51",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:51:51",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_smoke_pusht1.1.log",
+  "finished": "2026-11-23 19:54:51"
+ },
+ "vbpred_smoke_summarize": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:57:53",
+    "pid": 2540613,
+    "finished": "2026-11-23 19:58:53",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:57:53",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_smoke_summarize.1.log",
+  "finished": "2026-11-23 19:58:53"
+ },
+ "vbpred_s0_init": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:58:53",
+    "pid": 2540725,
+    "finished": "2026-11-23 19:59:53",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:58:53",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s0_init.1.log",
+  "finished": "2026-11-23 19:59:53"
+ },
+ "vbpred_s0_train": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 0,
+    "started": "2026-11-23 19:59:53",
+    "pid": 2540945,
+    "finished": "2026-11-23 20:03:54",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:59:53",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s0_train.1.log",
+  "finished": "2026-11-23 20:03:54"
+ },
+ "vbpred_s0_pusht0": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 5,
+    "started": "2026-11-23 20:03:54",
+    "pid": 2543474,
+    "finished": "2026-11-23 20:36:04",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 20:03:54",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s0_pusht0.1.log",
+  "finished": "2026-11-23 20:36:04"
+ },
+ "vbpred_s0_pusht1": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 6,
+    "started": "2026-11-23 20:03:54",
+    "pid": 2543475,
+    "finished": "2026-11-23 20:36:04",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 20:03:54",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s0_pusht1.1.log",
+  "finished": "2026-11-23 20:36:04"
+ },
+ "vbpred_s0_summarize": {
+  "status": "failed",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 20:36:04",
+    "pid": 2549442,
+    "finished": "2026-11-23 20:37:04",
+    "rc": 1,
+    "ok": false
+   }
+  ],
+  "started": "2026-11-23 20:36:04",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s0_summarize.1.log",
+  "finished": "2026-11-23 20:37:04"
+ },
+ "vbpred_s1_init": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 19:58:53",
+    "pid": 2540726,
+    "finished": "2026-11-23 19:59:53",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:58:53",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s1_init.1.log",
+  "finished": "2026-11-23 19:59:53"
+ },
+ "vbpred_s1_train": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 4,
+    "started": "2026-11-23 19:59:53",
+    "pid": 2540946,
+    "finished": "2026-11-23 20:03:54",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 19:59:53",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s1_train.1.log",
+  "finished": "2026-11-23 20:03:54"
+ },
+ "vbpred_s1_pusht0": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 7,
+    "started": "2026-11-23 20:03:54",
+    "pid": 2543477,
+    "finished": "2026-11-23 20:36:04",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 20:03:54",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s1_pusht0.1.log",
+  "finished": "2026-11-23 20:36:04"
+ },
+ "vbpred_s1_pusht1": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 0,
+    "started": "2026-11-23 20:04:55",
+    "pid": 2543855,
+    "finished": "2026-11-23 20:37:04",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 20:04:55",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s1_pusht1.1.log",
+  "finished": "2026-11-23 20:37:04"
+ },
+ "vbpred_s1_summarize": {
+  "status": "failed",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-23 20:37:04",
+    "pid": 2549949,
+    "finished": "2026-11-23 20:38:04",
+    "rc": 1,
+    "ok": false
+   }
+  ],
+  "started": "2026-11-23 20:37:04",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s1_summarize.1.log",
+  "finished": "2026-11-23 20:38:04"
+ },
+ "vbpred_probe_a": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 4,
+    "started": "2026-11-23 20:36:04",
+    "pid": 2549443,
+    "finished": "2026-11-23 20:37:04",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 20:36:04",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_probe_a.1.log",
+  "finished": "2026-11-23 20:37:04"
  }
 }

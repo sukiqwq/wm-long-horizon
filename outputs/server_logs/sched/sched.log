@@ -174,3 +174,70 @@
 [2026-11-23 08:57:31 UTC] DONE   job=vbrand_s1_pusht1 rc=None
 [2026-11-23 08:57:31 UTC] ASSIGN job=vbrand_s1_summarize kind=other gpu=None attempt=1 pid=2444916 log=vbrand_s1_summarize.1.log
 [2026-11-23 08:58:31 UTC] DONE   job=vbrand_s1_summarize rc=0
+[2026-11-23 14:06:07 UTC] DONE   job=plan_K_e0t0_step59320_r3 rc=None
+[2026-11-23 14:24:13 UTC] DONE   job=plan_I_e0t0_step49420_r4 rc=None
+[2026-11-23 15:10:27 UTC] DONE   job=plan_J_e0t0_step56020_r4 rc=0
+[2026-11-23 19:38:47 UTC] ASSIGN job=avgw_e0t0_avgW1 kind=other gpu=None attempt=1 pid=2529635 log=avgw_e0t0_avgW1.1.log
+[2026-11-23 19:38:47 UTC] ASSIGN job=avgw_e0t0_avgW2 kind=other gpu=None attempt=1 pid=2529636 log=avgw_e0t0_avgW2.1.log
+[2026-11-23 19:38:47 UTC] ASSIGN job=avgw_e0t0_avgW3 kind=other gpu=None attempt=1 pid=2529639 log=avgw_e0t0_avgW3.1.log
+[2026-11-23 19:38:47 UTC] ASSIGN job=avgw_e0t0_avgW4 kind=other gpu=None attempt=1 pid=2529642 log=avgw_e0t0_avgW4.1.log
+[2026-11-23 19:38:47 UTC] ASSIGN job=avgw_e0t3_avgW1 kind=other gpu=None attempt=1 pid=2529646 log=avgw_e0t3_avgW1.1.log
+[2026-11-23 19:38:47 UTC] ASSIGN job=avgw_e0t3_avgW2 kind=other gpu=None attempt=1 pid=2529652 log=avgw_e0t3_avgW2.1.log
+[2026-11-23 19:39:47 UTC] DONE   job=avgw_e0t0_avgW1 rc=0
+[2026-11-23 19:39:47 UTC] DONE   job=avgw_e0t0_avgW2 rc=0
+[2026-11-23 19:39:47 UTC] DONE   job=avgw_e0t0_avgW3 rc=0
+[2026-11-23 19:39:47 UTC] DONE   job=avgw_e0t0_avgW4 rc=0
+[2026-11-23 19:39:47 UTC] DONE   job=avgw_e0t3_avgW1 rc=0
+[2026-11-23 19:39:47 UTC] DONE   job=avgw_e0t3_avgW2 rc=0
+[2026-11-23 19:39:47 UTC] ASSIGN job=evalw_e0t0_avgW1 kind=eval gpu=0 attempt=1 pid=2531788 log=evalw_e0t0_avgW1.1.log
+[2026-11-23 19:39:47 UTC] ASSIGN job=evalw_e0t0_avgW2 kind=eval gpu=4 attempt=1 pid=2531789 log=evalw_e0t0_avgW2.1.log
+[2026-11-23 19:39:47 UTC] ASSIGN job=evalw_e0t0_avgW3 kind=eval gpu=5 attempt=1 pid=2531792 log=evalw_e0t0_avgW3.1.log
+[2026-11-23 19:39:47 UTC] ASSIGN job=evalw_e0t0_avgW4 kind=eval gpu=6 attempt=1 pid=2531794 log=evalw_e0t0_avgW4.1.log
+[2026-11-23 19:39:47 UTC] WAIT   pending=['evalw_e0t3_avgW1', 'evalw_e0t3_avgW2'] occupied=[0, 4, 5, 6] confirmed_free=[0, 4, 5, 6, 7] mem={0: 1, 1: 45120, 3: 45120, 4: 1, 5: 1, 6: 1, 7: 1}
+[2026-11-23 19:41:47 UTC] DONE   job=evalw_e0t0_avgW1 rc=0
+[2026-11-23 19:41:47 UTC] DONE   job=evalw_e0t0_avgW2 rc=0
+[2026-11-23 19:41:47 UTC] DONE   job=evalw_e0t0_avgW3 rc=0
+[2026-11-23 19:41:47 UTC] DONE   job=evalw_e0t0_avgW4 rc=0
+[2026-11-23 19:41:48 UTC] ASSIGN job=evalw_e0t3_avgW1 kind=eval gpu=7 attempt=1 pid=2536322 log=evalw_e0t3_avgW1.1.log
+[2026-11-23 19:42:48 UTC] ASSIGN job=evalw_e0t3_avgW2 kind=eval gpu=0 attempt=1 pid=2537241 log=evalw_e0t3_avgW2.1.log
+[2026-11-23 19:43:48 UTC] DONE   job=evalw_e0t3_avgW1 rc=0
+[2026-11-23 19:44:48 UTC] DONE   job=evalw_e0t3_avgW2 rc=0
+[2026-11-23 19:49:50 UTC] ASSIGN job=vbpred_smoke_init kind=other gpu=None attempt=1 pid=2539441 log=vbpred_smoke_init.1.log
+[2026-11-23 19:50:50 UTC] DONE   job=vbpred_smoke_init rc=0
+[2026-11-23 19:50:50 UTC] ASSIGN job=vbpred_smoke_train kind=train gpu=0 attempt=1 pid=2539581 log=vbpred_smoke_train.1.log
+[2026-11-23 19:51:51 UTC] DONE   job=vbpred_smoke_train rc=0
+[2026-11-23 19:51:51 UTC] ASSIGN job=vbpred_smoke_pusht0 kind=eval gpu=4 attempt=1 pid=2539822 log=vbpred_smoke_pusht0.1.log
+[2026-11-23 19:51:51 UTC] ASSIGN job=vbpred_smoke_pusht1 kind=eval gpu=5 attempt=1 pid=2539823 log=vbpred_smoke_pusht1.1.log
+[2026-11-23 19:54:51 UTC] DONE   job=vbpred_smoke_pusht1 rc=0
+[2026-11-23 19:57:52 UTC] DONE   job=vbpred_smoke_pusht0 rc=0
+[2026-11-23 19:57:53 UTC] ASSIGN job=vbpred_smoke_summarize kind=other gpu=None attempt=1 pid=2540613 log=vbpred_smoke_summarize.1.log
+[2026-11-23 19:58:53 UTC] DONE   job=vbpred_smoke_summarize rc=0
+[2026-11-23 19:58:53 UTC] ASSIGN job=vbpred_s0_init kind=other gpu=None attempt=1 pid=2540725 log=vbpred_s0_init.1.log
+[2026-11-23 19:58:53 UTC] ASSIGN job=vbpred_s1_init kind=other gpu=None attempt=1 pid=2540726 log=vbpred_s1_init.1.log
+[2026-11-23 19:59:53 UTC] DONE   job=vbpred_s0_init rc=0
+[2026-11-23 19:59:53 UTC] DONE   job=vbpred_s1_init rc=0
+[2026-11-23 19:59:53 UTC] ASSIGN job=vbpred_s0_train kind=train gpu=0 attempt=1 pid=2540945 log=vbpred_s0_train.1.log
+[2026-11-23 19:59:53 UTC] ASSIGN job=vbpred_s1_train kind=train gpu=4 attempt=1 pid=2540946 log=vbpred_s1_train.1.log
+[2026-11-23 20:03:54 UTC] DONE   job=vbpred_s0_train rc=0
+[2026-11-23 20:03:54 UTC] DONE   job=vbpred_s1_train rc=0
+[2026-11-23 20:03:54 UTC] ASSIGN job=vbpred_s0_pusht0 kind=eval gpu=5 attempt=1 pid=2543474 log=vbpred_s0_pusht0.1.log
+[2026-11-23 20:03:54 UTC] ASSIGN job=vbpred_s0_pusht1 kind=eval gpu=6 attempt=1 pid=2543475 log=vbpred_s0_pusht1.1.log
+[2026-11-23 20:03:54 UTC] ASSIGN job=vbpred_s1_pusht0 kind=eval gpu=7 attempt=1 pid=2543477 log=vbpred_s1_pusht0.1.log
+[2026-11-23 20:03:54 UTC] WAIT   pending=['vbpred_s1_pusht1', 'vbpred_probe_a'] occupied=[5, 6, 7] confirmed_free=[5, 6, 7] mem={0: 1, 1: 45120, 3: 45120, 4: 1, 5: 1, 6: 1, 7: 1}
+[2026-11-23 20:04:55 UTC] ASSIGN job=vbpred_s1_pusht1 kind=eval gpu=0 attempt=1 pid=2543855 log=vbpred_s1_pusht1.1.log
+[2026-11-23 20:08:56 UTC] WAIT   pending=['vbpred_probe_a'] occupied=[0, 5, 6, 7] confirmed_free=[4] mem={0: 1262, 1: 45120, 3: 45120, 4: 1, 5: 1262, 6: 1262, 7: 1262}
+[2026-11-23 20:13:57 UTC] WAIT   pending=['vbpred_probe_a'] occupied=[0, 5, 6, 7] confirmed_free=[4] mem={0: 1262, 1: 45120, 3: 45120, 4: 1, 5: 1262, 6: 1262, 7: 1262}
+[2026-11-23 20:18:59 UTC] WAIT   pending=['vbpred_probe_a'] occupied=[0, 5, 6, 7] confirmed_free=[4] mem={0: 1262, 1: 45120, 3: 45120, 4: 1, 5: 1262, 6: 1262, 7: 1262}
+[2026-11-23 20:24:00 UTC] WAIT   pending=['vbpred_probe_a'] occupied=[0, 5, 6, 7] confirmed_free=[4] mem={0: 1262, 1: 45120, 3: 45120, 4: 1, 5: 1262, 6: 1262, 7: 1262}
+[2026-11-23 20:29:02 UTC] WAIT   pending=['vbpred_probe_a'] occupied=[0, 5, 6, 7] confirmed_free=[4] mem={0: 1262, 1: 45120, 3: 45120, 4: 1, 5: 1262, 6: 1262, 7: 1262}
+[2026-11-23 20:34:03 UTC] WAIT   pending=['vbpred_probe_a'] occupied=[0, 5, 6, 7] confirmed_free=[4] mem={0: 1262, 1: 45120, 3: 45120, 4: 1, 5: 1262, 6: 1262, 7: 1262}
+[2026-11-23 20:36:04 UTC] DONE   job=vbpred_s0_pusht0 rc=0
+[2026-11-23 20:36:04 UTC] DONE   job=vbpred_s0_pusht1 rc=0
+[2026-11-23 20:36:04 UTC] DONE   job=vbpred_s1_pusht0 rc=0
+[2026-11-23 20:36:04 UTC] ASSIGN job=vbpred_s0_summarize kind=other gpu=None attempt=1 pid=2549442 log=vbpred_s0_summarize.1.log
+[2026-11-23 20:36:04 UTC] ASSIGN job=vbpred_probe_a kind=eval gpu=4 attempt=1 pid=2549443 log=vbpred_probe_a.1.log
+[2026-11-23 20:37:04 UTC] FAIL   job=vbpred_s0_summarize rc=1 attempt=1 -> failed, left alone
+[2026-11-23 20:37:04 UTC] DONE   job=vbpred_s1_pusht1 rc=0
+[2026-11-23 20:37:04 UTC] DONE   job=vbpred_probe_a rc=0
+[2026-11-23 20:37:04 UTC] ASSIGN job=vbpred_s1_summarize kind=other gpu=None attempt=1 pid=2549949 log=vbpred_s1_summarize.1.log
+[2026-11-23 20:38:04 UTC] FAIL   job=vbpred_s1_summarize rc=1 attempt=1 -> failed, left alone

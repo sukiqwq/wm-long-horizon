@@ -1,0 +1,54 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+/home/rl12687/wm-long-horizon/third_party/dino_wm/datasets/pusht_dset.py:36: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.states = torch.load(self.data_path / "states.pth")
+/home/rl12687/wm-long-horizon/third_party/dino_wm/datasets/pusht_dset.py:39: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.actions = torch.load(self.data_path / "rel_actions.pth")
+/home/rl12687/wm-long-horizon/third_party/dino_wm/datasets/pusht_dset.py:70: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.velocities = torch.load(self.data_path / "velocities.pth")
+Loaded 18685 rollouts
+CACHE pusht train 40 / 200 6.0
+CACHE pusht train 80 / 200 10.7
+CACHE pusht train 120 / 200 15.2
+CACHE pusht train 160 / 200 21.4
+CACHE pusht train 200 / 200 27.8
+Loaded 21 rollouts
+Loaded 18685 rollouts
+SEQ_CACHE pusht 40 / 200 12.3
+SEQ_CACHE pusht 80 / 200 24.4
+SEQ_CACHE pusht 120 / 200 36.3
+SEQ_CACHE pusht 160 / 200 48.4
+SEQ_CACHE pusht 200 / 200 60.6
+Loaded 21 rollouts
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+TRAIN pusht predft {'step': 100, 'loss': 0.17325152456760406, 'prediction_loss': 0.17325152456760406, 'prediction_loss_frozen_same_batch': 0.18148212134838104, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.06026337668299675, 'val_clean_prediction_loss': 0.07234619557857513}
+TRAIN pusht predft {'step': 200, 'loss': 0.25455954670906067, 'prediction_loss': 0.25455954670906067, 'prediction_loss_frozen_same_batch': 0.5926657915115356, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.06026337668299675, 'val_clean_prediction_loss': 0.07274129986763}
+TRAIN pusht predft {'step': 300, 'loss': 0.2730071246623993, 'prediction_loss': 0.2730071246623993, 'prediction_loss_frozen_same_batch': 0.7968465089797974, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.06026337668299675, 'val_clean_prediction_loss': 0.07180134952068329}
+TRAIN pusht predft {'step': 400, 'loss': 0.2617019712924957, 'prediction_loss': 0.2617019712924957, 'prediction_loss_frozen_same_batch': 0.48177629709243774, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.06026337668299675, 'val_clean_prediction_loss': 0.07168275117874146}
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+TRAIN pusht joint {'step': 100, 'loss': 0.18507270514965057, 'prediction_loss': 0.18442320823669434, 'prediction_loss_frozen_same_batch': 0.18148212134838104, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.06026337668299675, 'val_clean_prediction_loss': 0.08304605633020401, 'val_clean_prediction_loss_frozen_predictor_adapted_features': 0.08847887814044952, 'val_clean_prediction_loss_adapted_predictor_frozen_features': 0.07704741507768631, 'residual_penalty': 0.0006494948756881058, 'relative_residual': 0.08059124648571014, 'validation_clean_target_mse_mean': 1.044256710074842}
+TRAIN pusht joint {'step': 200, 'loss': 0.2599206566810608, 'prediction_loss': 0.25929343700408936, 'prediction_loss_frozen_same_batch': 0.5926657915115356, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.06026337668299675, 'val_clean_prediction_loss': 0.07974733412265778, 'val_clean_prediction_loss_frozen_predictor_adapted_features': 0.08821899443864822, 'val_clean_prediction_loss_adapted_predictor_frozen_features': 0.08347025513648987, 'residual_penalty': 0.00062723079463467, 'relative_residual': 0.07919789850711823, 'validation_clean_target_mse_mean': 1.0396355366023877}
+TRAIN pusht joint {'step': 300, 'loss': 0.2871920168399811, 'prediction_loss': 0.2865167558193207, 'prediction_loss_frozen_same_batch': 0.7968465089797974, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.06026337668299675, 'val_clean_prediction_loss': 0.08454395830631256, 'val_clean_prediction_loss_frozen_predictor_adapted_features': 0.09561872482299805, 'val_clean_prediction_loss_adapted_predictor_frozen_features': 0.0892276018857956, 'residual_penalty': 0.0006752542685717344, 'relative_residual': 0.08217385411262512, 'validation_clean_target_mse_mean': 1.0562807096168398}
+TRAIN pusht joint {'step': 400, 'loss': 0.2709718942642212, 'prediction_loss': 0.2703057825565338, 'prediction_loss_frozen_same_batch': 0.48177629709243774, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.06026337668299675, 'val_clean_prediction_loss': 0.08137710392475128, 'val_clean_prediction_loss_frozen_predictor_adapted_features': 0.09012298285961151, 'val_clean_prediction_loss_adapted_predictor_frozen_features': 0.08986733853816986, 'residual_penalty': 0.0006661246879957616, 'relative_residual': 0.08161646127700806, 'validation_clean_target_mse_mean': 1.0509349916440744}
+Loaded 21 rollouts
+TRAIN_DONE pusht 207.9
+gpu=0 peak_mib=4594 n_samples=8 rc=0

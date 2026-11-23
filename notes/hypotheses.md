@@ -68,7 +68,7 @@ random_t 条件 e2pred − frozen（6 任务平均，百分点）：seed 0 **−
 - 前提检查（静态条件 e2pred 仍低于 frozen，两个 seed）：texture −6.18 / −9.00，composed −12.86 / −18.01 成立；static_t seed 1 −3.67 成立，**seed 0 为 +0.04（4/6 任务 e2pred 高于 frozen），不低于 frozen**。前提在 seed 0 的 static_t 上不成立，按预先规则，"预测损失去掉不可预测干扰"的整套解释在本次数据上不成立；static_t 的 e2pred 在 e2（seed 0 +5.02 / seed 1 −5.14）和本次（+0.04 / −3.67）都跨 seed 变号。
 - 附带：与 e2 并排，random_t 进训练混合后 head / lora / e2pred 在原六条件的变化在 −14.25（lora 静态 T seed 0）到 +9.56（lora 组合 seed 1）之间，多数单元 |差| < 3，方向跨 seed 不一致；frozen 逐次相同。
 
-## 预测器侧适应 predft / joint（预先判读，写于 2026-11-23 20:10 UTC，跑之前）
+## 预测器侧适应 predft / joint（预先判读，写于 2026-11-23 19:48 UTC，跑之前）
 分支 `exp/visual-bench-predft`（自 exp/visual-bench-random 2579002）。配置 `configs/experiment/visual_bench_predft_s{0,1}.yaml`：与 visual_bench_random 相同的任务（task_seed 14800000）、layout、8 个条件、训练混合（clean / static_t / clutter / texture / blur / random_t 等比例）、batch 索引流、fp32 规划；arms 只有 predft、joint；frozen / head / lora / e2pred 的数直接引用 outputs/visual_bench_random_s{0,1}/results.json（同任务、同训练 seed、同精度，不重跑）。
 - predft：编码器与 tail 冻结（特征不变）；预测器 Dynamics.f 每个 block 的 to_qkv 的 Q、V 加 rank 4 LoRA（68 544 参数），所有 LayerNorm 仿射参数可训（10 504），共 79 048 可训参数；损失 = rswm.pilot.prediction_loss（teacher-forced 一步），输入 = 训练混合的干扰 4 帧窗口，目标 = 冻结编码器的下一帧特征；400 步、batch 8、lr 3e-4、AdamW、wd 0.01，training_seed 0 / 1；每 100 步记训练损失、干净验证窗口（20 条验证轨迹 × 2 锚点 = 40 窗口）的预测损失，与冻结预测器在同一窗口的损失并排。
 - joint：predft 的预测器 LoRA + e2pred 的编码器 DualDinoLoRA（rank 4、blend 0.1，12 288 参数）联合训练，损失 = 预测损失 + ρ‖z − z_frozen‖²/‖z_frozen‖²，ρ = 0.1，目标 = 适配后下一帧特征（detach），其余同 predft；记录相对残差和帧间方差比。
@@ -78,3 +78,10 @@ random_t 条件 e2pred − frozen（6 任务平均，百分点）：seed 0 **−
 - predft 在 clean 两个 seed 都 ≥ −3 → "无退化"。
 - joint − predft 在 static_t / texture / composed 两个 seed 都在 ±5 内 → "编码器旁路在联合训练下无增益"（理论预测）；都 ≥ +5 → "旁路有增益，理论错误"；都 ≤ −5 → "旁路有害"；其余逐格写明。
 - predft 与 head、lora 逐条件比较只记录不判定。
+
+## 可修版 random_t（random_t_mild；预先判读，写于 2026-11-23 20:05 UTC，跑之前）
+分支 `exp/visual-bench-predft`（第二部分之后）。新条件 random_t_mild = random_t 的随机游走 σ 减半（每个 env 步 N(0, (σ/2)²)，边界反射、每 episode 真随机、跨帧延续，其余与 random_t 相同）。配置 `configs/experiment/visual_bench_random_mild_s{0,1}.yaml`：只跑 clean 和 random_t_mild 两个条件；臂 frozen、head、lora、e2pred、predft 全部重训，训练混合只含 clean 和 random_t_mild（等比例），训练步数 1600（其他超参不变：batch 8、lr 3e-4、AdamW、wd 0.01、ρ 0.1），training_seed 0 和 1；任务、layout、规划器、fp32 与 visual_bench_random 相同。输出 outputs/visual_bench_random_mild_s{0,1}。
+判读（random_t_mild 条件，6 任务平均最终重合度，百分点，两个 seed 分别看）：
+- head − frozen 或 lora − frozen 两个 seed 都 ≥ +5 → "条件可区分"；此时 e2pred − frozen 两个 seed 都 ≥ −3 → "预测损失对不可预测干扰的正面预测成立"，都 ≤ −5 → "正面预测否定"，其余逐个写明；
+- head 和 lora 都未达到"两个 seed 都 ≥ +5" → "条件仍不可区分，该方向关闭"，不对 e2pred 判定；
+- predft 在此条件只记录，不判定。

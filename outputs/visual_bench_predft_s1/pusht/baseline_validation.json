@@ -1,0 +1,14 @@
+{
+  "clean_mild": 4.686528986067029e-11,
+  "static_t_mild": 0.2227672572247684,
+  "clutter_mild": 1.1958329498767852,
+  "texture_mild": 2.4942999958992003,
+  "blur_mild": 0.13654301837086677,
+  "random_t_mild": 0.3508419308811426,
+  "clean_strong": 4.686528986067029e-11,
+  "static_t_strong": 0.3697067741304636,
+  "clutter_strong": 2.322851899266243,
+  "texture_strong": 3.7085314095020294,
+  "blur_strong": 0.8384898051619529,
+  "random_t_strong": 0.5158042818307876
+}

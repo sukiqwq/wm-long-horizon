@@ -1,0 +1,1 @@
+gpu=4 peak_mib=1338 n_samples=2 rc=0

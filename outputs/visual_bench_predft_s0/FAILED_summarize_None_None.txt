@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/rl12687/wm-long-horizon/rswm/visual_bench.py", line 876, in main
+    else: summarize(c, root)
+  File "/home/rl12687/wm-long-horizon/rswm/visual_bench.py", line 797, in summarize
+    assert [t['id'] for t in ours['tasks']] == [t['id'] for t in theirs['tasks']] and ours['tasks'] == theirs['tasks']
+AssertionError

@@ -540,5 +540,303 @@
   ],
   "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_random_s1.yaml && python scripts/analyze_visual_bench_random.py --config configs/experiment/visual_bench_random_s1.yaml --other outputs/visual_bench_random_s0",
   "success_file": "outputs/visual_bench_random_s1/analysis.json"
+ },
+ {
+  "id": "avgw_e0t0_avgW1",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step36220,step39520,step42820,step46120,step49420 --name avgW1",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW1.pth"
+ },
+ {
+  "id": "evalw_e0t0_avgW1",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t0_avgW1"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW1.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avgW1",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW1/metrics.json"
+ },
+ {
+  "id": "avgw_e0t0_avgW2",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step56020,step59320,step61929 --name avgW2",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW2.pth"
+ },
+ {
+  "id": "evalw_e0t0_avgW2",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t0_avgW2"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW2.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avgW2",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW2/metrics.json"
+ },
+ {
+  "id": "avgw_e0t0_avgW3",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step36220,step39520,step42820,step46120,step49420,step52720,step56020,step59320,step61929 --name avgW3",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW3.pth"
+ },
+ {
+  "id": "evalw_e0t0_avgW3",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t0_avgW3"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW3.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avgW3",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW3/metrics.json"
+ },
+ {
+  "id": "avgw_e0t0_avgW4",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step39520,step46120,step52720,step59320 --name avgW4",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW4.pth"
+ },
+ {
+  "id": "evalw_e0t0_avgW4",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t0_avgW4"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW4.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avgW4",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW4/metrics.json"
+ },
+ {
+  "id": "avgw_e0t3_avgW1",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t3_perturb/0_full1ep --ckpts step36220,step39520,step42820,step46120,step49420 --name avgW1",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_avgW1.pth"
+ },
+ {
+  "id": "evalw_e0t3_avgW1",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t3_avgW1"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t3_avgW1.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 avgW1",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_avgW1/metrics.json"
+ },
+ {
+  "id": "avgw_e0t3_avgW2",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t3_perturb/0_full1ep --ckpts step56020,step59320,step61929 --name avgW2",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_avgW2.pth"
+ },
+ {
+  "id": "evalw_e0t3_avgW2",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t3_avgW2"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t3_avgW2.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 avgW2",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_avgW2/metrics.json"
+ },
+ {
+  "id": "vbpred_smoke_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_predft_smoke.yaml",
+  "success_file": "outputs/visual_bench_predft_smoke/protocol.json"
+ },
+ {
+  "id": "vbpred_smoke_train",
+  "kind": "train",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_smoke_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_smoke_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_predft_smoke.yaml",
+  "success_file": "outputs/visual_bench_predft_smoke/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbpred_smoke_pusht0",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_smoke_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_smoke_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_predft_smoke.yaml",
+  "success_file": "outputs/visual_bench_predft_smoke/pusht/DONE_0"
+ },
+ {
+  "id": "vbpred_smoke_pusht1",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_smoke_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_smoke_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_predft_smoke.yaml",
+  "success_file": "outputs/visual_bench_predft_smoke/pusht/DONE_1"
+ },
+ {
+  "id": "vbpred_smoke_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbpred_smoke_pusht0",
+   "vbpred_smoke_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_predft_smoke.yaml",
+  "success_file": "outputs/visual_bench_predft_smoke/DONE"
+ },
+ {
+  "id": "vbpred_s0_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbpred_smoke_summarize"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_predft_s0.yaml",
+  "success_file": "outputs/visual_bench_predft_s0/protocol.json"
+ },
+ {
+  "id": "vbpred_s0_train",
+  "kind": "train",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_s0_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_s0_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_predft_s0.yaml",
+  "success_file": "outputs/visual_bench_predft_s0/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbpred_s0_pusht0",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_s0_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_s0_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_predft_s0.yaml",
+  "success_file": "outputs/visual_bench_predft_s0/pusht/DONE_0"
+ },
+ {
+  "id": "vbpred_s0_pusht1",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_s0_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_s0_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_predft_s0.yaml",
+  "success_file": "outputs/visual_bench_predft_s0/pusht/DONE_1"
+ },
+ {
+  "id": "vbpred_s0_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbpred_s0_pusht0",
+   "vbpred_s0_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_predft_s0.yaml",
+  "success_file": "outputs/visual_bench_predft_s0/DONE"
+ },
+ {
+  "id": "vbpred_s1_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbpred_smoke_summarize"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_predft_s1.yaml",
+  "success_file": "outputs/visual_bench_predft_s1/protocol.json"
+ },
+ {
+  "id": "vbpred_s1_train",
+  "kind": "train",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_s1_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_s1_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_predft_s1.yaml",
+  "success_file": "outputs/visual_bench_predft_s1/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbpred_s1_pusht0",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_s1_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_s1_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_predft_s1.yaml",
+  "success_file": "outputs/visual_bench_predft_s1/pusht/DONE_0"
+ },
+ {
+  "id": "vbpred_s1_pusht1",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbpred_s1_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_s1_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_predft_s1.yaml",
+  "success_file": "outputs/visual_bench_predft_s1/pusht/DONE_1"
+ },
+ {
+  "id": "vbpred_s1_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbpred_s1_pusht0",
+   "vbpred_s1_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_predft_s1.yaml",
+  "success_file": "outputs/visual_bench_predft_s1/DONE"
+ },
+ {
+  "id": "vbpred_probe_a",
+  "kind": "eval",
+  "mem_gib": 16,
+  "resume": false,
+  "after": [
+   "vbpred_s0_train",
+   "vbpred_s1_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_probe_a.gpu_peak.txt python -m rswm.visual_bench_probe apply_a --config configs/experiment/visual_bench_probe.yaml --out outputs/visual_bench_predft_probe --arms frozen:baseline:outputs/pusht_official_checkpoint/tail.pt joint_s0:joint:outputs/visual_bench_predft_s0/pusht/joint/tail.pt joint_s1:joint:outputs/visual_bench_predft_s1/pusht/joint/tail.pt e2pred_rand_s0:e2pred:outputs/visual_bench_random_s0/pusht/e2pred/tail.pt e2pred_rand_s1:e2pred:outputs/visual_bench_random_s1/pusht/e2pred/tail.pt",
+  "success_file": "outputs/visual_bench_predft_probe/DONE"
  }
 ]

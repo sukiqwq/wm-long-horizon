@@ -1,0 +1,77 @@
+{
+  "initial": {
+    "clean_mild": 3.879593637086861e-11,
+    "static_t_mild": 0.15340182185173035,
+    "random_t_mild": 0.36140114317337674,
+    "clean_strong": 3.8589267776593474e-11,
+    "static_t_strong": 0.2703363473216693,
+    "random_t_strong": 0.4856378883123398
+  },
+  "final": {
+    "clean_mild": 3.879593637086861e-11,
+    "static_t_mild": 0.15340182185173035,
+    "random_t_mild": 0.36140114317337674,
+    "clean_strong": 3.8589267776593474e-11,
+    "static_t_strong": 0.2703363473216693,
+    "random_t_strong": 0.4856378883123398
+  },
+  "trace": [
+    {
+      "step": 100,
+      "loss": 0.19397993385791779,
+      "prediction_loss": 0.19397993385791779,
+      "prediction_loss_frozen_same_batch": 0.23583382368087769,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+      "val_clean_prediction_loss": 0.05805610120296478
+    },
+    {
+      "step": 200,
+      "loss": 0.19289804995059967,
+      "prediction_loss": 0.19289804995059967,
+      "prediction_loss_frozen_same_batch": 0.26928606629371643,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+      "val_clean_prediction_loss": 0.0606897696852684
+    }
+  ],
+  "steps": 200,
+  "parameters": {
+    "predictor": {
+      "lora": 68544,
+      "layernorm": 10504,
+      "trainable": 79048,
+      "total": 20191304
+    },
+    "encoder": 0,
+    "trainable_total": 79048
+  },
+  "batch_sha256": "3616d6f963b728ec4e5e26ccd29bfc9b9ad113be09cc4e8e790a8ccab909db33",
+  "all_frozen_weights_unchanged": true,
+  "predictor_frozen_part_unchanged": true,
+  "predictor_sha256": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+  "checkpoint_sha256": "cff16fd99fc055c0ab093f243ad8dc6754f6aecda20d64ef417687fc4c1caf22",
+  "objective": {
+    "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)",
+    "rho": null,
+    "predictor_lora": {
+      "rank": 4,
+      "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+      "layernorm_affine_trainable": true
+    },
+    "encoder": "frozen official tail, features unchanged",
+    "optimizer": {
+      "name": "AdamW",
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "batch": 8,
+      "steps": 200
+    },
+    "predictor_dropout": "off (eval mode) during adaptation",
+    "context_frames": 3,
+    "stride": 5,
+    "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+    "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+    "clean_target_used_in_loss": false,
+    "sequences": 36,
+    "clean_validation_windows": 6
+  }
+}
