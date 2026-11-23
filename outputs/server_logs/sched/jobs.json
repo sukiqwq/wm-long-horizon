@@ -108,5 +108,176 @@
   ],
   "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_e2_s1.yaml",
   "success_file": "outputs/visual_bench_e2_s1/DONE"
+ },
+ {
+  "id": "vbprobe_smoke_prepare",
+  "kind": "probe",
+  "mem_gib": 8,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_smoke_prepare.gpu_peak.txt python -m rswm.visual_bench_probe prepare --config configs/experiment/visual_bench_probe_smoke.yaml",
+  "success_file": "outputs/visual_bench_probe_smoke/PREPARED"
+ },
+ {
+  "id": "vbprobe_smoke_clean",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_smoke_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_smoke_clean.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition clean --config configs/experiment/visual_bench_probe_smoke.yaml",
+  "success_file": "outputs/visual_bench_probe_smoke/cells/DONE_clean"
+ },
+ {
+  "id": "vbprobe_smoke_static_t",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_smoke_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_smoke_static_t.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition static_t --config configs/experiment/visual_bench_probe_smoke.yaml",
+  "success_file": "outputs/visual_bench_probe_smoke/cells/DONE_static_t"
+ },
+ {
+  "id": "vbprobe_smoke_texture",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_smoke_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_smoke_texture.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition texture --config configs/experiment/visual_bench_probe_smoke.yaml",
+  "success_file": "outputs/visual_bench_probe_smoke/cells/DONE_texture"
+ },
+ {
+  "id": "vbprobe_smoke_analyze",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbprobe_smoke_clean",
+   "vbprobe_smoke_static_t",
+   "vbprobe_smoke_texture"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && python -m rswm.visual_bench_probe analyze --config configs/experiment/visual_bench_probe_smoke.yaml",
+  "success_file": "outputs/visual_bench_probe_smoke/ANALYZED"
+ },
+ {
+  "id": "vbprobe_smoke_analyze_r2",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbprobe_smoke_clean",
+   "vbprobe_smoke_static_t",
+   "vbprobe_smoke_texture"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && python -m rswm.visual_bench_probe analyze --config configs/experiment/visual_bench_probe_smoke.yaml",
+  "success_file": "outputs/visual_bench_probe_smoke/ANALYZED"
+ },
+ {
+  "id": "vbprobe_prepare",
+  "kind": "probe",
+  "mem_gib": 8,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_prepare.gpu_peak.txt python -m rswm.visual_bench_probe prepare --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/PREPARED"
+ },
+ {
+  "id": "vbprobe_clean",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_clean.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition clean --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/cells/DONE_clean"
+ },
+ {
+  "id": "vbprobe_static_t",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_static_t.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition static_t --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/cells/DONE_static_t"
+ },
+ {
+  "id": "vbprobe_moving_t",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_moving_t.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition moving_t --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/cells/DONE_moving_t"
+ },
+ {
+  "id": "vbprobe_clutter",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_clutter.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition clutter --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/cells/DONE_clutter"
+ },
+ {
+  "id": "vbprobe_texture",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_texture.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition texture --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/cells/DONE_texture"
+ },
+ {
+  "id": "vbprobe_blur",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_blur.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition blur --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/cells/DONE_blur"
+ },
+ {
+  "id": "vbprobe_composed",
+  "kind": "probe",
+  "mem_gib": 18,
+  "resume": false,
+  "after": [
+   "vbprobe_prepare"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbprobe_composed.gpu_peak.txt python -m rswm.visual_bench_probe condition --condition composed --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/cells/DONE_composed"
+ },
+ {
+  "id": "vbprobe_analyze",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbprobe_clean",
+   "vbprobe_static_t",
+   "vbprobe_moving_t",
+   "vbprobe_clutter",
+   "vbprobe_texture",
+   "vbprobe_blur",
+   "vbprobe_composed"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. WANDB_MODE=offline && python -m rswm.visual_bench_probe analyze --config configs/experiment/visual_bench_probe.yaml",
+  "success_file": "outputs/visual_bench_probe/ANALYZED"
  }
 ]

@@ -457,3 +457,9 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
   seed 0 static_t 介于 frozen 与 lora 之间。任务 id 与 pilot 一致、两 seed 的 tasks/layouts 相同、重生成一致（analysis.json）。
   提交：json / csv / png / txt（无 frames npz、无权重、无 cache）。队友的一个既有测试 `test_wall_proprio_inverse_recovers_coordinates_and_rejects_rank_loss`
   在本分支基线上就失败（与本次改动无关，未动）。
+
+## 2026-11-23 05:00 UTC — 探针实验（exp/visual-bench-probe）
+- 代码 `rswm/visual_bench_probe.py`（prepare / condition / analyze），主线 `rswm/eval/probe.py`（fit_probe / probe_error）和 `configs/eval_sets/probe_{setting,sets}.json` 取自 main-e0-vs-e2；预注册规则 03:52 UTC 写入 hypotheses.md 后才排作业。
+- 适配器权重六个都在本地（sha256 与 training.json 一致，无重训）。token 核对：frozen clean valid 512 帧 → pusht_e0_n1600 3.167 px，主线 encode_obs 路径同帧 3.167 px（差 9e-6）。
+- 结果（valid 21 场景，px）：协议 B frozen 底线 clean 3.04 / static_t 6.21 / moving_t 6.03 / clutter 4.55 / texture 3.31 / blur 2.95 / composed 7.03，各条件七臂差 < 0.3；协议 A frozen 3.15 / 13.19 / 13.44 / 44.67 / 6.72 / 8.06 / 27.29，head 在 clutter −24 / −17 %、composed −19 / −19 %，lora −9 … −14 %，e2pred 在 static_t/moving_t/texture/blur 升高 7–31 %，clean 下 5.3 px。Spearman（探针误差 vs e2 重合度，49 点）：A −0.758 [−0.882, −0.560]，B −0.399 [−0.618, −0.115]。判定见 hypotheses.md。
+- 运行：GPU 0/1/4，prepare 4 min，每条件 11–12 min，峰值 13.3 GB，04:00 → 04:52 UTC，rc 0；冒烟 analyze 失败一次（配置无 clutter），修后以新 id 重跑通过。

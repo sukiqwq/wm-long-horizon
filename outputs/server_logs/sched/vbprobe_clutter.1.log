@@ -1,0 +1,26 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+CORRUPTED clutter fit (41119, 224, 224, 3) 48.5
+CORRUPTED clutter heldout (2340, 224, 224, 3) 55.2
+CORRUPTED clutter valid (512, 224, 224, 3) 60.5
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+ARM clutter frozen: A valid 44.81 px | B valid 4.63 px (fit val10 5.01) | 88.0 s
+ARM clutter head_s0: A valid 33.97 px | B valid 4.59 px (fit val10 5.07) | 87.0 s
+ARM clutter lora_s0: A valid 40.80 px | B valid 4.57 px (fit val10 5.04) | 91.3 s
+ARM clutter e2pred_s0: A valid 41.53 px | B valid 4.42 px (fit val10 4.97) | 92.0 s
+ARM clutter head_s1: A valid 37.11 px | B valid 4.64 px (fit val10 4.99) | 83.1 s
+ARM clutter lora_s1: A valid 38.57 px | B valid 4.53 px (fit val10 5.04) | 87.8 s
+ARM clutter e2pred_s1: A valid 41.89 px | B valid 4.37 px (fit val10 4.97) | 88.3 s
+gpu=1 peak_mib=13294 n_samples=24 rc=0

@@ -1,0 +1,26 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+CORRUPTED static_t fit (41119, 224, 224, 3) 18.1
+CORRUPTED static_t heldout (2340, 224, 224, 3) 23.5
+CORRUPTED static_t valid (512, 224, 224, 3) 29.2
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+ARM static_t frozen: A valid 13.07 px | B valid 6.18 px (fit val10 5.81) | 90.9 s
+ARM static_t head_s0: A valid 12.83 px | B valid 6.30 px (fit val10 5.86) | 89.2 s
+ARM static_t lora_s0: A valid 13.32 px | B valid 6.26 px (fit val10 5.83) | 95.4 s
+ARM static_t e2pred_s0: A valid 14.15 px | B valid 6.29 px (fit val10 5.76) | 91.0 s
+ARM static_t head_s1: A valid 12.98 px | B valid 6.13 px (fit val10 5.83) | 87.7 s
+ARM static_t lora_s1: A valid 12.83 px | B valid 6.32 px (fit val10 5.81) | 93.4 s
+ARM static_t e2pred_s1: A valid 13.98 px | B valid 6.32 px (fit val10 5.80) | 91.2 s
+gpu=4 peak_mib=13294 n_samples=24 rc=0

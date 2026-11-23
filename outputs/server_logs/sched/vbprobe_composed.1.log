@@ -1,0 +1,26 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+CORRUPTED composed fit (41119, 224, 224, 3) 18.8
+CORRUPTED composed heldout (2340, 224, 224, 3) 25.3
+CORRUPTED composed valid (512, 224, 224, 3) 32.3
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+ARM composed frozen: A valid 27.47 px | B valid 7.05 px (fit val10 6.45) | 92.2 s
+ARM composed head_s0: A valid 21.92 px | B valid 6.82 px (fit val10 6.46) | 88.7 s
+ARM composed lora_s0: A valid 24.40 px | B valid 7.11 px (fit val10 6.56) | 93.0 s
+ARM composed e2pred_s0: A valid 27.29 px | B valid 6.88 px (fit val10 6.37) | 93.0 s
+ARM composed head_s1: A valid 21.95 px | B valid 6.85 px (fit val10 6.51) | 85.9 s
+ARM composed lora_s1: A valid 25.26 px | B valid 6.95 px (fit val10 6.44) | 91.2 s
+ARM composed e2pred_s1: A valid 27.81 px | B valid 6.87 px (fit val10 6.41) | 93.7 s
+gpu=1 peak_mib=13294 n_samples=24 rc=0

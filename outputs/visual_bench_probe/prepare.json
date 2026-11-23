@@ -1,0 +1,67 @@
+{
+  "frameskip": 5,
+  "splits": {
+    "fit": {
+      "part": "train",
+      "n_trajectories": 1600,
+      "n_frames_decoded": 41119,
+      "n_frames_kept": 41119,
+      "layout_failures": [],
+      "n_scenes": 165,
+      "severity": "sampled mild/strong, seed 83000000",
+      "severity_counts": {
+        "mild": 20743,
+        "strong": 20376
+      },
+      "layout_seed_base": 80000000,
+      "frames_sha256": "257735fec0ad7276562b40ce56540f79abc5eaee3f4d4898293ea5af7ed930d5"
+    },
+    "heldout": {
+      "part": "train",
+      "n_trajectories": 100,
+      "n_frames_decoded": 2340,
+      "n_frames_kept": 2340,
+      "layout_failures": [],
+      "n_scenes": 20,
+      "severity": "strong",
+      "severity_counts": {
+        "mild": 0,
+        "strong": 2340
+      },
+      "layout_seed_base": 80000000,
+      "frames_sha256": "6ca71ea5887f691859cba62e058cf925695bcaf3113535d2dc4ff1c278bac8ee"
+    },
+    "valid": {
+      "part": "val",
+      "n_trajectories": 21,
+      "n_frames_decoded": 512,
+      "n_frames_kept": 512,
+      "layout_failures": [],
+      "n_scenes": 21,
+      "severity": "strong",
+      "severity_counts": {
+        "mild": 0,
+        "strong": 512
+      },
+      "layout_seed_base": 81000000,
+      "frames_sha256": "d5e277f194952e2163e4d1b3818cf1f8853f3464e1fe7fa337e17f95eee96bdc"
+    }
+  },
+  "seconds": {
+    "fit": 174.9,
+    "heldout": 188.8,
+    "valid": 193.6
+  },
+  "check": {
+    "probe": "outputs/probes/pusht_e0_n1600/probe.pt",
+    "n_frames": 512,
+    "ours_pos_err_px": 3.167294502258301,
+    "ours_angle_err_rad": 0.02064318023622036,
+    "mainline_encode_pos_err_px": 3.1673038005828857,
+    "abs_diff_px": 9.298324584960938e-06,
+    "max_abs_feature_diff": 0.015625,
+    "states_equal": true,
+    "tolerance_px": 0.05,
+    "reported_mainline_floor_px": 3.02
+  }
+}

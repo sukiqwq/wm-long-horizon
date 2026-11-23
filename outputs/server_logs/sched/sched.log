@@ -34,3 +34,43 @@
 [2026-11-23 00:08:28 UTC] ASSIGN job=vbe2_s1_summarize kind=other gpu=None attempt=1 pid=2355520 log=vbe2_s1_summarize.1.log
 [2026-11-23 00:09:28 UTC] DONE   job=vbe2_s1_summarize rc=0
 [2026-11-23 00:09:38 UTC] scheduler stop (running jobs keep running)
+[2026-11-23 03:52:24 UTC] scheduler start pid=2362049 max_gpus=2 excluded=[2]
+[2026-11-23 03:52:25 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-23 03:53:25 UTC] ASSIGN job=vbprobe_smoke_prepare kind=probe gpu=0 attempt=1 pid=2362232 log=vbprobe_smoke_prepare.1.log
+[2026-11-23 03:54:25 UTC] DONE   job=vbprobe_smoke_prepare rc=0
+[2026-11-23 03:54:25 UTC] ASSIGN job=vbprobe_smoke_clean kind=probe gpu=1 attempt=1 pid=2362967 log=vbprobe_smoke_clean.1.log
+[2026-11-23 03:54:25 UTC] ASSIGN job=vbprobe_smoke_static_t kind=probe gpu=4 attempt=1 pid=2362968 log=vbprobe_smoke_static_t.1.log
+[2026-11-23 03:54:25 UTC] WAIT   pending=['vbprobe_smoke_texture'] occupied=[1, 4] confirmed_free=[1, 4, 6, 7] mem={0: 1, 1: 1, 3: 44098, 4: 1, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 03:55:25 UTC] DONE   job=vbprobe_smoke_clean rc=0
+[2026-11-23 03:55:25 UTC] DONE   job=vbprobe_smoke_static_t rc=0
+[2026-11-23 03:55:25 UTC] ASSIGN job=vbprobe_smoke_texture kind=probe gpu=0 attempt=1 pid=2363404 log=vbprobe_smoke_texture.1.log
+[2026-11-23 03:56:26 UTC] DONE   job=vbprobe_smoke_texture rc=0
+[2026-11-23 03:56:26 UTC] ASSIGN job=vbprobe_smoke_analyze kind=other gpu=None attempt=1 pid=2363736 log=vbprobe_smoke_analyze.1.log
+[2026-11-23 03:57:26 UTC] FAIL   job=vbprobe_smoke_analyze rc=1 attempt=1 -> failed, left alone
+[2026-11-23 03:58:26 UTC] ASSIGN job=vbprobe_smoke_analyze_r2 kind=other gpu=None attempt=1 pid=2364141 log=vbprobe_smoke_analyze_r2.1.log
+[2026-11-23 03:59:26 UTC] DONE   job=vbprobe_smoke_analyze_r2 rc=0
+[2026-11-23 04:00:27 UTC] ASSIGN job=vbprobe_prepare kind=probe gpu=0 attempt=1 pid=2364475 log=vbprobe_prepare.1.log
+[2026-11-23 04:04:28 UTC] DONE   job=vbprobe_prepare rc=0
+[2026-11-23 04:04:28 UTC] ASSIGN job=vbprobe_clean kind=probe gpu=1 attempt=1 pid=2367271 log=vbprobe_clean.1.log
+[2026-11-23 04:04:28 UTC] ASSIGN job=vbprobe_static_t kind=probe gpu=4 attempt=1 pid=2367272 log=vbprobe_static_t.1.log
+[2026-11-23 04:04:28 UTC] WAIT   pending=['vbprobe_moving_t', 'vbprobe_clutter', 'vbprobe_texture', 'vbprobe_blur', 'vbprobe_composed'] occupied=[1, 4] confirmed_free=[1, 4, 6, 7] mem={0: 1, 1: 1, 3: 44098, 4: 1, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 04:09:30 UTC] WAIT   pending=['vbprobe_moving_t', 'vbprobe_clutter', 'vbprobe_texture', 'vbprobe_blur', 'vbprobe_composed'] occupied=[1, 4] confirmed_free=[0, 6, 7] mem={0: 1, 1: 2760, 3: 44098, 4: 13294, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 04:14:31 UTC] WAIT   pending=['vbprobe_moving_t', 'vbprobe_clutter', 'vbprobe_texture', 'vbprobe_blur', 'vbprobe_composed'] occupied=[1, 4] confirmed_free=[0, 6, 7] mem={0: 1, 1: 13292, 3: 44098, 4: 1428, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 04:15:31 UTC] DONE   job=vbprobe_clean rc=0
+[2026-11-23 04:15:32 UTC] ASSIGN job=vbprobe_moving_t kind=probe gpu=0 attempt=1 pid=2368738 log=vbprobe_moving_t.1.log
+[2026-11-23 04:16:32 UTC] DONE   job=vbprobe_static_t rc=0
+[2026-11-23 04:16:32 UTC] ASSIGN job=vbprobe_clutter kind=probe gpu=1 attempt=1 pid=2369052 log=vbprobe_clutter.1.log
+[2026-11-23 04:19:33 UTC] WAIT   pending=['vbprobe_texture', 'vbprobe_blur', 'vbprobe_composed'] occupied=[0, 1] confirmed_free=[4, 6, 7] mem={0: 1280, 1: 2610, 3: 44098, 4: 1, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 04:24:35 UTC] WAIT   pending=['vbprobe_texture', 'vbprobe_blur', 'vbprobe_composed'] occupied=[0, 1] confirmed_free=[4, 6, 7] mem={0: 4536, 1: 13292, 3: 44098, 4: 1, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 04:27:35 UTC] DONE   job=vbprobe_moving_t rc=0
+[2026-11-23 04:27:35 UTC] ASSIGN job=vbprobe_texture kind=probe gpu=4 attempt=1 pid=2370400 log=vbprobe_texture.1.log
+[2026-11-23 04:28:36 UTC] DONE   job=vbprobe_clutter rc=0
+[2026-11-23 04:28:36 UTC] ASSIGN job=vbprobe_blur kind=probe gpu=0 attempt=1 pid=2370684 log=vbprobe_blur.1.log
+[2026-11-23 04:29:36 UTC] WAIT   pending=['vbprobe_composed'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 1, 1: 1, 3: 44098, 4: 13232, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 04:34:38 UTC] WAIT   pending=['vbprobe_composed'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 5868, 1: 1, 3: 44098, 4: 13294, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 04:39:39 UTC] DONE   job=vbprobe_texture rc=0
+[2026-11-23 04:39:39 UTC] ASSIGN job=vbprobe_composed kind=probe gpu=1 attempt=1 pid=2372067 log=vbprobe_composed.1.log
+[2026-11-23 04:40:39 UTC] DONE   job=vbprobe_blur rc=0
+[2026-11-23 04:51:43 UTC] DONE   job=vbprobe_composed rc=0
+[2026-11-23 04:51:43 UTC] ASSIGN job=vbprobe_analyze kind=other gpu=None attempt=1 pid=2373172 log=vbprobe_analyze.1.log
+[2026-11-23 04:52:43 UTC] DONE   job=vbprobe_analyze rc=0

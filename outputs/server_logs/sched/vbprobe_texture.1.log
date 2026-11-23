@@ -1,0 +1,26 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+CORRUPTED texture fit (41119, 224, 224, 3) 26.0
+CORRUPTED texture heldout (2340, 224, 224, 3) 33.3
+CORRUPTED texture valid (512, 224, 224, 3) 39.6
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+ARM texture frozen: A valid 6.70 px | B valid 3.32 px (fit val10 4.10) | 90.5 s
+ARM texture head_s0: A valid 6.61 px | B valid 3.35 px (fit val10 4.00) | 88.5 s
+ARM texture lora_s0: A valid 7.41 px | B valid 3.30 px (fit val10 4.04) | 93.9 s
+ARM texture e2pred_s0: A valid 8.79 px | B valid 3.28 px (fit val10 4.00) | 90.9 s
+ARM texture head_s1: A valid 6.80 px | B valid 3.33 px (fit val10 4.03) | 91.4 s
+ARM texture lora_s1: A valid 7.19 px | B valid 3.24 px (fit val10 4.02) | 96.8 s
+ARM texture e2pred_s1: A valid 8.50 px | B valid 3.32 px (fit val10 4.07) | 94.7 s
+gpu=4 peak_mib=13294 n_samples=24 rc=0
