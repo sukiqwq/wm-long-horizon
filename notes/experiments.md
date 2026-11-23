@@ -97,7 +97,7 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
   until T2 seed 0 runs (queued right after T0 seed 0 on GPU 4) — if it exceeds the 10 h cap, decide between fewer epochs
   (equal wall-clock, PROJECT_BRIEF §9) and accepting longer runs.
 
-## 2026-11-09 — RQ1 reference: open-loop rollout error of the authors' Push-T checkpoint (E0 + T0, 100 epochs, all rollouts)
+## 2026-11-09 — RQ1 reference: open-loop rollout error of the authors' Push-T checkpoint (E0 + T0; authors' public checkpoint, 123 858 parameter updates (2× our 61 929; samples seen not determinable from the payload))
 - `python -m rswm.eval.rollout run_dir=$RSWM_DATA_DIR/checkpoints/dino_wm/outputs/pusht ...` on two sets (GPU 5, 17 s / 79 s):
   `valid` (14 trajectories ≥ 111 raw steps, horizon 20 = 100 raw steps; clean held-out) and `train` index ≥ 1000, length ≥ 211
   (50 trajectories, horizon 40 = 200 raw steps; these ARE training data of this checkpoint, but the same protocol as for our runs)
@@ -131,7 +131,7 @@ One entry per run / variant. Keep it short; the wandb link carries the details.
 | variant | latent MSE h1 / 5 / 10 / 20 / 40 | PSNR h1 / 20 | psnr gain h5 | state pos h1 / 20 (px) | divergence c=5 |
 |---|---|---|---|---|---|
 | T0 r1000e10 (2 seeds) | 0.077 / 0.207 / 0.645 / 1.23 / 0.97 | 30.7 / 21.8 | −2.2 dB | 8 / 67 | 8.9 ± 0.4 |
-| authors (100 ep, all data) | 0.037 / 0.059 / 0.105 / 0.34 / 0.56 | 44.9 / 27.9 | +4.9 dB | 3 / 12 | 13.4 ± 1.7 |
+| authors' public checkpoint, 123 858 parameter updates (2× our 61 929; samples seen not determinable from the payload) | 0.037 / 0.059 / 0.105 / 0.34 / 0.56 | 44.9 / 27.9 | +4.9 dB | 3 / 12 | 13.4 ± 1.7 |
 
 - reading: with the budget the baseline is clearly under-trained relative to the authors' model (2× step-1 error, 3.6× at step 20,
   decoded frames fall below the repeat-last-frame baseline around step 5), and seeds differ a lot in action sensitivity
@@ -816,7 +816,7 @@ checkpoints favouring E2, three favouring E0). E2 is not collapsed (latent varia
 optimisation is less stable (14 loss spikes vs none for E0) and its representation drifts towards the frozen one (residual falling to
 0.04–0.05). The frozen encoder is thus the better default; any benefit of a trainable bypass would require stabilising its training
 (lower lr or gradient clipping on the bypass, averaging checkpoints) and more than one seed. Both of our one-epoch models remain
-behind the authors' 100-epoch checkpoint (h10 19.0 / 25.5 vs 14.6 px).
+behind the authors' public checkpoint, 123 858 parameter updates (2× our 61 929; samples seen not determinable from the payload) (h10 19.0 / 25.5 vs 14.6 px).
 
 ## 2026-11-19 03:30 UTC — 2×2 second half (E0+T3, E2+T3, one epoch, seed 0): pre-registered analysis plan (written BEFORE launch)
 Setting (fixed): `objective=t3_perturb` (noise_std 0.1 relative, noise_on visual_proprio, `configs/objective/t3_perturb.yaml`, no sweep);
@@ -878,7 +878,7 @@ from — wrote into a `checkpoints/` dir that did not exist yet; fixed (`os.make
 
 ## 2026-11-19 08:40 UTC — interim: weight-averaged checkpoints of the T0 cells (avg5 = mean of 49 420 … 61 929; evaluated on valid)
 - **E0+T0 avg5**: position error h1 / h5 / h10 / h20 = 3.3 [3.0, 3.6] / 6.7 [5.8, 7.8] / 12.9 [9.7, 16.8] / 26.7 [17.5, 38.6] px — better than
-  every single checkpoint (h10 19–39 px across the 12) and at or below the authors' 100-epoch model (14.6 / 28.0). The checkpoint-to-
+  every single checkpoint (h10 19–39 px across the 12) and at or below the authors' model (authors' public checkpoint, 123 858 parameter updates (2× our 61 929; samples seen not determinable from the payload); 14.6 / 28.0). The checkpoint-to-
   checkpoint swings of the frozen-encoder model are therefore largely weight-space noise that averaging removes.
 - **E2+T0 avg5**: 8.6 / 26.0 / 45.5 [36.8, 54.5] / 78.8 px, relative residual of the averaged encoder 0.52 (single checkpoints 0.04–0.20),
   probe floor 2.53 px. Averaging a trainable encoder together with the predictor trained on each checkpoint's features does not give a
@@ -948,7 +948,7 @@ Question: does the frozen DINO feature miss contact-related information that is 
 (E0), T3's input-noise injection (σ = 0.1 of the latent std) does not change the one-step validation loss and gives only a small,
 non-significant reduction of the 10-step rollout error at the end of one epoch (−1.7 px [−7.3, +3.6] on 21 unseen scenes, last five
 checkpoints). Its effect becomes clear once checkpoint noise is removed by weight averaging: E0+T3 avg5 reaches 8.9 px [7.1, 11.0]
-at h10 and 13.6 px [10.4, 16.8] at h20, 4 px and 13 px below E0+T0 avg5 and half the 20-step error of the authors' 100-epoch
+at h10 and 13.6 px [10.4, 16.8] at h20, 4 px and 13 px below E0+T0 avg5 and half the 20-step error of the authors' (authors' public checkpoint, 123 858 parameter updates (2× our 61 929; samples seen not determinable from the payload))
 checkpoint. On the trainable encoder (E2) the noise helps already at single checkpoints (−7.2 px [−13.7, −0.9] at h10) and halves the
 number of training-loss spikes (13 → 3). Action sensitivity is unchanged by T3 in both encoders. Single seed.
 

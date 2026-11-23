@@ -153,7 +153,7 @@ def fig1(plt, runs, out, made, missing):
     if a is not None:
         c = dict(np.load(a / "curves.npz"))
         x = np.arange(1, c["latent_mse"].shape[1] + 1)
-        axes[0].plot(x, c["latent_mse"].mean(0), color=AUTHORS, ls="--", label="authors' model (100 ep, all data)")
+        axes[0].plot(x, c["latent_mse"].mean(0), color=AUTHORS, ls="--", label="authors' public ckpt (123 858 updates = 2x ours)")
         if "state_pos" in c:
             axes[1].plot(x, c["state_pos"].mean(0), color=AUTHORS, ls="--", label="authors' model")
     rl = repeat_last_latent_mse(t0[0].eval_dir)

@@ -47,7 +47,7 @@ runs jumps between steps 8 and 10; c = 5 therefore does not separate the variant
 | Push-T | transfer(E2+T3 enc)+T0 | 0 | 同上 | 9.7 h | 同上 | 10, 3 |
 | Push-T | E2+T0 | 1, 2 | 同上 | 11.8 / 11.9 h | 同上 | 10, 3 |
 | Push-T | E2+T3 | 1, 2 | 同上 | 11.8 / 11.9 h | 同上 | 10, 3 |
-| Push-T | 作者 checkpoint | – | 全量 × 100 ep | – | train-heldout h40 n50；valid h20 n14 | latest |
+| Push-T | 作者公开 checkpoint，参数更新 123 858 次（本文 61 929 的 2 倍；看过的样本数不可从 payload 确定） | – | 参数更新 123 858 次 | – | train-heldout h40 n50；valid h20 n14 | latest |
 
 ## Push-T，epoch 10（每个 run 单独列）
 | run | latent MSE h1/5/10/20/40 | state pos px h1/20/40 | action sens h10/h20 | PSNR gain dB h5/h20 | LPIPS h20 |
@@ -137,7 +137,7 @@ Success = 3 次迭代后的累计成功率（每个 Push-T 作业 ≈ 6 h，Wall
 | Wall | T0 (e6) | 0.78 | — |
 | Wall | T2 (e6) | 0.86 | — |
 
-作者 Push-T checkpoint（全量数据 × 100 epochs）在同样设置下第 1 次迭代就是 0.90（experiments.md 2026-11-08）。Push-T 上 planning 成功率与 h20 位置误差同序：T0 ≈ T3 > T1 > T2；塌缩的 T2/T1 几乎不能规划。Wall 上 T2 不比 T0 差（T2 在 Wall 没塌缩，eval_tables Wall 表）。
+作者 Push-T checkpoint（作者公开 checkpoint，参数更新 123 858 次（本文 61 929 的 2 倍；看过的样本数不可从 payload 确定））在同样设置下第 1 次迭代就是 0.90（experiments.md 2026-11-08）。Push-T 上 planning 成功率与 h20 位置误差同序：T0 ≈ T3 > T1 > T2；塌缩的 T2/T1 几乎不能规划。Wall 上 T2 不比 T0 差（T2 在 Wall 没塌缩，eval_tables Wall 表）。
 
 ## 动作敏感度随 horizon（E0+T0 vs E2+T0，各 3 seeds；fig6_action_sens_horizon.png，2026-11-17）
 值 = 每个 seed 在该集合上的逐轨迹均值，再对 3 个 seed 取 mean ± std（括号内为逐 seed）。h1 恒为 0：产生第 1 帧的动作属于共享的上下文，
@@ -397,7 +397,7 @@ at steps 10 973 / 21 947 / 32 920 (difference ≤ 0.5 px < 1 px → h1–h5 comp
 | **step 32 920 (final)** | **E0** | 4.0 [3.7, 4.3] | 9.3 [8.0, 10.7] | 18.8 [14.9, 23.0] | 30.8 [23.1, 40.2] | 41.9 [31.5, 53.3] |
 | | **E2 (res 0.056)** | 3.6 [3.3, 4.0] | 11.9 [10.4, 13.6] | 26.3 [21.9, 31.1] | 44.8 [35.2, 55.4] | 56.7 [43.9, 70.2] |
 | | **Δ E2 − E0** | −0.4 [−0.6, −0.2] | +2.6 [+1.8, +3.3] | **+7.5 [+4.6, +10.7]** | +14.0 [+6.3, +24.0] | **+14.8 [+6.8, +23.1]** |
-| authors (full data, 100 ep) | | 3.3 [3.0, 3.6] | 7.6 [6.8, 8.4] | 14.6 [11.7, 18.2] | 25.8 [17.4, 36.0] | 28.0 [18.4, 40.7] |
+| authors' public checkpoint, 123 858 parameter updates (2× our 61 929; samples seen not determinable from the payload) | | 3.3 [3.0, 3.6] | 7.6 [6.8, 8.4] | 14.6 [11.7, 18.2] | 25.8 [17.4, 36.0] | 28.0 [18.4, 40.7] |
 
 **Other metrics at the final checkpoint** (h5 / h10 / h20): latent MSE / copy-last ratio E0 0.21 / 0.29 / 0.48, E2 0.23 / 0.37 / 0.65,
 authors 0.19 / 0.26 / 0.40; Δ ratio +0.02 [+0.00, +0.03] / +0.08 [+0.03, +0.12] / +0.17 [+0.06, +0.30]. Action sensitivity (foreign-scene
@@ -419,7 +419,7 @@ h20 47.3 → 56.7) while E0 kept improving (24.7 → 18.8, 53.5 → 41.9). The t
 regresses on (residual still changing), which is the natural suspect for the late regression; a second seed and a ρ sweep would be
 needed to separate this from run-to-run variability. (4) Contact doubles the per-step error growth for every model; E2's contact-phase
 growth is the largest (2.8 px/step), i.e. its extra error is concentrated in the pushing phases. (5) Full-data E0-T0 at 0.54 epoch is
-still 4–14 px behind the authors' 100-epoch model (h10 18.8 vs 14.6; h20 41.9 vs 28.0).
+still 4–14 px behind the authors' public checkpoint, 123 858 parameter updates (2× our 61 929; samples seen not determinable from the payload) (h10 18.8 vs 14.6; h20 41.9 vs 28.0).
 
 **旧设置 E0-T0 vs 全量 E0-T0（valid，同一滑动起点流水线，同一 E0 probe n* = 1600；11-18 15:30 UTC 补测）.** 旧设置 = 前 1000 条
 轨迹（场景 0–9）× 10 epoch，seeds 0/1/2，ckpt latest（epoch 10）；新 = 全量 32 920 步 seed 0。位置误差 px，场景均值 [场景 bootstrap 95 % CI]，
@@ -449,7 +449,7 @@ fig_e2_monitor / fig_loss）。续跑 16:01 → E0 02:17、E2 02:26 UTC（GPU 0 
 | E0-T0 | 3.4 [3.1, 3.7] | 8.8 [7.8, 10.0] | 19.0 [15.5, 23.7] | 35.1 [25.5, 47.3] | 50.6 [35.2, 69.7] |
 | E2-T0（残差 0.200，见下） | 4.2 [3.8, 4.6] | 12.7 [11.6, 14.0] | 25.5 [21.3, 30.4] | 47.1 [36.5, 58.6] | 64.7 [45.9, 85.5] |
 | Δ E2 − E0 | +0.8 [+0.5, +1.1] | +3.9 [+2.8, +5.1] | +6.5 [+3.0, +10.3] | +12.1 [+4.6, +20.5] | +14.2 [+2.4, +26.7] |
-| authors（全量 × 100 ep） | 3.3 [3.0, 3.6] | 7.6 [6.8, 8.4] | 14.6 [11.7, 18.2] | 25.8 [17.4, 36.0] | 28.0 [18.4, 40.7] |
+| 作者公开 checkpoint，参数更新 123 858 次（本文 61 929 的 2 倍；看过的样本数不可从 payload 确定） | 3.3 [3.0, 3.6] | 7.6 [6.8, 8.4] | 14.6 [11.7, 18.2] | 25.8 [17.4, 36.0] | 28.0 [18.4, 40.7] |
 其他指标（61 929）：latent / copy-last 比值 E0 0.24 / 0.20 / 0.32 / 0.65（h1/5/10/20），E2 0.32 / 0.27 / 0.37 / 0.63，Δ +0.08 [+0.07, +0.08] /
 +0.07 [+0.04, +0.09] / +0.06 [+0.01, +0.12] / −0.02 [−0.14, +0.11]；动作敏感度 Δ h5 −0.04 [−0.06, −0.02]、h10 −0.04 [−0.13, +0.05]、h20 −0.31
 [−0.54, −0.06]；skill_horizon 位置版两者 20.7（98 % 从未输给 copy-last），latent 版 E0 20.5（93 %）vs E2 19.8（88 %）；latent 存活率 h20
@@ -502,7 +502,7 @@ E0 一次没有），每次下一条记录即恢复；最后两次在 59 100（0
 rollout 误差上升的 checkpoint——所以不存在"one-step loss 仍在降而 rollout 误差在升"的分离，E2 的不稳定（尖峰）同时推高两者。(5) E2 的
 latent 方差从 0.434 单调降到 0.407（E0 0.406），残差在尖峰外从 0.076 降到 0.04–0.05：旁路的输出在逐渐变小，表征向冻结的 DINO 靠拢。
 (6) 对 H5 的判定不变：可训练旁路没有减少误差累积；"E2 明显更差"只在落于尖峰的 checkpoint 上成立，按续跑段平均两者相当。
-(7) 全量 1 epoch 的 E0-T0 仍比作者 100 epoch 模型差（h10 19.0 vs 14.6，h20 50.6 vs 28.0）。
+(7) 全量 1 epoch 的 E0-T0 仍比作者模型（作者公开 checkpoint，参数更新 123 858 次（本文 61 929 的 2 倍；看过的样本数不可从 payload 确定））差（h10 19.0 vs 14.6，h20 50.6 vs 28.0）。
 
 ## 2×2 主实验：E0/E2 × T0/T3，各 1 个 epoch（11-20；valid 滑动起点，场景级；单 seed）
 四个格子：E0+T0、E2+T0（`0_full33k`，续到 61 929 步）、E0+T3、E2+T3（`0_full1ep`，T3 = noise_std 0.1 on visual+proprio）。同一切片置换（sha1
@@ -518,7 +518,7 @@ fig_2x2_valloss_monitor）；各档的 T3 格内配对报告在 `outputs/figures
 | E2+T0 | 3.8 [3.5, 4.1] | 12.5 [10.3, 14.7] | 26.0 [19.5, 33.1] | 60.0 [43.6, 76.3] |
 | E0+T3 | 3.7 [3.4, 4.0] | 11.1 [8.9, 13.4] | 24.8 [18.4, 31.6] | 52.1 [39.8, 65.9] |
 | **E2+T3** | 3.5 [3.2, 3.8] | 9.2 [7.7, 11.0] | **18.8 [14.7, 23.2]** | 42.4 [30.2, 56.7] |
-| 作者（全量 × 100 ep） | 3.3 | 7.6 | 14.6 | 28.0 |
+| 作者公开 checkpoint，参数更新 123 858 次（本文 61 929 的 2 倍；看过的样本数不可从 payload 确定） | 3.3 | 7.6 | 14.6 | 28.0 |
 
 | 配对对比（按场景 × checkpoint 配对） | h1 | h5 | h10（主） | h20 |
 |---|---|---|---|---|
@@ -564,7 +564,7 @@ obs_0 / obs_g / state_0 / state_g / gt_actions / goal_H 六个字段 sha1 全同
 全部单 seed（训练 seed 0，规划 seed 99）。来源：`outputs/figures/planning_2x2/plan_report.{md,json}`（`python -m rswm.eval.plan_report`），
 输出目录 `outputs/plan_outputs/2026112{0,1}_*`，作业日志 `outputs/server_logs/sched/plan_<arm>.1.log`。
 
-臂定义：A = E0+T0 `0_full33k` avg5；B = E0+T3 `0_full1ep` avg5；C = E2+T3 `0_full1ep` step61929；D = 作者 `pusht` latest（全量 × 100 epochs）；
+臂定义：A = E0+T0 `0_full33k` avg5；B = E0+T3 `0_full1ep` avg5；C = E2+T3 `0_full1ep` step61929；D = 作者 `pusht` latest（作者公开 checkpoint，参数更新 123 858 次（本文 61 929 的 2 倍；看过的样本数不可从 payload 确定））；
 E = E0+T0 `0_full33k` step61929（A 的平均前对照）；F = E0+T3 `0_full1ep` step61929（B 的平均前对照）。avg5 = 最后 5 档（49 420 … 61 929）权重平均。
 
 ### 2×2（每格：MPC 迭代 0 累计 / 迭代 2 累计，Wilson 95% CI，50 个目标；50 个目标的分辨率约 ±7 个百分点）

@@ -109,7 +109,7 @@ def main(argv=None):
             md.append(f"| {k} | {X[k][10].shape[1]} | " + " | ".join(cells) + " |")
         if au is not None and metric == "state_pos":
             ab = boot(scene_means(au["state_pos"], au["scene"]), a.n_boot)
-            md.append("| authors (100 ep) | – | " + " | ".join(fmt(ab[0][h - 1], ab[1][h - 1], ab[2][h - 1]) for h in HS) + " |")
+            md.append("| authors' public checkpoint, 123 858 parameter updates (2× our 61 929; samples seen not determinable from the payload) | – | " + " | ".join(fmt(ab[0][h - 1], ab[1][h - 1], ab[2][h - 1]) for h in HS) + " |")
         md += ["", "| contrast | " + " | ".join(f"h{h}" for h in HS) + " |", "|---|" + "---|" * len(HS)]
         for name, p, q in CONTRASTS:
             if X.get(p, {}).get(10) is None or X.get(q, {}).get(10) is None or X[p][10].shape != X[q][10].shape:
@@ -190,7 +190,7 @@ def main(argv=None):
         m = np.array([per[k][s][0] for s in xs]); lo = np.array([per[k][s][1] for s in xs]); hi = np.array([per[k][s][2] for s in xs])
         ax.plot(xs, m, "o", ls=LS[k], color=COL[k], label=k); ax.fill_between(xs, lo, hi, color=COL[k], alpha=0.12, lw=0)
     if au is not None:
-        ax.axhline(boot(scene_means(au["state_pos"], au["scene"]), 1000)[0][9], color="#555", ls=":", label="authors (100 ep)")
+        ax.axhline(boot(scene_means(au["state_pos"], au["scene"]), 1000)[0][9], color="#555", ls=":", label="authors' public ckpt (123 858 updates = 2x ours)")
     ax.axvspan(LAST5[0] - 1500, STEPS[-1] + 500, color=REPEAT, alpha=0.08, lw=0)
     ax.set_xlabel("training step"); ax.set_ylabel("h10 probe position error (px)"); ax.legend(frameon=False, ncol=3)
     ax.set_title("valid h10 position error of the four cells over training (shaded = the five checkpoints of the primary metric)", loc="left", fontsize=11, color=INK)

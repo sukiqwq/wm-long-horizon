@@ -129,7 +129,7 @@ def main(argv=None):
             m = np.array([pos[k][s][0][i] for s in avail]); lo = np.array([pos[k][s][1][i] for s in avail]); hi = np.array([pos[k][s][2][i] for s in avail])
             ax.plot(x, m, "o-", color=COLORS[k], label=k); ax.fill_between(x, lo, hi, color=COLORS[k], alpha=0.15, lw=0)
         if au_b is not None:
-            ax.axhline(au_b[0][i], color=COLORS["authors"], ls="--", label="authors (100 ep)")
+            ax.axhline(au_b[0][i], color=COLORS["authors"], ls="--", label="authors' public ckpt (123 858 updates = 2x ours)")
         ax.axvline(32920, color=REPEAT, lw=1, ls=":"); ax.set_title(f"h{h}  (n_scenes {int(nsc[avail[0]][i])})", loc="left"); ax.set_xlabel("training step"); ax.set_ylabel("probe position error (px)")
     axes[0].legend(frameon=False)
     fig.suptitle("Valid position error over training (scene mean, 95 % scene-bootstrap CI; dotted line = old 32 920-step budget)", x=0.01, ha="left", fontsize=12, color=INK)
