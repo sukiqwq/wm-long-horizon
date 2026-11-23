@@ -1,0 +1,122 @@
+[
+ {
+  "id": "avgw_e0t0_avgW1",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step36220,step39520,step42820,step46120,step49420 --name avgW1",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW1.pth"
+ },
+ {
+  "id": "evalw_e0t0_avgW1",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t0_avgW1"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW1.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avgW1",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW1/metrics.json"
+ },
+ {
+  "id": "avgw_e0t0_avgW2",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step56020,step59320,step61929 --name avgW2",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW2.pth"
+ },
+ {
+  "id": "evalw_e0t0_avgW2",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t0_avgW2"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW2.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avgW2",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW2/metrics.json"
+ },
+ {
+  "id": "avgw_e0t0_avgW3",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step36220,step39520,step42820,step46120,step49420,step52720,step56020,step59320,step61929 --name avgW3",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW3.pth"
+ },
+ {
+  "id": "evalw_e0t0_avgW3",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t0_avgW3"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW3.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avgW3",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW3/metrics.json"
+ },
+ {
+  "id": "avgw_e0t0_avgW4",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t0_onestep/0_full33k --ckpts step39520,step46120,step52720,step59320 --name avgW4",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW4.pth"
+ },
+ {
+  "id": "evalw_e0t0_avgW4",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t0_avgW4"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t0_avgW4.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t0_onestep/0_full33k e0 avgW4",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW4/metrics.json"
+ },
+ {
+  "id": "avgw_e0t3_avgW1",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t3_perturb/0_full1ep --ckpts step36220,step39520,step42820,step46120,step49420 --name avgW1",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_avgW1.pth"
+ },
+ {
+  "id": "evalw_e0t3_avgW1",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t3_avgW1"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t3_avgW1.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 avgW1",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_avgW1/metrics.json"
+ },
+ {
+  "id": "avgw_e0t3_avgW2",
+  "kind": "other",
+  "cpu": true,
+  "mem_gib": 2,
+  "resume": false,
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && python -m rswm.eval.avg_ckpt --run_dir outputs/pusht/e0_dino/t3_perturb/0_full1ep --ckpts step56020,step59320,step61929 --name avgW2",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t3_perturb/0_full1ep/checkpoints/model_avgW2.pth"
+ },
+ {
+  "id": "evalw_e0t3_avgW2",
+  "kind": "eval",
+  "mem_gib": 10,
+  "resume": false,
+  "after": [
+   "avgw_e0t3_avgW2"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/evalw_e0t3_avgW2.gpu_peak.txt bash scripts/server/e0e2_chain.sh eval outputs/pusht/e0_dino/t3_perturb/0_full1ep e0 avgW2",
+  "success_file": "/home/rl12687/wm-lh-planning-curve/outputs/pusht/e0_dino/t3_perturb/0_full1ep/eval/valid_slide10_h20_avgW2/metrics.json"
+ }
+]
