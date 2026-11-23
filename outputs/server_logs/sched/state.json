@@ -2639,5 +2639,26 @@
   "started": "2026-11-23 05:04:47",
   "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_K_e0t0_step59320_r3.1.log",
   "finished": "2026-11-23 14:06:07"
+ },
+ "plan_I_e0t0_step49420_r4": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 0,
+    "started": "2026-11-23 05:05:47",
+    "pid": 2379085,
+    "finished": "2026-11-23 14:24:13",
+    "rc": null,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-23 05:05:47",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_I_e0t0_step49420_r4.1.log",
+  "finished": "2026-11-23 14:24:13"
  }
 }
