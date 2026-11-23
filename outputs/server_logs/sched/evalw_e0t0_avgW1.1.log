@@ -1,0 +1,79 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+num_action_repeat: 1
+num_proprio_repeat: 1
+proprio encoder: ProprioceptiveEmbedding(
+  (patch_embed): Conv1d(4, 10, kernel_size=(1,), stride=(1,))
+)
+action encoder: ProprioceptiveEmbedding(
+  (patch_embed): Conv1d(10, 10, kernel_size=(1,), stride=(1,))
+)
+proprio_dim: 10, after repeat: 10
+action_dim: 10, after repeat: 10
+emb_dim: 404
+Model emb_dim:  404
+/home/rl12687/wm-lh-planning-curve/third_party/dino_wm/datasets/pusht_dset.py:36: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.states = torch.load(self.data_path / "states.pth")
+/home/rl12687/wm-lh-planning-curve/third_party/dino_wm/datasets/pusht_dset.py:39: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.actions = torch.load(self.data_path / "rel_actions.pth")
+/home/rl12687/wm-lh-planning-curve/third_party/dino_wm/datasets/pusht_dset.py:70: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.velocities = torch.load(self.data_path / "velocities.pth")
+Loaded 18685 rollouts
+Loaded 21 rollouts
+[slide] pusht valid: 21 trajectories, 229 windows (stride 10, horizon ≤ 20), context 3, frameskip 5, ckpt avgW1 (epoch 2), device cuda
+[slide] encoded 5/21 trajectories, 27 s
+[slide] encoded 10/21 trajectories, 30 s
+[slide] encoded 15/21 trajectories, 33 s
+[slide] encoded 20/21 trajectories, 35 s
+[slide] horizon 1: 9 windows done, 52 s
+[slide] horizon 2: 12 windows done, 53 s
+[slide] horizon 3: 9 windows done, 53 s
+[slide] horizon 4: 12 windows done, 55 s
+[slide] horizon 5: 9 windows done, 55 s
+[slide] horizon 6: 12 windows done, 56 s
+[slide] horizon 7: 9 windows done, 57 s
+[slide] horizon 8: 12 windows done, 58 s
+[slide] horizon 9: 9 windows done, 59 s
+[slide] horizon 10: 12 windows done, 60 s
+[slide] horizon 11: 9 windows done, 61 s
+[slide] horizon 12: 12 windows done, 63 s
+[slide] horizon 13: 9 windows done, 64 s
+[slide] horizon 14: 12 windows done, 65 s
+[slide] horizon 15: 7 windows done, 66 s
+[slide] horizon 16: 12 windows done, 68 s
+[slide] horizon 17: 6 windows done, 69 s
+[slide] horizon 18: 10 windows done, 71 s
+[slide] horizon 19: 5 windows done, 72 s
+[slide] horizon 20: 42 windows done, 79 s
+[slide] done in 83 s -> outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW1; n_scenes(t) = [21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 19, 19, 18, 16, 15, 14, 14]
+  latent_mse h1=0.06665(n229)  h5=0.1433(n187)  h10=0.2314(n136)  h15=0.3267(n82)  h20=0.3823(n42)
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[probe] outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW1: state_pos h1=3.54  h5=7.33  h10=12.71  h15=17.46  h20=21.21  (floor h1=3.02)
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[baseline_relative] outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW1
+   latent MSE   h1=0.067 h5=0.143 h10=0.231 h15=0.327 h20=0.382
+   copy-last    h1=0.337 h5=0.867 h10=1.109 h15=1.204 h20=1.285
+   skill_horizon_latent mean 20.8 median 21 never 99% (n 229, T 20)
+   state_pos    h1=3.5 h5=7.3 h10=12.7 h15=17.5 h20=21.2
+   copy-last pos h1=26.3  h5=85.7  h10=111.6  h15=124.4  h20=136.7
+   skill_horizon_pos mean 20.7 median 21 never 99%
+[2026-11-23 19:41:35] eval done: outputs/pusht/e0_dino/t0_onestep/0_full33k/eval/valid_slide10_h20_avgW1
+gpu=0 peak_mib=1820 n_samples=4 rc=0

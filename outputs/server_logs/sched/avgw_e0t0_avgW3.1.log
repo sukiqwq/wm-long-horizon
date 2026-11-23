@@ -1,0 +1,6 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[avg_ckpt] outputs/pusht/e0_dino/t0_onestep/0_full33k/checkpoints/model_avgW3.pth: mean of ['step36220', 'step39520', 'step42820', 'step46120', 'step49420', 'step52720', 'step56020', 'step59320', 'step61929'] (30.3 M parameters)
