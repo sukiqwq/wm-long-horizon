@@ -35,3 +35,12 @@ seed 0 和 seed 1 分开判，看 static_t / texture / composed 三个条件的�
 seed 0：static_t +5.02 / −10.57、texture −5.31 / −12.39、composed −11.69 / −12.61；seed 1：static_t −5.14 / −16.96、texture −9.56 / −16.44、composed −11.20 / −11.13。
 六格里五格 e2pred 低于 frozen 5 个点以上 → **"被预测损失带偏"**；剩下的一格（seed 0 static_t）e2pred 高于 frozen 5.0 个点、低于 lora 10.6 个点，介于两者之间，不属于三类中的任何一类。没有一格落入"预测损失足以驱动抗干扰适配"（±5 内）或"需要干净监督"（接近 frozen）。
 附带观察：相似物干扰（不在判定条件内）两个 seed 的 e2pred 都是四臂最高（29.2 / 37.0 vs frozen 20.1，4/6 任务改善）；干净条件下 e2pred 也低于 frozen 6–7 个点；训练期残差 0.18、帧间方差比 0.86–0.88 未触发塌缩标红；验证集"干扰 → 干净特征" MSE 上升（1.13 → 1.27），即预测损失把特征推离了干净特征的方向。单 seed 六任务，逐任务差的符号在条件内不一致（例如 static_t seed 0 一个任务 +62.3）。
+
+## 探针：干扰对信息的破坏与适配器的修复（预先判读，写于 2026-11-23 03:52 UTC，跑之前）
+分支 `exp/visual-bench-probe`。特征 = 适配后进入 predictor 的 z（196 × 384，与 visual_bench 规划一致），PushT valid 21 场景，位置误差 px（512 px 世界坐标）。
+协议 A = 主线干净探针 `probes/pusht_e0_n1600` 不重训直接套用；协议 B = 每个 臂 × 条件 在自己的训练帧特征（主线 n* = 1600 轨迹）上重拟。
+臂：frozen、head/lora/e2pred × training seed 0/1。规则（跑完一次对号）：
+- 协议 B 下某条件的 frozen 底线超过 clean 底线的 2 倍（约 6 px）→ "干扰破坏了信息"；
+- 协议 A 下 head / lora 相对 frozen 同条件降 30 % 以上 → "拉回干净空间"；e2pred 升高、或变化在 ±10 % 内 → "未拉回"（e2pred 降低超过 10 % 不在规则内，逐条写明）；
+- 探针误差（valid）对 visual_bench_e2 最终重合度的散点（每点 = 臂 × 条件 × seed，frozen 每条件一点）：Spearman ρ 的点 bootstrap 95 % CI 不含 0 且 |ρ| > 0.5 → "探针误差预测规划"。
+附带记录项（不判读）：e2pred 在相似物条件下两种协议的探针误差；留出 20 场景的同一组数。
