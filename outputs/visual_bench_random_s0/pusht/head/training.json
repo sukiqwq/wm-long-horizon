@@ -1,0 +1,53 @@
+{
+  "initial": {
+    "clean_mild": 4.686528986067029e-11,
+    "static_t_mild": 0.2227672572247684,
+    "clutter_mild": 1.1958329498767852,
+    "texture_mild": 2.4942999958992003,
+    "blur_mild": 0.13654301837086677,
+    "random_t_mild": 0.3508419308811426,
+    "clean_strong": 4.686528986067029e-11,
+    "static_t_strong": 0.3697067741304636,
+    "clutter_strong": 2.322851899266243,
+    "texture_strong": 3.7085314095020294,
+    "blur_strong": 0.8384898051619529,
+    "random_t_strong": 0.5158042818307876
+  },
+  "final": {
+    "clean_mild": 0.024842644948512314,
+    "static_t_mild": 0.21661359444260597,
+    "clutter_mild": 1.0214633613824844,
+    "texture_mild": 1.016610886156559,
+    "blur_mild": 0.14180992636829615,
+    "random_t_mild": 0.3250185061246157,
+    "clean_strong": 0.024842644948512314,
+    "static_t_strong": 0.3491703914478421,
+    "clutter_strong": 1.9156289935111999,
+    "texture_strong": 1.413055083155632,
+    "blur_strong": 0.7646921306848526,
+    "random_t_strong": 0.46879017241299153
+  },
+  "trace": [
+    {
+      "step": 100,
+      "loss": 0.49414798617362976
+    },
+    {
+      "step": 200,
+      "loss": 0.8449462056159973
+    },
+    {
+      "step": 300,
+      "loss": 0.8734562397003174
+    },
+    {
+      "step": 400,
+      "loss": 0.46465757489204407
+    }
+  ],
+  "steps": 400,
+  "parameters": 12288,
+  "batch_sha256": "ff94e730436cb93b5a6f0ac188748ea02bc6b5e66840d0f86a79f1a3be0a0b87",
+  "all_frozen_weights_unchanged": true,
+  "checkpoint_sha256": "350d4cd9ac5e5840b5c99631cfd26cef587711c88c3f6dde7dfeadaa3987c612"
+}

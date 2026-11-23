@@ -60,3 +60,10 @@ seed 0：static_t +5.02 / −10.57、texture −5.31 / −12.39、composed −11
 - 一正一负 → "未定"；其余组合（例如一个在 (−5, −3) 内）逐个写明，不归类。
 前提检查：静态条件（static_t / texture / composed）的 e2pred 仍低于 frozen（两个 seed）；若不成立，整个解释不成立，要写出来。跑完对号，一次判定。
 附带记录：训练期 e2pred 的预测损失、相对残差、帧间方差比；原六条件与 visual_bench_e2 同 seed 的并排（唯一差异来源 = 训练混合改变）。
+
+### random_t 对号（写于 2026-11-23 09:10 UTC，跑完后一次判定）
+random_t 条件 e2pred − frozen（6 任务平均，百分点）：seed 0 **−2.11**（改善 2/6 任务），seed 1 **−4.92**（1/6）。
+- 两个 seed 都 ≥ −3？否（seed 1 为 −4.92）。两个 seed 都 ≤ −5？否（seed 0 为 −2.11，seed 1 为 −4.92）。一正一负？否（都为负）。
+- 落入"其余组合"：seed 0 在 ≥ −3 内，seed 1 在 (−5, −3) 内。按规则不归类，逐个写明如上；两个 seed 的 e2pred 均低于 frozen，但幅度都小于 random_t 以外多数条件的 e2pred−frozen（移动 T −13.1 / −11.7、模糊 −14.5 / −12.2、组合 −12.9 / −18.0）。e2pred − lora 在 random_t 上 seed 0 +1.83、seed 1 −2.96，一正一负。
+- 前提检查（静态条件 e2pred 仍低于 frozen，两个 seed）：texture −6.18 / −9.00，composed −12.86 / −18.01 成立；static_t seed 1 −3.67 成立，**seed 0 为 +0.04（4/6 任务 e2pred 高于 frozen），不低于 frozen**。前提在 seed 0 的 static_t 上不成立，按预先规则，"预测损失去掉不可预测干扰"的整套解释在本次数据上不成立；static_t 的 e2pred 在 e2（seed 0 +5.02 / seed 1 −5.14）和本次（+0.04 / −3.67）都跨 seed 变号。
+- 附带：与 e2 并排，random_t 进训练混合后 head / lora / e2pred 在原六条件的变化在 −14.25（lora 静态 T seed 0）到 +9.56（lora 组合 seed 1）之间，多数单元 |差| < 3，方向跨 seed 不一致；frozen 逐次相同。

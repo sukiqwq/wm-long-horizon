@@ -463,3 +463,8 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
 - 适配器权重六个都在本地（sha256 与 training.json 一致，无重训）。token 核对：frozen clean valid 512 帧 → pusht_e0_n1600 3.167 px，主线 encode_obs 路径同帧 3.167 px（差 9e-6）。
 - 结果（valid 21 场景，px）：协议 B frozen 底线 clean 3.04 / static_t 6.21 / moving_t 6.03 / clutter 4.55 / texture 3.31 / blur 2.95 / composed 7.03，各条件七臂差 < 0.3；协议 A frozen 3.15 / 13.19 / 13.44 / 44.67 / 6.72 / 8.06 / 27.29，head 在 clutter −24 / −17 %、composed −19 / −19 %，lora −9 … −14 %，e2pred 在 static_t/moving_t/texture/blur 升高 7–31 %，clean 下 5.3 px。Spearman（探针误差 vs e2 重合度，49 点）：A −0.758 [−0.882, −0.560]，B −0.399 [−0.618, −0.115]。判定见 hypotheses.md。
 - 运行：GPU 0/1/4，prepare 4 min，每条件 11–12 min，峰值 13.3 GB，04:00 → 04:52 UTC，rc 0；冒烟 analyze 失败一次（配置无 clutter），修后以新 id 重跑通过。
+
+## 2026-11-23 09:10 UTC — random_t 条件与重训（exp/visual-bench-random）
+- 代码：`rswm/visual_bench_corruptions.py`（random_t：walk_sigma / walk_positions / t_mask(random=True)，make_layout 加 walk_seed），`rswm/visual_bench.py`（init 写 walk_seed 和两 episode 预览图，sequence cache 按帧序号取游走位置），`scripts/analyze_visual_bench_random.py`（e2 并排列），配置 `configs/experiment/visual_bench_random_{s0,s1,smoke}.yaml`，作业 `scripts/server/jobs_visual_bench_random.json`。σ = strong 遮挡物尺寸 / 2 / √5，六任务 8.97–12.63 px/步。
+- 冒烟（三条件三臂，05:09–05:37）通过；正式两 seed 05:37 → 08:58 UTC，GPU 0 / 4 与规划臂 I / K 同卡（训练 256 s；shard 每次 control 114–117 s，四 shard 并行）；192 次 control / seed 全部完成，哈希核对通过，无失败无重试。08:18 调度器重启（MAX_GPUS 2 → 4，GPU 6 给规划臂 J），shard 按 pid 接管。
+- 结果（6 任务平均重合度）：random_t frozen 46.21，e2pred 44.10 / 41.28（−2.11 / −4.92），head 48.82 / 41.66，lora 42.27 / 44.25。预先规则：两 seed 都为负但一个在 ≥ −3、一个在 (−5, −3)，不归类；前提（静态条件 e2pred 低于 frozen）在 seed 0 的 static_t 上不成立（+0.04）。细节见 notes/visual_benchmark.md 末节与 hypotheses.md。

@@ -74,3 +74,103 @@
 [2026-11-23 04:51:43 UTC] DONE   job=vbprobe_composed rc=0
 [2026-11-23 04:51:43 UTC] ASSIGN job=vbprobe_analyze kind=other gpu=None attempt=1 pid=2373172 log=vbprobe_analyze.1.log
 [2026-11-23 04:52:43 UTC] DONE   job=vbprobe_analyze rc=0
+[2026-11-23 04:55:44 UTC] ASSIGN job=plan_I_e0t0_step49420 kind=eval gpu=0 attempt=1 pid=2373730 log=plan_I_e0t0_step49420.1.log
+[2026-11-23 04:55:44 UTC] ASSIGN job=plan_J_e0t0_step56020 kind=eval gpu=1 attempt=1 pid=2373731 log=plan_J_e0t0_step56020.1.log
+[2026-11-23 04:55:44 UTC] WAIT   pending=['plan_K_e0t0_step59320'] occupied=[0, 1] confirmed_free=[0, 1, 4, 6, 7] mem={0: 1, 1: 1, 3: 44098, 4: 1, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 04:56:44 UTC] FAIL   job=plan_I_e0t0_step49420 rc=1 attempt=1 -> failed, left alone
+[2026-11-23 04:56:44 UTC] FAIL   job=plan_J_e0t0_step56020 rc=1 attempt=1 -> failed, left alone
+[2026-11-23 04:56:44 UTC] ASSIGN job=plan_K_e0t0_step59320 kind=eval gpu=4 attempt=1 pid=2373921 log=plan_K_e0t0_step59320.1.log
+[2026-11-23 04:57:44 UTC] FAIL   job=plan_K_e0t0_step59320 rc=1 attempt=1 -> failed, left alone
+[2026-11-23 04:58:45 UTC] ASSIGN job=plan_I_e0t0_step49420_r2 kind=eval gpu=0 attempt=1 pid=2374262 log=plan_I_e0t0_step49420_r2.1.log
+[2026-11-23 04:58:45 UTC] ASSIGN job=plan_J_e0t0_step56020_r2 kind=eval gpu=1 attempt=1 pid=2374263 log=plan_J_e0t0_step56020_r2.1.log
+[2026-11-23 04:59:45 UTC] FAIL   job=plan_I_e0t0_step49420_r2 rc=1 attempt=1 -> failed, left alone
+[2026-11-23 04:59:45 UTC] FAIL   job=plan_J_e0t0_step56020_r2 rc=1 attempt=1 -> failed, left alone
+[2026-11-23 04:59:45 UTC] ASSIGN job=plan_K_e0t0_step59320_r2 kind=eval gpu=4 attempt=1 pid=2375169 log=plan_K_e0t0_step59320_r2.1.log
+[2026-11-23 05:00:45 UTC] FAIL   job=plan_K_e0t0_step59320_r2 rc=1 attempt=1 -> failed, left alone
+[2026-11-23 05:01:46 UTC] ASSIGN job=plan_I_e0t0_step49420_r3 kind=eval gpu=0 attempt=1 pid=2375775 log=plan_I_e0t0_step49420_r3.1.log
+[2026-11-23 05:01:46 UTC] ASSIGN job=plan_J_e0t0_step56020_r3 kind=eval gpu=1 attempt=1 pid=2375776 log=plan_J_e0t0_step56020_r3.1.log
+[2026-11-23 05:01:46 UTC] WAIT   pending=['plan_K_e0t0_step59320_r3'] occupied=[0, 1] confirmed_free=[0, 1, 4, 6, 7] mem={0: 1, 1: 1, 3: 44098, 4: 1, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:04:47 UTC] FAIL   job=plan_I_e0t0_step49420_r3 rc=-15 attempt=1 -> failed, left alone
+[2026-11-23 05:04:47 UTC] FAIL   job=plan_J_e0t0_step56020_r3 rc=-15 attempt=1 -> failed, left alone
+[2026-11-23 05:04:47 UTC] ASSIGN job=plan_K_e0t0_step59320_r3 kind=eval gpu=4 attempt=1 pid=2378119 log=plan_K_e0t0_step59320_r3.1.log
+[2026-11-23 05:05:47 UTC] ASSIGN job=plan_I_e0t0_step49420_r4 kind=eval gpu=0 attempt=1 pid=2379085 log=plan_I_e0t0_step49420_r4.1.log
+[2026-11-23 05:06:47 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 28886, 1: 1, 3: 44098, 4: 28886, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:09:48 UTC] ASSIGN job=vbrand_smoke_init kind=other gpu=None attempt=1 pid=2380706 log=vbrand_smoke_init.1.log
+[2026-11-23 05:10:49 UTC] DONE   job=vbrand_smoke_init rc=0
+[2026-11-23 05:10:49 UTC] ASSIGN job=vbrand_smoke_train kind=train gpu=0 attempt=1 pid=2381061 log=vbrand_smoke_train.1.log
+[2026-11-23 05:11:49 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 32131, 1: 1, 3: 44098, 4: 28892, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:12:49 UTC] DONE   job=vbrand_smoke_train rc=0
+[2026-11-23 05:12:49 UTC] ASSIGN job=vbrand_smoke_pusht0 kind=eval gpu=0 attempt=1 pid=2381742 log=vbrand_smoke_pusht0.1.log
+[2026-11-23 05:12:49 UTC] ASSIGN job=vbrand_smoke_pusht1 kind=eval gpu=4 attempt=1 pid=2381743 log=vbrand_smoke_pusht1.1.log
+[2026-11-23 05:16:51 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 29783, 1: 1, 3: 44098, 4: 29783, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:21:52 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 29783, 1: 1, 3: 44098, 4: 29783, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:24:53 UTC] DONE   job=vbrand_smoke_pusht1 rc=0
+[2026-11-23 05:26:54 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 29783, 1: 1, 3: 44098, 4: 28892, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:31:55 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 29783, 1: 1, 3: 44098, 4: 28892, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:36:57 UTC] DONE   job=vbrand_smoke_pusht0 rc=0
+[2026-11-23 05:36:57 UTC] ASSIGN job=vbrand_smoke_summarize kind=other gpu=None attempt=1 pid=2386698 log=vbrand_smoke_summarize.1.log
+[2026-11-23 05:36:57 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 28892, 1: 1, 3: 44098, 4: 28892, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:37:57 UTC] DONE   job=vbrand_smoke_summarize rc=0
+[2026-11-23 05:37:57 UTC] ASSIGN job=vbrand_s0_init kind=other gpu=None attempt=1 pid=2387080 log=vbrand_s0_init.1.log
+[2026-11-23 05:38:57 UTC] DONE   job=vbrand_s0_init rc=0
+[2026-11-23 05:38:58 UTC] ASSIGN job=vbrand_s0_train kind=train gpu=0 attempt=1 pid=2387363 log=vbrand_s0_train.1.log
+[2026-11-23 05:38:58 UTC] ASSIGN job=vbrand_s1_init kind=other gpu=None attempt=1 pid=2387364 log=vbrand_s1_init.1.log
+[2026-11-23 05:39:58 UTC] DONE   job=vbrand_s1_init rc=0
+[2026-11-23 05:39:58 UTC] ASSIGN job=vbrand_s1_train kind=train gpu=4 attempt=1 pid=2387945 log=vbrand_s1_train.1.log
+[2026-11-23 05:41:59 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 32101, 1: 1, 3: 44098, 4: 29503, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:43:59 UTC] DONE   job=vbrand_s0_train rc=0
+[2026-11-23 05:43:59 UTC] ASSIGN job=vbrand_s0_pusht0 kind=eval gpu=0 attempt=1 pid=2390092 log=vbrand_s0_pusht0.1.log
+[2026-11-23 05:43:59 UTC] ASSIGN job=vbrand_s0_pusht1 kind=eval gpu=4 attempt=1 pid=2390093 log=vbrand_s0_pusht1.1.log
+[2026-11-23 05:44:59 UTC] DONE   job=vbrand_s1_train rc=0
+[2026-11-23 05:45:00 UTC] ASSIGN job=vbrand_s1_pusht0 kind=eval gpu=4 attempt=1 pid=2390616 log=vbrand_s1_pusht0.1.log
+[2026-11-23 05:45:00 UTC] ASSIGN job=vbrand_s1_pusht1 kind=eval gpu=0 attempt=1 pid=2390617 log=vbrand_s1_pusht1.1.log
+[2026-11-23 05:47:00 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 30674, 1: 1, 3: 44098, 4: 30674, 5: 44098, 6: 1, 7: 1}
+[2026-11-23 05:52:02 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 34304, 3: 1, 4: 30678, 5: 1, 6: 31838, 7: 1}
+[2026-11-23 05:57:04 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45224, 3: 1, 4: 30678, 5: 1, 6: 45224, 7: 1}
+[2026-11-23 06:02:05 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45224, 3: 1, 4: 30678, 5: 1, 6: 45224, 7: 1}
+[2026-11-23 06:07:07 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:12:08 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:17:10 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:22:11 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:27:13 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:32:14 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:37:16 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:42:17 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[5, 7] mem={0: 30678, 1: 45328, 3: 44012, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:47:19 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[5, 7] mem={0: 30678, 1: 45328, 3: 44012, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:52:20 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 06:57:22 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:02:24 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:07:25 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:12:26 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:17:28 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:22:30 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:27:31 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:32:33 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:37:34 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:42:36 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[3, 5, 7] mem={0: 30678, 1: 45328, 3: 1, 4: 30678, 5: 1, 6: 45328, 7: 1}
+[2026-11-23 07:47:37 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[1, 6, 7] mem={0: 30678, 1: 1, 3: 26796, 4: 30678, 5: 26796, 6: 1, 7: 1}
+[2026-11-23 07:52:39 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[6, 7] mem={0: 30678, 1: 44012, 3: 44178, 4: 30678, 5: 44180, 6: 1, 7: 1}
+[2026-11-23 07:57:40 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[6, 7] mem={0: 30678, 1: 44012, 3: 44180, 4: 30678, 5: 44180, 6: 1, 7: 1}
+[2026-11-23 08:02:42 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[6, 7] mem={0: 30678, 1: 44034, 3: 44180, 4: 30678, 5: 44180, 6: 1, 7: 1}
+[2026-11-23 08:07:43 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[6, 7] mem={0: 30678, 1: 44034, 3: 44180, 4: 30678, 5: 44180, 6: 1, 7: 1}
+[2026-11-23 08:12:45 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[6, 7] mem={0: 30678, 1: 44034, 3: 44180, 4: 30678, 5: 44180, 6: 1, 7: 1}
+[2026-11-23 08:17:46 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[6, 7] mem={0: 30678, 1: 44034, 3: 44180, 4: 30678, 5: 44180, 6: 1, 7: 1}
+[2026-11-23 08:18:15 UTC] scheduler stop (running jobs keep running)
+[2026-11-23 08:18:18 UTC] scheduler start pid=2431962 max_gpus=4 excluded=[2]
+[2026-11-23 08:18:18 UTC] REATTACH job=plan_K_e0t0_step59320_r3 pid=2378119 gpu=4
+[2026-11-23 08:18:18 UTC] REATTACH job=plan_I_e0t0_step49420_r4 pid=2379085 gpu=0
+[2026-11-23 08:18:18 UTC] REATTACH job=vbrand_s0_pusht0 pid=2390092 gpu=0
+[2026-11-23 08:18:18 UTC] REATTACH job=vbrand_s0_pusht1 pid=2390093 gpu=4
+[2026-11-23 08:18:18 UTC] REATTACH job=vbrand_s1_pusht0 pid=2390616 gpu=4
+[2026-11-23 08:18:18 UTC] REATTACH job=vbrand_s1_pusht1 pid=2390617 gpu=0
+[2026-11-23 08:18:18 UTC] candidate GPUs [0, 1, 3, 4, 5, 6, 7]: models ['NVIDIA RTX A6000']
+[2026-11-23 08:18:18 UTC] WAIT   pending=['plan_J_e0t0_step56020_r4'] occupied=[0, 4] confirmed_free=[] mem={0: 30678, 1: 44034, 3: 44180, 4: 30678, 5: 44180, 6: 1, 7: 1}
+[2026-11-23 08:19:19 UTC] ASSIGN job=plan_J_e0t0_step56020_r4 kind=eval gpu=6 attempt=1 pid=2432227 log=plan_J_e0t0_step56020_r4.1.log
+[2026-11-23 08:43:26 UTC] DONE   job=vbrand_s0_pusht1 rc=None
+[2026-11-23 08:45:27 UTC] DONE   job=vbrand_s1_pusht0 rc=None
+[2026-11-23 08:53:29 UTC] DONE   job=vbrand_s0_pusht0 rc=None
+[2026-11-23 08:53:30 UTC] ASSIGN job=vbrand_s0_summarize kind=other gpu=None attempt=1 pid=2443775 log=vbrand_s0_summarize.1.log
+[2026-11-23 08:54:30 UTC] DONE   job=vbrand_s0_summarize rc=0
+[2026-11-23 08:57:31 UTC] DONE   job=vbrand_s1_pusht1 rc=None
+[2026-11-23 08:57:31 UTC] ASSIGN job=vbrand_s1_summarize kind=other gpu=None attempt=1 pid=2444916 log=vbrand_s1_summarize.1.log
+[2026-11-23 08:58:31 UTC] DONE   job=vbrand_s1_summarize rc=0

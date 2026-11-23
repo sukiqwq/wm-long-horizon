@@ -1,0 +1,27 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+CONTROL 1 1 /9 14900026 clean baseline 0.9148 True 78.3
+CONTROL 1 2 /9 14900026 clean lora 0.9164 True 77.2
+CONTROL 1 3 /9 14900026 clean e2pred 0.8413 True 76.8
+CONTROL 1 4 /9 14900026 moving_t baseline 0.7535 True 78.3
+CONTROL 1 5 /9 14900026 moving_t lora 0.6536 False 78.4
+CONTROL 1 6 /9 14900026 moving_t e2pred 0.8206 True 78.3
+CONTROL 1 7 /9 14900026 random_t baseline 0.5724 False 78.2
+CONTROL 1 8 /9 14900026 random_t lora 0.7515 True 78.3
+CONTROL 1 9 /9 14900026 random_t e2pred 0.6474 False 78.4
+gpu=4 peak_mib=29783 n_samples=24 rc=0
