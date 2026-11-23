@@ -36,3 +36,11 @@ on predicted latents. Both terms use detached latents → predictor, action/prop
 metric (latent MSE, probe, action sensitivity, divergence) are unaffected; only the decoder (pixel PSNR / LPIPS)
 differs from an upstream-loop run. Not changed, so that the runs stay comparable; the diagnostic
 `scripts/diag/unroll_k1_vs_t0.py` verifies that the rswm total equals the upstream total plus this term.
+
+## 10. Predictor-side LoRA by instance patching (2026-11-23, exp/visual-bench-predft)
+`rswm/models/predictor_lora.py` adapts the frozen official PushT predictor (`rswm.pilot.Dynamics.f`, upstream
+`models.vit.ViTPredictor`) without editing `third_party/dino_wm`: on the model INSTANCE every attention block's fused
+`to_qkv` linear is replaced by `PredictorQVLoRA` (frozen copy of the linear + rank-4 LoRA on the Q and V thirds, K unchanged,
+B initialised to zero so the output is identical at initialisation) and the affine parameters of every `nn.LayerNorm` in
+`f` are unfrozen; all other parameters stay frozen. `rswm.eval.fast_attention.install` (SDPA inference path) calls
+`self.to_qkv`, so it works unchanged on the patched instance. Used by the predft / joint arms of visual_bench.

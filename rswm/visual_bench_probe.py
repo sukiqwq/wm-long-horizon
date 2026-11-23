@@ -286,6 +286,36 @@ def condition(c, root, cond):
     (out / f'DONE_{cond}').write_text('ok\n')
 
 
+def apply_a(c, root, out, arm_specs):
+    """Protocol A only (main-line clean probe applied unchanged), valid split, for extra arms given as name:kind:path; frames,
+    layouts and severities come from the prepared cache of `root` (the probe experiment), so the corrupted frames are
+    identical to that experiment's (sha256 recorded per condition for the check). One json per condition in `out`."""
+    assert (root / 'PREPARED').exists()
+    out.mkdir(parents=True, exist_ok=True)
+    frames, meta = load_split(root, 'valid')
+    base, initial = setup(c)
+    probe_a = P.load_probe(c['probe_a'], 'cuda')
+    tails = {name: load_arm(initial, kind, path) for name, kind, path in arm_specs}
+    start = time.monotonic()
+    for cond in c['conditions']:
+        tick = time.monotonic()
+        if cond == 'clean':
+            imgs = np.asarray(frames)
+        else:
+            _G.update(frames=frames, layouts=meta['layouts'], condition=cond, severity=meta['severity'], raw=meta['raw'])
+            imgs = np.stack(pool_map(_corrupt_worker, len(frames), int(c['workers'])))
+        cell = {'condition': cond, 'protocol': 'A', 'split': 'valid', 'probe': c['probe_a'], 'severity': c['eval_severity'],
+                'corrupted_frames_sha256': hashlib.sha256(imgs.tobytes()).hexdigest(), 'n_frames': int(len(imgs)), 'arms': {}}
+        for name, kind, path in arm_specs:
+            z = features(base, tails[name], imgs)
+            cell['arms'][name] = {'kind': kind, 'path': path, 'weights_sha256': sha256(path), 'A': {'valid': evaluate(probe_a, z, meta)}}
+            del z
+        cell['seconds'] = round(time.monotonic() - tick, 1)
+        save_json(out / f'{cond}.json', cell)
+        print('APPLY_A', cond, {n: round(a['A']['valid']['pos_err'], 2) for n, a in cell['arms'].items()}, cell['seconds'], flush=True)
+    (out / 'DONE').write_text(f'{len(c["conditions"])} conditions, {len(arm_specs)} arms, {round(time.monotonic() - start, 1)} s\n')
+
+
 # ----------------------------------------------------------------------------- analysis
 def boot_mean(x, n, rng):
     x = np.asarray(x, dtype=np.float64)
@@ -471,7 +501,9 @@ def scatter_png(c, root, proto, pts, sp):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['prepare', 'condition', 'analyze'])
+    ap.add_argument('cmd', choices=['prepare', 'condition', 'analyze', 'apply_a'])
+    ap.add_argument('--arms', nargs='*', default=[], help='apply_a: name:kind:path')
+    ap.add_argument('--out', default=None, help='apply_a: output directory')
     ap.add_argument('--config', default='configs/experiment/visual_bench_probe.yaml')
     ap.add_argument('--condition', default=None)
     a = ap.parse_args()
@@ -480,6 +512,9 @@ def main():
         prepare(c, root)
     elif a.cmd == 'condition':
         condition(c, root, a.condition)
+    elif a.cmd == 'apply_a':
+        assert a.out and a.arms
+        apply_a(c, root, Path(a.out), [tuple(x.split(':', 2)) for x in a.arms])
     else:
         analyze(c, root)
 

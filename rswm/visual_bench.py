@@ -27,6 +27,7 @@ from rswm.visual_occlusion import ContextResidualHead
 from rswm.visual_bench_corruptions import corrupt, make_layout, occluded_fraction, walk_sigma, occluder_size, walk_positions
 from rswm.wall_pilot import WallDynamics
 from rswm.eval.fast_attention import install
+from rswm.models.predictor_lora import adapt_predictor, trainable_state, parameter_counts
 from datasets.pusht_dset import PushTDataset
 from datasets.wall_dset import WallDataset
 
@@ -37,7 +38,7 @@ CODE = ['rswm/visual_bench.py', 'rswm/visual_bench_corruptions.py',
         'rswm/pusht_hard_tasks.py', 'rswm/pusht_hard_comparison.py',
         'rswm/pusht_corrected_comparison.py', 'rswm/pusht_retention.py',
         'rswm/models/dino_lora.py', 'rswm/wall_pilot.py', 'rswm/finetune_pilot.py',
-        'rswm/eval/fast_attention.py', 'rswm/pilot.py']
+        'rswm/eval/fast_attention.py', 'rswm/pilot.py', 'rswm/models/predictor_lora.py']
 
 
 def settings(path=CONFIG):
@@ -254,9 +255,11 @@ def validation(tail, data):
 def new_adapter(initial, arm):
     if arm == 'baseline':
         return initial
-    if arm not in ('head', 'lora', 'e2pred'):
+    if arm == 'predft':  # predictor-side adaptation: the encoder stays the frozen official tail (features unchanged)
+        return initial
+    if arm not in ('head', 'lora', 'e2pred', 'joint'):
         raise ValueError(arm)
-    # e2pred: the same DualDinoLoRA (rank 4, blend 0.1, 12,288 parameters) as `lora`; only the training signal differs.
+    # e2pred / joint: the same DualDinoLoRA (rank 4, blend 0.1, 12,288 parameters) as `lora`; only the training signal differs.
     return (ContextResidualHead(copy.deepcopy(initial)) if arm == 'head' else DualDinoLoRA(initial, 4, .1)).cuda().eval()
 
 
@@ -303,6 +306,144 @@ def build_sequence_cache(c, root, env, base):
              'context': context, 'stride': stride, 'seconds': time.monotonic()-start}
     torch.save(cache, root/env/'cache_train_seq.pt')
     return cache
+
+
+@torch.no_grad()
+def build_val_sequence_cache(c, root, env, base):
+    """Clean 4-frame windows of the validation trajectories (same window rule as the training sequence cache, both anchors,
+    no corruption): the clean validation prediction loss of predft / joint and of the frozen predictor is measured on them."""
+    assert env == 'pusht'
+    e2 = c['e2pred']; context, stride = int(e2['context']), int(e2['stride'])
+    span = (context + 1) * stride
+    ids = json.loads((root/env/'training_data.json').read_text())['ids']['val']
+    ds = PushTDataset(data_path=str(Path(c['pusht_data'])/'val'))
+    hs, ps, As, windows = [], [], [], []
+    for tid in ids:
+        n = int(ds.seq_lengths[tid])
+        for anchor in [10, n//2]:
+            s0 = min(anchor, n-span-1)
+            frames = [s0+k*stride for k in range(context+1)]
+            obs, _, _, _ = ds.get_frames(tid, frames)
+            images = obs['visual'].permute(0, 2, 3, 1).numpy()*255
+            hs.append(prefix(base, list(images)).cpu()); ps.append(obs['proprio'].clone())
+            As.append(ds.actions[tid, s0:s0+span].reshape(context+1, -1).clone())
+            windows.append({'id': tid, 'anchor': anchor, 'frames': frames, 'condition': 'clean'})
+    cache = {'h': torch.stack(hs), 'p': torch.stack(ps), 'a': torch.stack(As), 'windows': windows, 'context': context, 'stride': stride}
+    torch.save(cache, root/env/'cache_val_seq.pt')
+    return cache
+
+
+def train_predft(c, root, env, base, initial, data, before, arm):
+    """Predictor-side adaptation. predft: encoder frozen (features unchanged); rank-r LoRA on the Q / V projections of every
+    attention block of the frozen official predictor + trainable LayerNorm affine parameters; teacher-forced one-step
+    prediction loss (rswm.pilot.prediction_loss) on the same corrupted 4-frame windows and batch index stream as e2pred,
+    targets = frozen next-frame features. joint: the same predictor LoRA plus the e2pred encoder bypass (DualDinoLoRA rank 4,
+    blend 0.1) trained together, loss = prediction loss + rho * ||z - z_frozen||^2 / ||z_frozen||^2, targets = adapted
+    next-frame features (detached). Predictor dropout off (eval mode) during adaptation."""
+    e2 = c['e2pred']; rho = float(e2['rho']); rank = int(c.get('predft', {}).get('rank', 4))
+    seq_file = root/env/'cache_train_seq.pt'
+    seqs = torch.load(seq_file, weights_only=False) if seq_file.exists() else build_sequence_cache(c, root, env, base)
+    assert seqs['labels'] == data['train']['labels'] and len(seqs['h']) == len(data['train']['h'])
+    vfile = root/env/'cache_val_seq.pt'
+    vseqs = torch.load(vfile, weights_only=False) if vfile.exists() else build_val_sequence_cache(c, root, env, base)
+    joint = arm == 'joint'
+    enc = new_adapter(initial, arm)
+    enc_params = [p for p in enc.parameters() if p.requires_grad] if joint else []
+    fixed_enc = {k: v.detach().clone() for k, v in enc.named_parameters() if not v.requires_grad} if joint else {}
+    if joint:
+        assert sum(p.numel() for p in enc_params) == 12288
+    with torch.no_grad():
+        h = data['val']['h'][:4].cuda()
+        assert torch.equal(enc(h), initial(h))
+    source = Path(c['pusht_source'])/'dynamics.pt'
+    frozen = Dynamics().cuda().eval().requires_grad_(False); frozen.load_state_dict(torch.load(source, weights_only=True))
+    dyn = Dynamics().cuda().eval().requires_grad_(False); dyn.load_state_dict(torch.load(source, weights_only=True))
+    frozen_hash = tensor_hash(frozen)
+    dyn_params = adapt_predictor(dyn, rank); counts = parameter_counts(dyn)
+    fixed_dyn = {k: v.detach().clone() for k, v in dyn.named_parameters() if not v.requires_grad}
+    b, t = c['batch'], seqs['context']+1
+    with torch.no_grad():  # identity at initialisation (LoRA B = 0, LayerNorm unchanged) and clean validation windows
+        vh = vseqs['h'].cuda(); vp = vseqs['p'].cuda(); va = vseqs['a'].cuda(); nv = len(vh)
+        vz0 = initial(vh.flatten(0, 1)).reshape(nv, t, 196, 384)
+        vseq0 = frozen.pack(vz0, vp, va)
+        assert torch.equal(dyn(vseq0[:, :-1]), frozen(vseq0[:, :-1]))
+        frozen_val = float(prediction_loss(frozen(vseq0[:, :-1]), vseq0))
+
+    @torch.no_grad()
+    def clean_validation():
+        out = {'val_clean_prediction_loss_frozen_predictor_frozen_features': frozen_val}
+        if joint:
+            vz, _ = lora_with_reference(enc, vh.flatten(0, 1)); vz = vz.reshape(nv, t, 196, 384)
+            vseq = dyn.pack(vz, vp, va)
+            out['val_clean_prediction_loss'] = float(prediction_loss(dyn(vseq[:, :-1]), vseq))
+            out['val_clean_prediction_loss_frozen_predictor_adapted_features'] = float(prediction_loss(frozen(vseq[:, :-1]), vseq))
+            out['val_clean_prediction_loss_adapted_predictor_frozen_features'] = float(prediction_loss(dyn(vseq0[:, :-1]), vseq0))
+        else:
+            out['val_clean_prediction_loss'] = float(prediction_loss(dyn(vseq0[:, :-1]), vseq0))
+        return out
+
+    opt = torch.optim.AdamW(dyn_params+enc_params, lr=c['lr'], weight_decay=.01)
+    rng, batch_hash, trace = np.random.default_rng(c['batch_seed']), hashlib.sha256(), []
+    for step in range(1, c['steps']+1):
+        ids = rng.integers(len(seqs['h']), size=b)
+        batch_hash.update(ids.tobytes())
+        h = seqs['h'][ids].cuda(); p = seqs['p'][ids].cuda(); a = seqs['a'][ids].cuda()
+        if joint:
+            z, z0 = lora_with_reference(enc, h.flatten(0, 1))
+            rel_sq = (z-z0).square().mean()/z0.square().mean().clamp_min(1e-8)
+        else:
+            with torch.no_grad():
+                z0 = initial(h.flatten(0, 1))
+            z, rel_sq = z0, torch.zeros((), device='cuda')
+        seq = dyn.pack(z.reshape(b, t, 196, 384), p, a)
+        pred_loss = prediction_loss(dyn(seq[:, :-1]), seq)
+        loss = pred_loss + rho*rel_sq if joint else pred_loss
+        assert torch.isfinite(loss)
+        opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+        if step%100 == 0:
+            with torch.no_grad():
+                seq0 = frozen.pack(z0.reshape(b, t, 196, 384), p, a)
+                frozen_loss = float(prediction_loss(frozen(seq0[:, :-1]), seq0))
+            rec = {'step': step, 'loss': float(loss.detach()), 'prediction_loss': float(pred_loss.detach()),
+                   'prediction_loss_frozen_same_batch': frozen_loss, **clean_validation()}
+            if joint:
+                rec.update({'residual_penalty': float((rho*rel_sq).detach()), 'relative_residual': float(rel_sq.detach().sqrt())})
+                val = validation(enc, data['val'])
+                rec.update({'validation_clean_target_mse': val, 'validation_clean_target_mse_mean': float(np.mean(list(val.values())))})
+            trace.append(rec)
+            print('TRAIN', env, arm, {k: v for k, v in rec.items() if k != 'validation_clean_target_mse'}, flush=True)
+    for k, v in dyn.named_parameters():
+        if k in fixed_dyn:
+            assert torch.equal(v, fixed_dyn[k]), k
+    for k, v in enc.named_parameters():
+        if k in fixed_enc:
+            assert torch.equal(v, fixed_enc[k]), k
+    assert tensor_hash(frozen) == frozen_hash
+    dest = root/env/arm
+    dest.mkdir()
+    torch.save(trainable_state(dyn), dest/'predictor.pt')
+    record = {'initial': before, 'final': validation(enc, data['val']), 'trace': trace, 'steps': c['steps'],
+              'parameters': {'predictor': counts, 'encoder': 12288 if joint else 0, 'trainable_total': counts['trainable'] + (12288 if joint else 0)},
+              'batch_sha256': batch_hash.hexdigest(), 'all_frozen_weights_unchanged': True, 'predictor_frozen_part_unchanged': True,
+              'predictor_sha256': digest(source), 'checkpoint_sha256': digest(dest/'predictor.pt'),
+              'objective': {'loss': ('rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + rho * ||z - z_frozen||^2 / ||z_frozen||^2'
+                                     if joint else 'rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)'),
+                            'rho': rho if joint else None, 'predictor_lora': {'rank': rank, 'where': 'Q and V of to_qkv in every attention block of Dynamics.f', 'layernorm_affine_trainable': True},
+                            'encoder': 'DualDinoLoRA rank 4 blend 0.1 (as e2pred)' if joint else 'frozen official tail, features unchanged',
+                            'optimizer': {'name': 'AdamW', 'lr': c['lr'], 'weight_decay': .01, 'batch': b, 'steps': c['steps']},
+                            'predictor_dropout': 'off (eval mode) during adaptation', 'context_frames': seqs['context'], 'stride': seqs['stride'],
+                            'window_rule': 'frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame',
+                            'corruption': 'all frames of a window share the single-frame example layout and severity; conditions = train_conditions',
+                            'clean_target_used_in_loss': False, 'sequences': len(seqs['h']), 'clean_validation_windows': int(nv)}}
+    if joint:
+        torch.save(enc.state_dict(), dest/'tail.pt')
+        record['tail_sha256'] = digest(dest/'tail.pt')
+        record['collapse_check'] = frame_variance_ratio(c, root, base, initial, enc)
+    save_json(dest/'training.json', record)
+    save_json(dest/'windows.json', seqs['windows'])
+    del enc, opt, dyn, frozen, seqs, vseqs
+    torch.cuda.empty_cache()
+    return record
 
 
 @torch.no_grad()
@@ -404,6 +545,9 @@ def train(c, root, env):
         if arm == 'e2pred':
             records[arm] = train_e2pred(c, root, env, base, initial, data, validation(initial, data['val']))
             continue
+        if arm in ('predft', 'joint'):
+            records[arm] = train_predft(c, root, env, base, initial, data, validation(initial, data['val']), arm)
+            continue
         model = new_adapter(initial, arm)
         params = [p for p in model.parameters() if p.requires_grad]
         assert sum(p.numel() for p in params) == 12288
@@ -447,11 +591,44 @@ def load_tails(c, root, env, initial):
     tails = {'baseline': initial}
     for arm in trained_arms(c):
         record = json.loads((root/env/arm/'training.json').read_text())
-        assert digest(root/env/arm/'tail.pt') == record['checkpoint_sha256']
+        if arm in ('predft', 'joint'):
+            assert digest(root/env/arm/'predictor.pt') == record['checkpoint_sha256']
+            if arm == 'predft':
+                tails[arm] = initial
+                continue
+            assert digest(root/env/arm/'tail.pt') == record['tail_sha256']
+        else:
+            assert digest(root/env/arm/'tail.pt') == record['checkpoint_sha256']
         tails[arm] = new_adapter(initial, arm)
         tails[arm].load_state_dict(torch.load(root/env/arm/'tail.pt', weights_only=True))
         tails[arm].eval().requires_grad_(False)
     return tails
+
+
+def load_predictors(c, root, env, source):
+    """Per arm: the frozen official predictor, or for predft / joint a fresh copy carrying that arm's trained LoRA + LayerNorm
+    parameters (predictor.pt); SDPA inference path installed on every model."""
+    frozen = Dynamics().cuda().eval().requires_grad_(False)
+    frozen.load_state_dict(torch.load(source, weights_only=True))
+    install(frozen)
+    models = {}
+    for arm in c['arms']:
+        if arm not in ('predft', 'joint'):
+            models[arm] = frozen
+            continue
+        m = Dynamics().cuda().eval().requires_grad_(False)
+        m.load_state_dict(torch.load(source, weights_only=True))
+        adapt_predictor(m, int(c.get('predft', {}).get('rank', 4)))
+        state = torch.load(root/env/arm/'predictor.pt', weights_only=True)
+        named = dict(m.named_parameters())
+        assert set(state) == {k for k, v in named.items() if v.requires_grad}, arm
+        with torch.no_grad():
+            for k, v in state.items():
+                named[k].copy_(v)
+        m.eval().requires_grad_(False)
+        install(m)
+        models[arm] = m
+    return frozen, models
 
 
 @torch.inference_mode()
@@ -460,9 +637,8 @@ def pusht(c, root, shard):
     frames_dir.mkdir()
     base, initial = setup(c, root, 'pusht')
     tails = load_tails(c, root, 'pusht', initial)
-    model = Dynamics().cuda().eval().requires_grad_(False)
-    model.load_state_dict(torch.load(Path(c['pusht_source'])/'dynamics.pt', weights_only=True))
-    install(model); model_hash = tensor_hash(model)
+    model, models = load_predictors(c, root, 'pusht', Path(c['pusht_source'])/'dynamics.pt')
+    model_hash = tensor_hash(model); model_hashes = {arm: tensor_hash(m) for arm, m in models.items()}
     tasks = json.loads((out/'tasks.json').read_text())['tasks'][shard::2]
     layouts = json.loads((out/'layouts.json').read_text())
     rows = []; start = time.monotonic()
@@ -472,9 +648,11 @@ def pusht(c, root, shard):
         spec = layouts[str(task['id'])]
         goalenv, _, goalobs = replay(task, len(task['raw_actions']))
         goalenv.close(); goalstate = np.asarray(task['goal_state'])
+        model = models[c['arms'][0]]  # a / p embeddings are identical across arms; the goal uses the frozen tail
         goal = model.pack(visual(base, initial, goalobs)[None, None], normalized_proprio(goalobs)[None, None], torch.zeros(1, 1, 10, device='cuda'))[0, 0]
         for condition in c['pusht_conditions']:
             for arm in c['arms']:
+                model = models[arm]  # frozen official predictor, or the arm's adapted copy (predft / joint)
                 env, history, obs = replay(task, 10)
                 np.testing.assert_array_equal(env._get_obs(), task['history_state'])
                 def rendered(o, t):
@@ -510,10 +688,12 @@ def pusht(c, root, shard):
                 save_json(out/f'controls_{shard}.json', rows)
                 np.savez_compressed(frames_dir/f"{task['id']}_{condition}_{arm}.npz", frames=np.stack(images), goal=goalobs['visual'])
                 print('CONTROL', shard, len(rows), '/'+str(total), task['id'], condition, arm, round(row['final']['coverage'], 4), row['final']['success'], round(row['seconds'], 1), flush=True)
-    assert tensor_hash(model) == model_hash
+    model = models[c['arms'][0]]
+    assert all(tensor_hash(m) == model_hashes[arm] for arm, m in models.items())
     assert len(rows) == len(tasks)*len(c['pusht_conditions'])*len(c['arms'])
     checked(c, root)
     save_json(out/f'verification_{shard}.json', {'count': len(rows), 'frozen_predictor_unchanged': True, 'precision': precision,
+        'adapted_predictors_unchanged': True, 'predictor_arms': [a for a in c['arms'] if a in ('predft', 'joint')],
         'seconds': time.monotonic()-start, 'peak_reserved_bytes': torch.cuda.max_memory_reserved()})
     (out/f'DONE_{shard}').write_text('All shard controls completed and hashes verified.\n')
 
@@ -610,15 +790,29 @@ def summarize(c, root):
     push = sum([json.loads((root/'pusht'/f'controls_{i}.json').read_text()) for i in range(2)], [])
     w = json.loads((root/'wall/controls.json').read_text()) if 'wall' in active else []
     groups = {env: {} for env in active}
+    reference = None
+    if 'baseline' not in c['arms']:  # frozen rows of a finished run with identical tasks / layouts / precision (not re-run)
+        ref = Path(c['baseline_reference'])
+        ours = json.loads((root/'pusht/tasks.json').read_text()); theirs = json.loads((ref/'pusht/tasks.json').read_text())
+        assert [t['id'] for t in ours['tasks']] == [t['id'] for t in theirs['tasks']] and ours['tasks'] == theirs['tasks']
+        assert json.loads((root/'pusht/layouts.json').read_text()) == json.loads((ref/'pusht/layouts.json').read_text())
+        ref_rows = [r for r in sum([json.loads((ref/'pusht'/f'controls_{i}.json').read_text()) for i in range(2)], []) if r['arm'] == 'baseline']
+        assert {r['precision'] for r in ref_rows} == {r['precision'] for r in push}
+        push_all = push + [r for r in ref_rows if r['condition'] in c['pusht_conditions']]
+        reference = {'path': str(ref), 'baseline_controls': len(ref_rows), 'tasks_identical': True, 'layouts_identical': True}
+    else:
+        push_all = push
     lines = ['Visual challenge suite v1 completed.', 'PushT: mean final overlap (%); Wall: mean h1/3/5/9 position error (lower is better).']
     for env, rows, conditions in [(e, r, c[e+'_conditions']) for e, r in [('pusht', push), ('wall', w)] if e in active]:
         n = len(json.loads((root/'pusht/tasks.json').read_text())['tasks']) if env == 'pusht' else c['wall_test']
         assert len(rows) == len({(r['id'], r['condition'], r['arm']) for r in rows}) == n*len(conditions)*len(c['arms'])
+        pool = push_all if env == 'pusht' else rows
+        arms_all = c['arms'] + (['baseline'] if reference and env == 'pusht' else [])
         for condition in conditions:
             groups[env][condition] = {}
-            for arm in c['arms']:
-                rr = sorted([r for r in rows if r['condition'] == condition and r['arm'] == arm], key=lambda r: r['id'])
-                bb = sorted([r for r in rows if r['condition'] == condition and r['arm'] == 'baseline'], key=lambda r: r['id'])
+            for arm in arms_all:
+                rr = sorted([r for r in pool if r['condition'] == condition and r['arm'] == arm], key=lambda r: r['id'])
+                bb = sorted([r for r in pool if r['condition'] == condition and r['arm'] == 'baseline'], key=lambda r: r['id'])
                 assert len(rr) == n and [r['id'] for r in rr] == [r['id'] for r in bb]
                 if env == 'pusht':
                     values = np.array([r['final']['coverage'] for r in rr])*100
@@ -634,9 +828,13 @@ def summarize(c, root):
                          'paired_error_change': float((values-base).mean()), 'improved_trajectories': int((values < base).sum()),
                          'one_step_position_error': float(np.mean([r['one_step_position_mean'] for r in rr])),
                          'input_feature_mse': float(np.mean([r['input_feature_mse'] for r in rr]))}
+                if reference and arm == 'baseline':
+                    g['from_reference'] = reference['path']
                 groups[env][condition][arm] = g
             metric = 'mean_overlap' if env == 'pusht' else 'mean_position_error'
-            lines.append(env+' '+condition+': '+', '.join(f"{a}={groups[env][condition][a][metric]:.3f}" for a in c['arms']))
+            lines.append(env+' '+condition+': '+', '.join(f"{a}={groups[env][condition][a][metric]:.3f}" for a in arms_all))
+    if reference:
+        groups['baseline_reference'] = reference
     save_json(root/'results.json', groups)
     (root/'summary.txt').write_text('\n'.join(lines)+'\n')
     import matplotlib
@@ -647,8 +845,10 @@ def summarize(c, root):
     for ax, env in zip(axes[:, 0], active):
         conditions = c[env+'_conditions']; x = np.arange(len(conditions))
         key = 'mean_overlap' if env == 'pusht' else 'mean_position_error'
-        for j, arm in enumerate(c['arms']):
-            ax.bar(x+(j-(len(c['arms'])-1)/2)*width, [groups[env][v][arm][key] for v in conditions], width*.96, label=arm)
+        plot_arms = c['arms'] + (['baseline'] if reference and env == 'pusht' else [])
+        width = .8/len(plot_arms)
+        for j, arm in enumerate(plot_arms):
+            ax.bar(x+(j-(len(plot_arms)-1)/2)*width, [groups[env][v][arm][key] for v in conditions], width*.96, label=arm + (' (reference run)' if arm == 'baseline' and reference else ''))
         ax.set_xticks(x, conditions); ax.set_title(env+' — '+('six paired tasks; higher is better' if env == 'pusht' else '30 held-out trajectories; lower is better'))
         ax.set_ylabel('Final block overlap (%)' if env == 'pusht' else 'Mean position error'); ax.grid(axis='y', alpha=.2); ax.legend()
     fig.suptitle('Visual robustness pilot: fixed predictors; one adapter training seed')
