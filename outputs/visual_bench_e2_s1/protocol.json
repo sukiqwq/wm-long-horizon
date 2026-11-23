@@ -1,0 +1,116 @@
+{
+  "settings": {
+    "output": "outputs/visual_bench_e2_s1",
+    "envs": [
+      "pusht"
+    ],
+    "pusht_data": "data/pusht_noise",
+    "wall_data": "data/wall_pilot",
+    "pusht_source": "outputs/pusht_official_checkpoint",
+    "wall_source": "outputs/wall_lora_pilot/frozen",
+    "wall_protocol": "outputs/wall_lora_pilot/protocol.json",
+    "task_seed": 14800000,
+    "tasks_per_stratum": 2,
+    "training_seed": 1,
+    "batch_seed": 8361,
+    "steps": 400,
+    "batch": 8,
+    "lr": 0.0003,
+    "train_frames": 2,
+    "pusht_train": 200,
+    "pusht_val": 20,
+    "wall_train": 128,
+    "wall_val": 20,
+    "wall_test": 30,
+    "train_conditions": [
+      "clean",
+      "static_t",
+      "clutter",
+      "texture",
+      "blur"
+    ],
+    "pusht_conditions": [
+      "clean",
+      "static_t",
+      "moving_t",
+      "clutter",
+      "texture",
+      "blur",
+      "composed"
+    ],
+    "wall_conditions": [
+      "clean",
+      "static_t",
+      "clutter",
+      "texture",
+      "blur",
+      "composed"
+    ],
+    "eval_severity": "strong",
+    "arms": [
+      "baseline",
+      "head",
+      "lora",
+      "e2pred"
+    ],
+    "e2pred": {
+      "rho": 0.1,
+      "context": 3,
+      "stride": 5
+    },
+    "planner": {
+      "samples": 64,
+      "iterations": 5,
+      "cycles": 10
+    },
+    "memory_fraction": 0.15
+  },
+  "experiment": "Visual challenge suite v1: two environments, frozen predictors",
+  "question": "Can fixed-clean-feature recovery by a small readout or internal LoRA improve visual robustness?",
+  "training": "Per environment: same train split, sample order,400 updates,12288 parameters; final checkpoint only; one seed.",
+  "train_visual": "Clean/static T/distractors/background texture/blur, balanced mild and strong examples.",
+  "test_visual": "Strong severity; fresh layouts. Moving T and composed texture+T+blur absent from training.",
+  "occlusion": "T covers20%/40% of initial image-derived foreground; static image plane or prespecified sinusoidal motion. No collision.",
+  "foreground": "PushT gray block pixels; Wall central black wall geometry plus red agent. Masks used by renderer only.",
+  "background": "Texture and distractors affect only original near-white pixels, keeping original objects and wall geometry visible.",
+  "push_test": "First2 per physical stratum at new seed; no score-based filtering; same clean goal encoder and original dynamics.",
+  "wall_test": "First30 existing test IDs; train/val/test disjoint. This is a reused dataset split with NEW corruptions, not fresh unseen study data.",
+  "wall_metric": "Euclidean position error from exact left-inverse of frozen linear proprio embedding; h1/3/5/9. Also fixed clean-target latent MSE and teacher-forced one-step error.",
+  "wall_proprio": "Current real xy supplied as in original model; future proprio predicted recursively. Visual perturbations test scene context robustness, not visual-only localization.",
+  "wall_moving_t": "Excluded: H=1 open-loop context has only one initial observation, so moving T would duplicate static T.",
+  "budget": "Two GPUs maximum (0/1), no GPU2;15% memory cap; each job timeout2100s; PushT126 controls, Wall540 rollouts.",
+  "interpretation": "Report each environment and corruption separately; no overall cross-environment score or checkpoint selection from test.",
+  "limitations": [
+    "Six PushT tasks and one adapter seed; pilot only",
+    "Artificial rendered visual changes, not extra physical objects",
+    "Clean goals only",
+    "Predictor checkpoints differ across environments; compare methods within environment",
+    "Matching parameters and update count does not match FLOPs or function classes",
+    "No visual-state probe used for Wall position scores; source dynamics trained only on small pilot data"
+  ],
+  "hashes": {
+    "rswm/visual_bench.py": "c59d6b1216b7e77276ca6c892a84cfa821e87f7bfd7aeedb6a4ac78a557ad83a",
+    "rswm/visual_bench_corruptions.py": "d050357d2e83f20026f5492782e812d0fae6e2ad0622f32f7b3521b2a3d0d824",
+    "rswm/pusht_visual_occlusion.py": "d52271bdd9deb3bd9b24b2e7a699f054d711008b676becedf606c01ac8111305",
+    "rswm/visual_occlusion.py": "b22bf6fcdca838e0fd9431e130830a52c14e2750d9faef622706ffd7df5e5fbd",
+    "rswm/pusht_control.py": "d89b06b1ed6da3823473a0852e381d96a6095f5afff834d95b24956fb041cbad",
+    "rswm/pusht_independent.py": "ed457c8b0cdbc734ac419bf86d6ef98e48814df9c7fd5a104eb21ff9c8abec6f",
+    "rswm/pusht_hard_tasks.py": "b0f525ad7252ec430a8080756f07e587535d9915d1cdda20573c2e5657cb7e1a",
+    "rswm/pusht_hard_comparison.py": "c2dccb85f7283a230305f75004c6440360feab39a6723171400f5ec326dd3899",
+    "rswm/pusht_corrected_comparison.py": "fac2f1d2f6b4f8fe75b67352a4b48eac8a6fadd53ddce700e1b99ff50c99563c",
+    "rswm/pusht_retention.py": "7c6fa7f4a854879ae03743b01dbfafb70eadd3c968b3f753d3636a40b5d4914a",
+    "rswm/models/dino_lora.py": "e995e39cc7808eb2c71848844467fd61132450901854c0cc6f03bdaeee534f3b",
+    "rswm/wall_pilot.py": "35d4419c96fc72abd89dea01187ab4ac60dee0925f620ab8b89d18db553e0526",
+    "rswm/finetune_pilot.py": "6896a3504a614ed75bc162dece6c672bc47b0a58240c11961035dbe5c83551f5",
+    "rswm/eval/fast_attention.py": "eaa03701198de2a7944e42d872fb4649fb60f869067aa0336e1486144fd5fd7b",
+    "rswm/pilot.py": "b693c2e31e4561490da9c70f6019fc6626f4804292172fafd4c6ef1ccdd36ec1",
+    "outputs/pusht_official_checkpoint/tail.pt": "1e5f808f28835c17d30b75fad76c1a55683474af1b82b26e61980c4932c16ef4",
+    "outputs/pusht_official_checkpoint/dynamics.pt": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+    "configs/experiment/visual_bench_e2_s1.yaml": "8b9922be75686058a80e14da0d7e11e90a6549f26c681ce4a68911733c65473e",
+    "outputs/visual_bench_e2_s1/prespecified.json": "2520d35cdd35d64fee64372e56626a12e2b8e6a9f9efe40e4f9b0a649ff63839",
+    "outputs/visual_bench_e2_s1/pusht/tasks.json": "2071079cf9f6d593bdcc25d3c73e4f1941bd6765cea481701d602deab1b3e583",
+    "outputs/visual_bench_e2_s1/pusht/layouts.json": "49857081c017d93e9eff91e6a13232abb23f28ee0ffad52ada81ed9f51baa62d",
+    "outputs/visual_bench_e2_s1/pusht/reference_checks.json": "05e4a0aa92f92bee2af60a2dd057fd017c8f9fee0d50a1d3c61fd3a35befe15f",
+    "outputs/visual_bench_e2_s1/pusht/render_invariance.json": "4e552bbfd18d2e172873a0b44df432d3f3afae66c76030a44e336e3a2e64a75c"
+  }
+}

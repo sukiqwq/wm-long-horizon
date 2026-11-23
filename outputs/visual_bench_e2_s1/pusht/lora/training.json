@@ -1,0 +1,49 @@
+{
+  "initial": {
+    "clean_mild": 4.686528986067029e-11,
+    "static_t_mild": 0.2227672572247684,
+    "clutter_mild": 1.1958329051733017,
+    "texture_mild": 2.494300016760826,
+    "blur_mild": 0.13654294647276402,
+    "clean_strong": 5.322182469041925e-11,
+    "static_t_strong": 0.3697067108005285,
+    "clutter_strong": 2.3228517204523085,
+    "texture_strong": 3.7085315108299257,
+    "blur_strong": 0.8384897857904434
+  },
+  "final": {
+    "clean_mild": 0.022683423571288587,
+    "static_t_mild": 0.2031093467026949,
+    "clutter_mild": 1.0085647091269494,
+    "texture_mild": 1.8875855907797814,
+    "blur_mild": 0.1312373274937272,
+    "clean_strong": 0.02268343181349337,
+    "static_t_strong": 0.32859976710751654,
+    "clutter_strong": 1.9290247678756713,
+    "texture_strong": 2.7955521285533904,
+    "blur_strong": 0.6920771017670632
+  },
+  "trace": [
+    {
+      "step": 100,
+      "loss": 0.7846982479095459
+    },
+    {
+      "step": 200,
+      "loss": 0.7584061622619629
+    },
+    {
+      "step": 300,
+      "loss": 0.8827061653137207
+    },
+    {
+      "step": 400,
+      "loss": 0.5458523631095886
+    }
+  ],
+  "steps": 400,
+  "parameters": 12288,
+  "batch_sha256": "fab55b9955a3ac16bebcf1b544b01ea9b41d2268cea394ccd4bc60d3129990d3",
+  "all_frozen_weights_unchanged": true,
+  "checkpoint_sha256": "779102f80f657581eab779fb6cce0dbbe91b6e2f6e0f0e3769a06b1f707e2072"
+}

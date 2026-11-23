@@ -1,0 +1,17 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Visual challenge suite v1 completed.
+PushT: mean final overlap (%); Wall: mean h1/3/5/9 position error (lower is better).
+pusht clean: baseline=78.082, head=84.541, lora=79.283, e2pred=71.329
+pusht static_t: baseline=66.635, head=76.225, lora=78.458, e2pred=61.497
+pusht moving_t: baseline=69.028, head=66.337, lora=58.399, e2pred=58.684
+pusht clutter: baseline=20.120, head=18.436, lora=18.129, e2pred=36.994
+pusht texture: baseline=54.749, head=73.511, lora=61.634, e2pred=45.190
+pusht blur: baseline=74.720, head=74.589, lora=75.239, e2pred=56.713
+pusht composed: baseline=51.566, head=62.730, lora=51.495, e2pred=40.364
