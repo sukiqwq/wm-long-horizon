@@ -1038,6 +1038,6 @@ is part of the recipe.
 - 结果：I 0.66 [0.52, 0.78]，J 0.92 [0.81, 0.97]，K 0.88 [0.76, 0.94]（50 目标，iter 2 累计）；plan_report 每臂完成后重跑（9 → 10 → 11 臂）；planning_curve：五档 0.66 / 0.46 / 0.92 / 0.88 / 0.90 vs avg5 0.92，成功率与 h10 探针误差 Spearman ρ = −0.899（n = 6，p = 0.015）。表与图见 notes/eval_tables.md 末节、outputs/figures/planning_curve/。
 - 同分支文字修正（commit 58cf23b）：作者 checkpoint 的"100 ep / 全量 × 100 ep"改为"作者公开 checkpoint，参数更新 123 858 次（本文 61 929 的 2 倍；看过的样本数不可从 payload 确定）"，只改措辞，数字未动。
 
-## 2026-11-23 19:55 UTC — 权重平均的窗口检查（exp/planning-curve）
+## 2026-11-23 19:46 UTC — 权重平均的窗口检查（exp/planning-curve）
 - `scripts/server/jobs_avg_windows.json`：六个 `rswm.eval.avg_ckpt`（CPU，各 1 min）→ 六个 `e0e2_chain.sh eval`（GPU 0/4/5/6/7 各一，每个 2 min，峰值 1.8–2.1 GB），19:38 → 19:44 UTC，全部 rc 0。worktree 里为两个 run 的九档 checkpoint 和 probes/pusht_e0_n1600 做了符号链接；平均 checkpoint（model_avgW*.pth）写在 worktree 的 checkpoints/（未提交）。
 - 结果与判读见 notes/eval_tables.md 权重平均小节、hypotheses.md；`outputs/figures/avg_windows/`（md/json/csv；eval 目录只提交 metrics.json，curves.npz 留本地）。六个窗口 h10 全低于成员最小值 → "平均收益与窗口无关"；E0+T0 W1 13.1 < 23.6 → 触发 L（avgW1 规划臂，排在第二、三部分之后）。
