@@ -443,3 +443,17 @@ Conclusion: the implementation is correct; H2's failure is a property of the obj
   验证轨迹（帧 0,5,…,45）上算适配特征帧间方差 / 冻结特征帧间方差，干净和 4 种训练干扰（strong）各一个，< 0.5 标红。
   配置 `configs/experiment/visual_bench_e2_s{0,1}.yaml`（arms [baseline, head, lora, e2pred]，training_seed 0 / 1，其余同 pilot）。
   队友提交的 results.json 没有每个 control 的 seconds（只有均值汇总），总时长改用我们自己 fp32 冒烟跑的单次 control 用时估计。
+- 2026-11-23 00:15 UTC — **visual-bench e2pred 两个 seed 跑完（分支 exp/visual-bench-e2）**。调度器排 10 个作业（每 seed init(CPU) → train →
+  pusht shard 0/1 → summarize(CPU)），全部 rc 0、无重试：s0 init 22:11:54–22:12:54，train GPU 0 22:12:54–22:15:55（145 s，峰值 3.2 GB），
+  shard 0 GPU 5 22:15:55–23:06:10，shard 1 GPU 0 22:16:55–23:18:13，summarize 23:18–23:19；s1 init 22:12–22:13，train GPU 4 22:13:55–22:16:55，
+  shard 0 GPU 4 23:06:10–00:03:27，shard 1 GPU 5 23:18:14–00:08:28，summarize 00:08–00:09。每次 control 35–39 s（fp32；冒烟 35.7 s），每 shard
+  84 次。我们的进程显存 0.9 GB（15 % 上限）；gpu_peak 采样显示 GPU 0 和 GPU 4 在我们运行期间被他人占到 44.8 / 45.0 GB，作业未受影响。
+  代码冒烟（3 任务、2 条件、3 臂、200 步，`configs/experiment/visual_bench_e2_smoke.yaml`，直接在 GPU 0 跑，未提交输出）通过后才排正式作业；
+  init 把代码哈希锁进 protocol.json，之后代码未改。结果（6 任务平均最终重合度 %，seed 0 / seed 1）：frozen 78.1 / 66.6 / 69.0 / 20.1 / 54.8 / 74.7 /
+  51.6（两个 seed 相同；条件顺序 clean, static_t, moving_t, clutter, texture, blur, composed）；head 80.5, 69.9, 65.6, 18.5, 73.9, 74.3, 64.1 /
+  84.5, 76.2, 66.3, 18.4, 73.5, 74.6, 62.7；lora 81.8, 82.2, 66.1, 10.9, 61.8, 78.7, 52.5 / 79.3, 78.5, 58.4, 18.1, 61.6, 75.2, 51.5；
+  e2pred 72.2, 71.7, 55.7, 29.2, 49.4, 66.2, 39.9 / 71.3, 61.5, 58.7, 37.0, 45.2, 56.7, 40.4。完整表、逐任务差和与 pilot fp16 的并排在
+  notes/visual_benchmark.md 末节和 outputs/visual_bench_e2_s{0,1}/report_zh.txt。预注册判定（hypotheses.md）：六格里五格"被预测损失带偏"，
+  seed 0 static_t 介于 frozen 与 lora 之间。任务 id 与 pilot 一致、两 seed 的 tasks/layouts 相同、重生成一致（analysis.json）。
+  提交：json / csv / png / txt（无 frames npz、无权重、无 cache）。队友的一个既有测试 `test_wall_proprio_inverse_recovers_coordinates_and_rejects_rank_loss`
+  在本分支基线上就失败（与本次改动无关，未动）。
