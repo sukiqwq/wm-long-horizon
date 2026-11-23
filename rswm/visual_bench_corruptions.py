@@ -4,7 +4,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from rswm.visual_occlusion import polygon
 
-CONDITIONS = ('clean', 'static_t', 'moving_t', 'clutter', 'texture', 'blur', 'composed')
+CONDITIONS = ('clean', 'static_t', 'moving_t', 'clutter', 'texture', 'blur', 'composed', 'random_t')
+WALK_MARGIN = 16          # random_t: the occluder centre is reflected into [margin, size - margin]
+WALK_FRAMESKIP = 5        # sigma is set so that the displacement over one frameskip has std = half the occluder size
 
 
 def foreground(image, env):
@@ -22,12 +24,43 @@ def foreground(image, env):
     return wall | agent
 
 
-def t_mask(shape, spec, severity, time=0, moving=False):
+def occluder_size(spec, severity='strong'):
+    """mean bounding-box extent (px) of the T occluder polygon at the given severity."""
+    pts = np.asarray(polygon(spec, spec['scales'][severity]), dtype=float)
+    return float(np.mean(pts.max(0)-pts.min(0)))
+
+
+def walk_sigma(spec):
+    """per-env-step std of the random walk: size/2 over WALK_FRAMESKIP steps -> sigma = size / (2 sqrt(frameskip))."""
+    return occluder_size(spec, 'strong')/2/np.sqrt(WALK_FRAMESKIP)
+
+
+def walk_positions(spec, n, shape):
+    """random_t: occluder centre for env steps 0..n-1. One RNG per episode (spec['walk_seed']); x_{t+1} = x_t + N(0, sigma^2 I)
+    per env step, reflected at the image border (WALK_MARGIN); starts at the layout centre at step 0. Deterministic in
+    (walk_seed, t): the same walk continues across the frames of one episode / training window."""
+    rng = np.random.default_rng(int(spec['walk_seed']))
+    sigma = walk_sigma(spec)
+    lo = float(WALK_MARGIN); hi = (float(shape[1]-WALK_MARGIN), float(shape[0]-WALK_MARGIN))
+    pos = np.array(spec['center'], dtype=float)
+    out = [pos.copy()]
+    for _ in range(max(0, n-1)):
+        pos = pos+rng.normal(0., sigma, 2)
+        for d in range(2):
+            while pos[d] < lo or pos[d] > hi[d]:
+                pos[d] = 2*lo-pos[d] if pos[d] < lo else 2*hi[d]-pos[d]
+        out.append(pos.copy())
+    return np.array(out)
+
+
+def t_mask(shape, spec, severity, time=0, moving=False, random=False):
     s = copy.deepcopy(spec)
     if moving:
         phase = 2*np.pi*(time-s['origin'])/40
         s['center'][0] += s['amplitude']*np.sin(phase)
         s['center'][1] += .5*s['amplitude']*np.sin(2*phase)
+    if random:
+        s['center'] = walk_positions(spec, int(time)+1, shape)[int(time)].tolist()
     mask = Image.new('L', (shape[1], shape[0]), 0)
     ImageDraw.Draw(mask).polygon([tuple(p) for p in polygon(s, s['scales'][severity])], fill=255)
     return np.asarray(mask) > 0
@@ -64,14 +97,16 @@ def make_layout(image, env, seed, origin=0):
                          'scale': float(rng.uniform(.45, .85))} for _ in range(5)]
     s['texture_phase'] = rng.uniform(-np.pi, np.pi, 2).tolist()
     s['texture_period'] = float(rng.uniform(12, 24))
+    # random_t: the walk RNG of dataset frames; planning overrides it with a (task id, task seed) derived value.
+    s['walk_seed'] = int(rng.integers(2**31-1))
     return s
 
 
 def occluded_fraction(image, spec, condition, severity, time=0):
-    if condition not in ('static_t', 'moving_t', 'composed'):
+    if condition not in ('static_t', 'moving_t', 'composed', 'random_t'):
         return 0.
     f = foreground(image, spec['env'])
-    m = t_mask(image.shape, spec, severity, time, condition == 'moving_t')
+    m = t_mask(image.shape, spec, severity, time, condition == 'moving_t', condition == 'random_t')
     return float((f & m).sum()/max(1, f.sum()))
 
 
@@ -86,8 +121,8 @@ def corrupt(image, spec, condition, severity='strong', time=0):
         out = corrupt(out, spec, 'texture', severity, time)
         out = corrupt(out, spec, 'static_t', severity, time)
         return corrupt(out, spec, 'blur', severity, time)
-    if condition in ('static_t', 'moving_t'):
-        out[t_mask(out.shape, spec, severity, time, condition == 'moving_t')] = spec['color']
+    if condition in ('static_t', 'moving_t', 'random_t'):
+        out[t_mask(out.shape, spec, severity, time, condition == 'moving_t', condition == 'random_t')] = spec['color']
     elif condition == 'clutter':
         layer = Image.new('RGB', (out.shape[1], out.shape[0]), 'white')
         draw = ImageDraw.Draw(layer)

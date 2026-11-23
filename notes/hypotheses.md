@@ -50,3 +50,13 @@ seed 0：static_t +5.02 / −10.57、texture −5.31 / −12.39、composed −11
 - 协议 A 拉回规则：head / lora 在任何干扰条件下相对 frozen 都没有降 30 % 以上（最大 head_s0 clutter −24.0 %、head_s1 composed −19.1 %；static_t / moving_t / texture 在 ±3 % 内，lora texture +8 / +11 %）→ 没有一格达到"拉回干净空间"。e2pred 在 static_t / moving_t / texture / blur 相对 frozen 升高（+6.6 … +31.3 %），composed 在 ±10 % 内（−0.7 / +1.1 %）→ "未拉回"；clutter −7.3 / −6.4 %，在 ±10 % 内 → "未拉回"。
 - 散点规则：协议 A ρ = −0.758 [−0.882, −0.560]，CI 不含 0 且 |ρ| > 0.5 → "探针误差预测规划"；协议 B ρ = −0.399 [−0.618, −0.115]，|ρ| ≤ 0.5 → 不满足。
 附带：协议 B 下同一条件七个臂的误差差 < 0.3 px；e2pred 在 clean 的协议 A 误差 5.3 / 5.2 px（frozen 3.15），即它把干净帧的特征也移出了干净探针可读的空间。
+
+## random_t 条件与重训（预先判读，写于 2026-11-23 05:20 UTC，跑之前）
+分支 `exp/visual-bench-random`。random_t = static/moving T 的同一遮挡物，中心按高斯随机游走移动（每个 env 步一步，边界反射，σ 取"一个 frameskip 内位移的标准差 = 强度 strong 遮挡物尺寸的一半"），每个 episode 的 RNG 由 (task id, task seed) 派生，训练窗口内沿同一游走。
+适配器训练混合 = 原五种 + random_t（等比例），head / lora / e2pred 用 training seed 0 和 1 各重训一次（配置 `configs/experiment/visual_bench_random_s{0,1}.yaml`，其余与 visual_bench_e2 相同，fp32 规划）；八个条件全部重新评估。
+规则（random_t 条件，6 任务平均最终重合度，百分点，两个 seed 分别看）：
+- e2pred − frozen 两个 seed 都 ≥ −3 → "预测损失能去掉不可预测干扰"；
+- 两个 seed 都 ≤ −5 → "容量不足或预测损失仍以压缩为主"；
+- 一正一负 → "未定"；其余组合（例如一个在 (−5, −3) 内）逐个写明，不归类。
+前提检查：静态条件（static_t / texture / composed）的 e2pred 仍低于 frozen（两个 seed）；若不成立，整个解释不成立，要写出来。跑完对号，一次判定。
+附带记录：训练期 e2pred 的预测损失、相对残差、帧间方差比；原六条件与 visual_bench_e2 同 seed 的并排（唯一差异来源 = 训练混合改变）。

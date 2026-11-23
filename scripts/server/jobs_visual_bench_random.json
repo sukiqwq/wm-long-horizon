@@ -1,0 +1,118 @@
+[
+ {
+  "id": "vbrand_s0_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_random_s0.yaml",
+  "success_file": "outputs/visual_bench_random_s0/protocol.json"
+ },
+ {
+  "id": "vbrand_s0_train",
+  "kind": "train",
+  "mem_gib": 4,
+  "affinity": "plan_I_e0t0_step49420_r4",
+  "resume": false,
+  "after": [
+   "vbrand_s0_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_s0_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_random_s0.yaml",
+  "success_file": "outputs/visual_bench_random_s0/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbrand_s0_pusht0",
+  "kind": "eval",
+  "mem_gib": 1,
+  "affinity": "plan_I_e0t0_step49420_r4",
+  "resume": false,
+  "after": [
+   "vbrand_s0_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_s0_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_random_s0.yaml",
+  "success_file": "outputs/visual_bench_random_s0/pusht/DONE_0"
+ },
+ {
+  "id": "vbrand_s0_pusht1",
+  "kind": "eval",
+  "mem_gib": 1,
+  "affinity": "plan_K_e0t0_step59320_r3",
+  "resume": false,
+  "after": [
+   "vbrand_s0_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_s0_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_random_s0.yaml",
+  "success_file": "outputs/visual_bench_random_s0/pusht/DONE_1"
+ },
+ {
+  "id": "vbrand_s0_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbrand_s0_pusht0",
+   "vbrand_s0_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_random_s0.yaml && python scripts/analyze_visual_bench_random.py --config configs/experiment/visual_bench_random_s0.yaml --other outputs/visual_bench_random_s1",
+  "success_file": "outputs/visual_bench_random_s0/analysis.json"
+ },
+ {
+  "id": "vbrand_s1_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbrand_s0_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_random_s1.yaml",
+  "success_file": "outputs/visual_bench_random_s1/protocol.json"
+ },
+ {
+  "id": "vbrand_s1_train",
+  "kind": "train",
+  "mem_gib": 4,
+  "affinity": "plan_K_e0t0_step59320_r3",
+  "resume": false,
+  "after": [
+   "vbrand_s1_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_s1_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_random_s1.yaml",
+  "success_file": "outputs/visual_bench_random_s1/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbrand_s1_pusht0",
+  "kind": "eval",
+  "mem_gib": 1,
+  "affinity": "plan_K_e0t0_step59320_r3",
+  "resume": false,
+  "after": [
+   "vbrand_s1_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_s1_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_random_s1.yaml",
+  "success_file": "outputs/visual_bench_random_s1/pusht/DONE_0"
+ },
+ {
+  "id": "vbrand_s1_pusht1",
+  "kind": "eval",
+  "mem_gib": 1,
+  "affinity": "plan_I_e0t0_step49420_r4",
+  "resume": false,
+  "after": [
+   "vbrand_s1_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_s1_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_random_s1.yaml",
+  "success_file": "outputs/visual_bench_random_s1/pusht/DONE_1"
+ },
+ {
+  "id": "vbrand_s1_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbrand_s1_pusht0",
+   "vbrand_s1_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_random_s1.yaml && python scripts/analyze_visual_bench_random.py --config configs/experiment/visual_bench_random_s1.yaml --other outputs/visual_bench_random_s0",
+  "success_file": "outputs/visual_bench_random_s1/analysis.json"
+ }
+]

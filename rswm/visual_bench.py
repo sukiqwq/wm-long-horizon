@@ -24,7 +24,7 @@ from rswm.pusht_corrected_comparison import remaining_horizon
 from rswm.pusht_retention import execute_chunk, hold_trace
 from rswm.pusht_visual_occlusion import prefix, tensor_hash
 from rswm.visual_occlusion import ContextResidualHead
-from rswm.visual_bench_corruptions import corrupt, make_layout, occluded_fraction
+from rswm.visual_bench_corruptions import corrupt, make_layout, occluded_fraction, walk_sigma, occluder_size, walk_positions
 from rswm.wall_pilot import WallDynamics
 from rswm.eval.fast_attention import install
 from datasets.pusht_dset import PushTDataset
@@ -102,6 +102,7 @@ def init(c, root, config_path):
         'wall_metric': 'Euclidean position error from exact left-inverse of frozen linear proprio embedding; h1/3/5/9. Also fixed clean-target latent MSE and teacher-forced one-step error.',
         'wall_proprio': 'Current real xy supplied as in original model; future proprio predicted recursively. Visual perturbations test scene context robustness, not visual-only localization.',
         'wall_moving_t': 'Excluded: H=1 open-loop context has only one initial observation, so moving T would duplicate static T.',
+        'random_t': 'Occluder T of static/moving T whose centre follows a Gaussian random walk (one step per env step, border reflection, sigma = half the strong occluder size over one frameskip); one RNG per episode derived from (task id, task seed), and from the layout seed for dataset frames; the walk continues across the frames of a training window; goal frames stay clean as for moving_t. Included in the adaptation training mix when listed in train_conditions.',
         'budget': 'Two GPUs maximum (0/1), no GPU2;15% memory cap; each job timeout2100s; PushT126 controls, Wall540 rollouts.',
         'interpretation': 'Report each environment and corruption separately; no overall cross-environment score or checkpoint selection from test.',
         'limitations': ['Six PushT tasks and one adapter seed; pilot only', 'Artificial rendered visual changes, not extra physical objects',
@@ -120,26 +121,42 @@ def init(c, root, config_path):
     assert not prior & {t['id'] for t in tasks['tasks']}
     references = [check_reference(t) for t in tasks['tasks']]
     assert all(r['held'] for r in references)
-    layouts, preview, invariance = {}, [], []
+    layouts, preview, invariance, walk_previews = {}, [], [], []
     for task in tasks['tasks']:
         env, history, obs = replay(task, 10)
         layout = make_layout(obs['visual'], 'pusht', task['id']+60000000, origin=10)
+        # random_t: one random-walk RNG per episode, derived from the task id and the task seed (same for every arm)
+        layout['walk_seed'] = (task['id']*1000003+int(task['seed'])) % (2**31-1)
         layouts[str(task['id'])] = layout
         preview.append((str(task['id'])+' '+task['cohort'], [corrupt(obs['visual'], layout, v, time=10) for v in c['pusht_conditions']]))
+        walk_frames = []
         for j, a in enumerate(task['raw_actions'][10:]):
             state = env._get_obs().copy()
             for condition in c['pusht_conditions']:
-                corrupt(obs['visual'], layout, condition, time=10+j)
+                rendered = corrupt(obs['visual'], layout, condition, time=10+j)
+                if condition == 'random_t' and (10+j) % 5 == 0 and 10+j <= 65:
+                    walk_frames.append((10+j, rendered))
             np.testing.assert_array_equal(state, env._get_obs())
             obs, _, _, _ = env.step(np.asarray(a))
             np.testing.assert_array_equal(env._get_obs(), task['reference_states'][11+j])
         env.close()
         invariance.append({'id': task['id'], 'all_conditions_physics_unchanged': True})
+        if walk_frames and len(walk_previews) < 2:
+            walk_previews.append((str(task['id']), walk_frames))
     save_json(root/'pusht/tasks.json', tasks)
     save_json(root/'pusht/layouts.json', layouts)
     save_json(root/'pusht/reference_checks.json', references)
     save_json(root/'pusht/render_invariance.json', invariance)
     contact_sheet(preview, c['pusht_conditions'], root/'pusht/visual_preview.png')
+    if walk_previews:  # random_t visual check: raw env steps 10, 15, ..., 65 of two episodes, one png per frame + a sheet
+        d = root/'pusht/random_t_preview'; d.mkdir()
+        for tid, frames in walk_previews:
+            for t, im in frames:
+                Image.fromarray(np.asarray(im).astype(np.uint8)).save(d/f'{tid}_t{t:03d}.png')
+        contact_sheet([(tid, [im for _, im in frames]) for tid, frames in walk_previews], [f't{t}' for t, _ in walk_previews[0][1]], d/'random_t_preview.png')
+        save_json(d/'walk.json', {tid: {'walk_seed': layouts[tid]['walk_seed'], 'sigma_px_per_step': walk_sigma(layouts[tid]),
+                                       'occluder_size_strong_px': occluder_size(layouts[tid]),
+                                       'centres_t0_to_t65': walk_positions(layouts[tid], 66, (224, 224, 3))[::5].round(2).tolist()} for tid, _ in walk_previews})
     locked = CODE + source_paths(c) + [config_path, str(root/'prespecified.json')]
     locked += [str(root/'pusht'/f) for f in ('tasks.json', 'layouts.json', 'reference_checks.json', 'render_invariance.json')]
     if 'wall' in envs(c):
@@ -208,7 +225,7 @@ def build_cache(c, root, env, base, initial):
                 levels = ['mild', 'strong'] if split == 'val' else [('mild', 'strong')[(j+f)%2]]
                 for lv in levels:
                     for condition in c['train_conditions']:
-                        ims.append(corrupt(im, layout, condition, lv))
+                        ims.append(corrupt(im, layout, condition, lv, frames[f]))
                         ys.append(clean[f].cpu())
                         names.append(condition+'_'+lv)
             for k in range(0, len(ims), 12):
@@ -276,7 +293,7 @@ def build_sequence_cache(c, root, env, base):
             lv = ('mild', 'strong')[(j+f)%2]
             actions = ds.actions[tid, s0:s0+span].reshape(context+1, -1).clone()
             for condition in c['train_conditions']:
-                ims = [corrupt(im, layout, condition, lv) for im in images]
+                ims = [corrupt(im, layout, condition, lv, t) for im, t in zip(images, frames)]
                 hs.append(prefix(base, ims).cpu()); ps.append(obs['proprio'].clone()); As.append(actions)
                 labels.append(condition+'_'+lv)
                 windows.append({'id': tid, 'anchor': anchor, 'frames': frames, 'layout_seed': layout['seed'], 'severity': lv, 'condition': condition})
@@ -302,7 +319,7 @@ def frame_variance_ratio(c, root, base, initial, model):
             obs, _, _, _ = ds.get_frames(tid, frames)
             images = obs['visual'].permute(0, 2, 3, 1).numpy()*255
             layout = make_layout(images[0], 'pusht', 71000000+1000000+tid*13)
-            h = prefix(base, [corrupt(im, layout, condition, 'strong') for im in images])
+            h = prefix(base, [corrupt(im, layout, condition, 'strong', t) for im, t in zip(images, frames)])
             za, z0 = lora_with_reference(model, h) if isinstance(model, DualDinoLoRA) else (model(h), initial(h))
             values.append(float(za.var(0).mean()/z0.var(0).mean().clamp_min(1e-12)))
         ratios[condition] = {'mean_ratio': float(np.mean(values)), 'min_ratio': float(np.min(values)), 'per_trajectory': values}

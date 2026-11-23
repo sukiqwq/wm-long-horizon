@@ -1,0 +1,59 @@
+[
+ {
+  "id": "vbrand_smoke_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_random_smoke.yaml",
+  "success_file": "outputs/visual_bench_random_smoke/protocol.json"
+ },
+ {
+  "id": "vbrand_smoke_train",
+  "kind": "train",
+  "mem_gib": 4,
+  "affinity": "plan_I_e0t0_step49420_r4",
+  "resume": false,
+  "after": [
+   "vbrand_smoke_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_smoke_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_random_smoke.yaml",
+  "success_file": "outputs/visual_bench_random_smoke/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbrand_smoke_pusht0",
+  "kind": "eval",
+  "mem_gib": 1,
+  "affinity": "plan_I_e0t0_step49420_r4",
+  "resume": false,
+  "after": [
+   "vbrand_smoke_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_smoke_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_random_smoke.yaml",
+  "success_file": "outputs/visual_bench_random_smoke/pusht/DONE_0"
+ },
+ {
+  "id": "vbrand_smoke_pusht1",
+  "kind": "eval",
+  "mem_gib": 1,
+  "affinity": "plan_K_e0t0_step59320_r3",
+  "resume": false,
+  "after": [
+   "vbrand_smoke_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbrand_smoke_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_random_smoke.yaml",
+  "success_file": "outputs/visual_bench_random_smoke/pusht/DONE_1"
+ },
+ {
+  "id": "vbrand_smoke_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbrand_smoke_pusht0",
+   "vbrand_smoke_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_random_smoke.yaml && python scripts/analyze_visual_bench_random.py --config configs/experiment/visual_bench_random_smoke.yaml --reference outputs/visual_bench_e2_smoke",
+  "success_file": "outputs/visual_bench_random_smoke/analysis.json"
+ }
+]
