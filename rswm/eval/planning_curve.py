@@ -110,7 +110,8 @@ def main(argv=None):
         ax.errorbar(p["h10_px"][0], p["final_rate"], xerr=[[p["h10_px"][0] - p["h10_px"][1]], [p["h10_px"][2] - p["h10_px"][0]]],
                     yerr=[[p["final_rate"] - p["wilson_ci"][0]], [p["wilson_ci"][1] - p["final_rate"]]], fmt="s" if p["step"] is None else "o",
                     color=c, ms=7, capsize=2, lw=1)
-        ax.annotate("avg5" if p["step"] is None else f"step {p['step']:,}".replace(",", " "), (p["h10_px"][0], p["final_rate"]), xytext=(5, 5), textcoords="offset points", fontsize=8, color="#444")
+        off, ha = ((5, -13), "left") if p["step"] == 61929 else ((5, 5), "left")   # 61 929 and 56 020 sit 0.8 px apart: label the former below
+        ax.annotate("avg5" if p["step"] is None else f"step {p['step']:,}".replace(",", " "), (p["h10_px"][0], p["final_rate"]), xytext=off, textcoords="offset points", fontsize=8, color="#444", ha=ha)
     ax.set_xlabel("h10 probe position error on valid (px, scene mean, 95 % CI)"); ax.set_ylabel("planning success rate, final (50 goals)")
     ax.set_ylim(0, 1.02); ax.grid(color="#e6e6e6", lw=.6); [ax.spines[s].set_visible(False) for s in ("top", "right")]
     ax.set_title(f"Spearman rho = {sp.statistic:.2f} (n = 6, p = {sp.pvalue:.2f}); singles only rho = {sp_s.statistic:.2f}", fontsize=10)

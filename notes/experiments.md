@@ -1030,3 +1030,10 @@ is part of the recipe.
 - Per-checkpoint rollout h10 of the same checkpoints (tables_2x2.md, valid, px): E0+T0 step52720 38.7 vs step61929 19.0 (planning 0.46 vs
   0.90, same order); E0+T3 step59320 21.8 vs step61929 17.5 (planning 0.92 vs 0.78, opposite order). So within E0+T0 the h10 error and the
   planning success rank the two checkpoints the same way, within E0+T3 they do not.
+
+## 2026-11-23 15:30 UTC — 规划曲线：E0+T0 最后 5 档的三个缺档 I/J/K（exp/planning-curve）
+- 分支自 origin/main-e0-vs-e2 cd044bb（用户给的 e817277 是其祖先，不含 G/H 臂），以 git worktree `~/wm-lh-planning-curve` 跑；作业 `scripts/server/jobs_plan_curve_arms_IJK.json`，cmd 里 `PYTHONPATH=<worktree> RSWM_OUTPUT_DIR=<worktree>/outputs`，checkpoint 以符号链接指向主树。
+- 启动失败 3 次（worktree 无 third_party/dino_wm 子模块；主树 run dir 缺 hydra.yaml → ckpt_base_path 改 worktree；I、J 同秒启动撞同一 hydra 目录 → 杀掉后带显式 hydra.run.dir 重排），每次以新 id 重排（调度器不能重置失败作业）；K_r3 以自动目录 20261123_050451_… 单独启动。日志全部保留在 outputs/server_logs/sched/。
+- 运行：K GPU 4 05:04 → 14:06，I GPU 0 05:05 → 14:24（两者与 visual_bench_random 的 shard 同卡到 08:5x，wall-clock 9.0 / 9.3 h），J GPU 6 08:19 → 15:10（6.85 h；08:18 调度器 MAX_GPUS 2 → 4 后拿到空闲的 6 号卡）。峰值 45.4 / 45.4 / 46.7 GB。
+- 结果：I 0.66 [0.52, 0.78]，J 0.92 [0.81, 0.97]，K 0.88 [0.76, 0.94]（50 目标，iter 2 累计）；plan_report 每臂完成后重跑（9 → 10 → 11 臂）；planning_curve：五档 0.66 / 0.46 / 0.92 / 0.88 / 0.90 vs avg5 0.92，成功率与 h10 探针误差 Spearman ρ = −0.899（n = 6，p = 0.015）。表与图见 notes/eval_tables.md 末节、outputs/figures/planning_curve/。
+- 同分支文字修正（commit 58cf23b）：作者 checkpoint 的"100 ep / 全量 × 100 ep"改为"作者公开 checkpoint，参数更新 123 858 次（本文 61 929 的 2 倍；看过的样本数不可从 payload 确定）"，只改措辞，数字未动。
