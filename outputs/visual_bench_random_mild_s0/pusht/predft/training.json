@@ -1,0 +1,185 @@
+{
+  "initial": {
+    "clean_mild": 5.70318151212057e-11,
+    "random_t_mild_mild": 0.28759649842977525,
+    "clean_strong": 5.70318151212057e-11,
+    "random_t_mild_strong": 0.4578265905380249
+  },
+  "final": {
+    "clean_mild": 5.70318151212057e-11,
+    "random_t_mild_mild": 0.28759649842977525,
+    "clean_strong": 5.70318151212057e-11,
+    "random_t_mild_strong": 0.4578265905380249
+  },
+  "trace": [
+    {
+      "step": 100,
+      "loss": 0.10603055357933044,
+      "prediction_loss": 0.10603055357933044,
+      "prediction_loss_frozen_same_batch": 0.11375722289085388,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06325136870145798
+    },
+    {
+      "step": 200,
+      "loss": 0.09592794626951218,
+      "prediction_loss": 0.09592794626951218,
+      "prediction_loss_frozen_same_batch": 0.11245661228895187,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06187780946493149
+    },
+    {
+      "step": 300,
+      "loss": 0.11296689510345459,
+      "prediction_loss": 0.11296689510345459,
+      "prediction_loss_frozen_same_batch": 0.1459105759859085,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.062457967549562454
+    },
+    {
+      "step": 400,
+      "loss": 0.10218524932861328,
+      "prediction_loss": 0.10218524932861328,
+      "prediction_loss_frozen_same_batch": 0.12242520600557327,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06278156489133835
+    },
+    {
+      "step": 500,
+      "loss": 0.07337333261966705,
+      "prediction_loss": 0.07337333261966705,
+      "prediction_loss_frozen_same_batch": 0.08647852391004562,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06318756937980652
+    },
+    {
+      "step": 600,
+      "loss": 0.0687883272767067,
+      "prediction_loss": 0.0687883272767067,
+      "prediction_loss_frozen_same_batch": 0.08040332049131393,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06378921866416931
+    },
+    {
+      "step": 700,
+      "loss": 0.16920459270477295,
+      "prediction_loss": 0.16920459270477295,
+      "prediction_loss_frozen_same_batch": 0.22127987444400787,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06425616145133972
+    },
+    {
+      "step": 800,
+      "loss": 0.12735962867736816,
+      "prediction_loss": 0.12735962867736816,
+      "prediction_loss_frozen_same_batch": 0.16508063673973083,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06479579210281372
+    },
+    {
+      "step": 900,
+      "loss": 0.13609124720096588,
+      "prediction_loss": 0.13609124720096588,
+      "prediction_loss_frozen_same_batch": 0.19942134618759155,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06530475616455078
+    },
+    {
+      "step": 1000,
+      "loss": 0.0892152190208435,
+      "prediction_loss": 0.0892152190208435,
+      "prediction_loss_frozen_same_batch": 0.1268593817949295,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06587081402540207
+    },
+    {
+      "step": 1100,
+      "loss": 0.09046022593975067,
+      "prediction_loss": 0.09046022593975067,
+      "prediction_loss_frozen_same_batch": 0.11947666108608246,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06573642790317535
+    },
+    {
+      "step": 1200,
+      "loss": 0.13554300367832184,
+      "prediction_loss": 0.13554300367832184,
+      "prediction_loss_frozen_same_batch": 0.17704713344573975,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06670309603214264
+    },
+    {
+      "step": 1300,
+      "loss": 0.1376049667596817,
+      "prediction_loss": 0.1376049667596817,
+      "prediction_loss_frozen_same_batch": 0.197976753115654,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06668557971715927
+    },
+    {
+      "step": 1400,
+      "loss": 0.07076523452997208,
+      "prediction_loss": 0.07076523452997208,
+      "prediction_loss_frozen_same_batch": 0.10987485200166702,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.0672796294093132
+    },
+    {
+      "step": 1500,
+      "loss": 0.1395927220582962,
+      "prediction_loss": 0.1395927220582962,
+      "prediction_loss_frozen_same_batch": 0.19227412343025208,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06686102598905563
+    },
+    {
+      "step": 1600,
+      "loss": 0.08316915482282639,
+      "prediction_loss": 0.08316915482282639,
+      "prediction_loss_frozen_same_batch": 0.10189788043498993,
+      "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.06026337668299675,
+      "val_clean_prediction_loss": 0.06784248352050781
+    }
+  ],
+  "steps": 1600,
+  "parameters": {
+    "predictor": {
+      "lora": 68544,
+      "layernorm": 10504,
+      "trainable": 79048,
+      "total": 20191304
+    },
+    "encoder": 0,
+    "trainable_total": 79048
+  },
+  "batch_sha256": "cd2d8f444228ae6702d586c0211e6ba71dceda964ea4d2ff2ac07a2cf7283976",
+  "all_frozen_weights_unchanged": true,
+  "predictor_frozen_part_unchanged": true,
+  "predictor_sha256": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+  "checkpoint_sha256": "eb9c2f3e3c6ee2a7f64014f48eb8053b50e7d2445d2ddea96f3e57c22bb1bc50",
+  "objective": {
+    "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)",
+    "rho": null,
+    "predictor_lora": {
+      "rank": 4,
+      "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+      "layernorm_affine_trainable": true
+    },
+    "encoder": "frozen official tail, features unchanged",
+    "optimizer": {
+      "name": "AdamW",
+      "lr": 0.0003,
+      "weight_decay": 0.01,
+      "batch": 8,
+      "steps": 1600
+    },
+    "predictor_dropout": "off (eval mode) during adaptation",
+    "context_frames": 3,
+    "stride": 5,
+    "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+    "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+    "clean_target_used_in_loss": false,
+    "sequences": 800,
+    "clean_validation_windows": 40
+  }
+}

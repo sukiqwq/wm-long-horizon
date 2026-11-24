@@ -1,0 +1,98 @@
+{
+  "pusht": {
+    "clean": {
+      "baseline": {
+        "mean_overlap": 84.94993667536066,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "head": {
+        "mean_overlap": 79.52073292464434,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": -5.429203750716326,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "lora": {
+        "mean_overlap": 84.68826713870108,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": -0.2616695366595678,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.0
+      },
+      "e2pred": {
+        "mean_overlap": 86.71374162945172,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": 1.763804954091076,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.0
+      },
+      "predft": {
+        "mean_overlap": 73.90458018265907,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": -11.04535649270158,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      }
+    },
+    "random_t_mild": {
+      "baseline": {
+        "mean_overlap": 35.419725963571096,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.20760862819917558
+      },
+      "head": {
+        "mean_overlap": 22.993638449660878,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -12.426087513910224,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.16547996527748418
+      },
+      "lora": {
+        "mean_overlap": 44.807545525599416,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 9.387819562028321,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.2051581720409071
+      },
+      "e2pred": {
+        "mean_overlap": 40.58130770062982,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 5.1615817370587225,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.20636530567189917
+      },
+      "predft": {
+        "mean_overlap": 37.22117226596985,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 1.8014463023987446,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.198951722232272
+      }
+    }
+  }
+}

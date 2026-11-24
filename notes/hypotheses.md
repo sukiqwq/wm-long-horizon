@@ -93,9 +93,13 @@ random_t 条件 e2pred − frozen（6 任务平均，百分点）：seed 0 **−
 - head 和 lora 都未达到"两个 seed 都 ≥ +5" → "条件仍不可区分，该方向关闭"，不对 e2pred 判定；
 - predft 在此条件只记录，不判定。
 
+**判定（2026-11-24 05:46 UTC，跑完）**：random_t_mild 条件（百分点，seed 0 / seed 1）：head − frozen +5.43 / +9.34（两个 seed 都 ≥ +5），lora − frozen +2.84 / −0.86（未达标）→ 由 head 判 **"条件可区分"**。此时 e2pred − frozen −5.25 / −9.59，两个 seed 都 ≤ −5 → **"正面预测否定"**（预测损失对不可预测但较温和的干扰并不给出 ≥ −3 的保持）。predft − frozen +3.61 / +1.20，只记录。旁注（非规则）：e2pred 在 clean 也掉了 −29.26 / −18.27，相对残差 0.357 / 0.367（1600 步），其 random_t_mild 的下降与 clean 的下降同源，不能只归于条件本身。
+
 ### 诊断臂 predft_lowlr（预先判读，写于 2026-11-24 04:29 UTC，跑之前；用户在第二部分判定"有害"后加入第三部分）
 配置 `configs/experiment/visual_bench_predft_lowlr_s{0,1}.yaml`：与 visual_bench_predft_s{0,1} 完全相同（任务、layout、8 个条件、训练混合含 random_t、batch 流、rank 4 Q/V LoRA + LayerNorm、AdamW wd 0.01、batch 8、fp32），只把 lr 改为 3e-5、训练步数改为 100；arms 只有 predft（本臂名 predft_lowlr），training_seed 0 和 1；frozen / head / lora / e2pred 引用 outputs/visual_bench_random_s{0,1}，summarize 用宽容任务比较（scripts/visual_bench_summarize_predft.py）。输出 outputs/visual_bench_predft_lowlr_s{0,1}。记录 step 100 的干净验证预测损失与冻结预测器并排，以及与 visual_bench_predft 的 predft（lr 3e-4、400 步）的逐条件差（只记录）。
 判读（static_t / texture / composed，6 任务平均最终重合度，百分点，两个 seed 分别看）：
 - predft_lowlr − frozen 三个条件两个 seed 都 ≥ −5 → "predft 的损害来自更新幅度过大"；
 - 三个条件两个 seed 都仍 ≤ −5 → "损害来自别的原因"；
 - 其余逐格写明，不归类。
+
+**判定（2026-11-24 05:22 UTC，跑完）**：predft_lowlr − frozen（百分点，seed 0 / seed 1）：static_t +1.72 / +2.93，texture +1.80 / +1.05，composed −9.04 / −6.57。static_t 与 texture 两个 seed 都 ≥ −5（损害消失），composed 两个 seed 都 ≤ −5（损害仍在，但从 predft 的 −30.30 / −30.88 缩到 −9.04 / −6.57）。两条整体规则都不满足 → 不归类，逐格写明：**static_t、texture 的损害来自更新幅度过大；composed 的损害在小更新下仍有约 1/4 残留，不能只归于更新幅度**。其余格：clean +4.40 / +5.82，moving_t −12.66 / −14.60，clutter −1.34 / +0.58，blur −1.92 / −1.09，random_t −3.80 / −9.63。干净验证预测损失 step 100：lowlr 0.0600 / 0.0600，冻结预测器 0.0603，predft（3e-4）0.0723 / 0.0725。

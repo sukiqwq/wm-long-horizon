@@ -1,0 +1,44 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+CONTROL 1 1 /24 14800008 clean predft 0.8056 True 39.0
+CONTROL 1 2 /24 14800008 static_t predft 0.7221 True 39.1
+CONTROL 1 3 /24 14800008 moving_t predft 0.3435 False 39.3
+CONTROL 1 4 /24 14800008 clutter predft 0.3726 False 39.4
+CONTROL 1 5 /24 14800008 texture predft 0.419 False 39.5
+CONTROL 1 6 /24 14800008 blur predft 0.6585 False 39.4
+CONTROL 1 7 /24 14800008 composed predft 0.1572 False 39.5
+CONTROL 1 8 /24 14800008 random_t predft 0.8333 True 39.5
+CONTROL 1 9 /24 14800005 clean predft 0.8539 True 39.4
+CONTROL 1 10 /24 14800005 static_t predft 0.9575 True 39.5
+CONTROL 1 11 /24 14800005 moving_t predft 0.6681 True 39.5
+CONTROL 1 12 /24 14800005 clutter predft 0.0 False 39.5
+CONTROL 1 13 /24 14800005 texture predft 0.7321 False 39.5
+CONTROL 1 14 /24 14800005 blur predft 0.9247 True 39.5
+CONTROL 1 15 /24 14800005 composed predft 0.5641 False 39.6
+CONTROL 1 16 /24 14800005 random_t predft 0.7043 True 39.5
+CONTROL 1 17 /24 14800026 clean predft 0.7207 True 39.4
+CONTROL 1 18 /24 14800026 static_t predft 0.1247 False 39.5
+CONTROL 1 19 /24 14800026 moving_t predft 0.4484 True 39.5
+CONTROL 1 20 /24 14800026 clutter predft 0.1278 False 39.4
+CONTROL 1 21 /24 14800026 texture predft 0.5105 False 39.5
+CONTROL 1 22 /24 14800026 blur predft 0.6461 True 39.4
+CONTROL 1 23 /24 14800026 composed predft 0.4951 False 39.6
+CONTROL 1 24 /24 14800026 random_t predft 0.0348 False 39.5
+gpu=6 peak_mib=1156 n_samples=32 rc=0

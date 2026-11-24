@@ -1,0 +1,196 @@
+{
+  "head": {
+    "initial": {
+      "clean_mild": 4.378662536719258e-11,
+      "random_t_mild_mild": 0.2991449559728305,
+      "clean_strong": 4.378662536719258e-11,
+      "random_t_mild_strong": 0.381236270070076
+    },
+    "final": {
+      "clean_mild": 0.005617743047575156,
+      "random_t_mild_mild": 0.2825744425257047,
+      "clean_strong": 0.005617743047575156,
+      "random_t_mild_strong": 0.3597976167996724
+    },
+    "trace": [
+      {
+        "step": 100,
+        "loss": 0.18156097829341888
+      }
+    ],
+    "steps": 100,
+    "parameters": 12288,
+    "batch_sha256": "6666966c72a8d3bbddc19dca4f392dea1170a68e140f36eeb37bf6223c8eee26",
+    "all_frozen_weights_unchanged": true,
+    "checkpoint_sha256": "359aa991c2e92795cd5f8b8025b99db6366bd69be5fe828d953dfa7b592363cc"
+  },
+  "lora": {
+    "initial": {
+      "clean_mild": 4.378662536719258e-11,
+      "random_t_mild_mild": 0.2991449559728305,
+      "clean_strong": 4.378662536719258e-11,
+      "random_t_mild_strong": 0.381236270070076
+    },
+    "final": {
+      "clean_mild": 0.009793312754482031,
+      "random_t_mild_mild": 0.2613143101334572,
+      "clean_strong": 0.009793312754482031,
+      "random_t_mild_strong": 0.3352261260151863
+    },
+    "trace": [
+      {
+        "step": 100,
+        "loss": 0.1709883213043213
+      }
+    ],
+    "steps": 100,
+    "parameters": 12288,
+    "batch_sha256": "6666966c72a8d3bbddc19dca4f392dea1170a68e140f36eeb37bf6223c8eee26",
+    "all_frozen_weights_unchanged": true,
+    "checkpoint_sha256": "8c7988dd8aa3395dec2a4f42415bc18906c6038fc6b34e3150f4a69703f7b041"
+  },
+  "e2pred": {
+    "initial": {
+      "clean_mild": 4.378662536719258e-11,
+      "random_t_mild_mild": 0.2991449559728305,
+      "clean_strong": 4.378662536719258e-11,
+      "random_t_mild_strong": 0.381236270070076
+    },
+    "final": {
+      "clean_mild": 0.08205339809258778,
+      "random_t_mild_mild": 0.3918095777432124,
+      "clean_strong": 0.08205339809258778,
+      "random_t_mild_strong": 0.4692239811023076
+    },
+    "trace": [
+      {
+        "step": 100,
+        "loss": 0.2389165759086609,
+        "prediction_loss": 0.23755139112472534,
+        "residual_penalty": 0.0013651883928105235,
+        "relative_residual": 0.11684127897024155,
+        "prediction_loss_frozen_same_batch": 0.19893132150173187,
+        "validation_clean_target_mse": {
+          "clean_mild": 0.08205339809258778,
+          "random_t_mild_mild": 0.3918095777432124,
+          "clean_strong": 0.08205339809258778,
+          "random_t_mild_strong": 0.4692239811023076
+        },
+        "validation_clean_target_mse_mean": 0.2562850887576739
+      }
+    ],
+    "steps": 100,
+    "parameters": 12288,
+    "batch_sha256": "6666966c72a8d3bbddc19dca4f392dea1170a68e140f36eeb37bf6223c8eee26",
+    "all_frozen_weights_unchanged": true,
+    "predictor_unchanged": true,
+    "predictor_sha256": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+    "checkpoint_sha256": "cf974c6dde6b108ee978fcc218509de114209476d108425e10d9bfd49f94abed",
+    "objective": {
+      "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + rho * ||z - z_frozen||^2 / ||z_frozen||^2",
+      "rho": 0.1,
+      "context_frames": 3,
+      "stride": 5,
+      "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+      "corruption": "all frames of a window share the single-frame example layout and severity",
+      "clean_target_used_in_loss": false,
+      "sequences": 24,
+      "sequence_cache_seconds": 0.6384996129199862
+    },
+    "collapse_check": {
+      "ratios": {
+        "clean": {
+          "mean_ratio": 0.9227540890375773,
+          "min_ratio": 0.9206752777099609,
+          "per_trajectory": [
+            0.9243379235267639,
+            0.9232490658760071,
+            0.9206752777099609
+          ]
+        },
+        "random_t_mild": {
+          "mean_ratio": 0.9196384946505228,
+          "min_ratio": 0.9163551330566406,
+          "per_trajectory": [
+            0.9206538796424866,
+            0.9219064712524414,
+            0.9163551330566406
+          ]
+        }
+      },
+      "threshold": 0.5,
+      "flag_red": false,
+      "flagged_conditions": [],
+      "trajectories": [
+        0,
+        1,
+        2
+      ]
+    }
+  },
+  "predft": {
+    "initial": {
+      "clean_mild": 4.378662536719258e-11,
+      "random_t_mild_mild": 0.2991449559728305,
+      "clean_strong": 4.378662536719258e-11,
+      "random_t_mild_strong": 0.381236270070076
+    },
+    "final": {
+      "clean_mild": 4.378662536719258e-11,
+      "random_t_mild_mild": 0.2991449559728305,
+      "clean_strong": 4.378662536719258e-11,
+      "random_t_mild_strong": 0.381236270070076
+    },
+    "trace": [
+      {
+        "step": 100,
+        "loss": 0.15123185515403748,
+        "prediction_loss": 0.15123185515403748,
+        "prediction_loss_frozen_same_batch": 0.19893132150173187,
+        "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+        "val_clean_prediction_loss": 0.056972093880176544
+      }
+    ],
+    "steps": 100,
+    "parameters": {
+      "predictor": {
+        "lora": 68544,
+        "layernorm": 10504,
+        "trainable": 79048,
+        "total": 20191304
+      },
+      "encoder": 0,
+      "trainable_total": 79048
+    },
+    "batch_sha256": "6666966c72a8d3bbddc19dca4f392dea1170a68e140f36eeb37bf6223c8eee26",
+    "all_frozen_weights_unchanged": true,
+    "predictor_frozen_part_unchanged": true,
+    "predictor_sha256": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+    "checkpoint_sha256": "10a2d6b239598448f3d82df49c1cfd7fbc40c19a213fcb70a680fc8620ca31a7",
+    "objective": {
+      "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)",
+      "rho": null,
+      "predictor_lora": {
+        "rank": 4,
+        "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+        "layernorm_affine_trainable": true
+      },
+      "encoder": "frozen official tail, features unchanged",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch": 8,
+        "steps": 100
+      },
+      "predictor_dropout": "off (eval mode) during adaptation",
+      "context_frames": 3,
+      "stride": 5,
+      "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+      "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+      "clean_target_used_in_loss": false,
+      "sequences": 24,
+      "clean_validation_windows": 6
+    }
+  }
+}

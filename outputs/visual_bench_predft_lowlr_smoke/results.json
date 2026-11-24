@@ -1,0 +1,59 @@
+{
+  "pusht": {
+    "clean": {
+      "predft": {
+        "mean_overlap": 90.37047343274357,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 1,
+        "mean_gain_pp": 5.420536757382919,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.0
+      },
+      "baseline": {
+        "mean_overlap": 84.94993667536065,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0,
+        "from_reference": "outputs/visual_bench_random_smoke"
+      }
+    },
+    "random_t": {
+      "predft": {
+        "mean_overlap": 30.6136719824845,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -2.1245516673532046,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.09834241236689611
+      },
+      "baseline": {
+        "mean_overlap": 32.73822364983771,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.09618502609338703,
+        "from_reference": "outputs/visual_bench_random_smoke"
+      }
+    }
+  },
+  "baseline_reference": {
+    "path": "outputs/visual_bench_random_smoke",
+    "baseline_controls": 9,
+    "tasks_identical": true,
+    "tasks_equivalent": {
+      "exact": true,
+      "definition_fields_exact": true,
+      "derived_fields_atol": 1e-06,
+      "tolerated_tasks": []
+    },
+    "layouts_identical": true,
+    "summarize_script": "scripts/visual_bench_summarize_predft.py"
+  }
+}

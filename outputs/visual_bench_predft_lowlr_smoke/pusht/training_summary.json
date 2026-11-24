@@ -1,0 +1,71 @@
+{
+  "predft": {
+    "initial": {
+      "clean_mild": 3.879593637086861e-11,
+      "static_t_mild": 0.15340182185173035,
+      "random_t_mild": 0.36140114317337674,
+      "clean_strong": 3.8589267776593474e-11,
+      "static_t_strong": 0.2703363473216693,
+      "random_t_strong": 0.4856378883123398
+    },
+    "final": {
+      "clean_mild": 3.879593637086861e-11,
+      "static_t_mild": 0.15340182185173035,
+      "random_t_mild": 0.36140114317337674,
+      "clean_strong": 3.8589267776593474e-11,
+      "static_t_strong": 0.2703363473216693,
+      "random_t_strong": 0.4856378883123398
+    },
+    "trace": [
+      {
+        "step": 100,
+        "loss": 0.2233700007200241,
+        "prediction_loss": 0.2233700007200241,
+        "prediction_loss_frozen_same_batch": 0.23583382368087769,
+        "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+        "val_clean_prediction_loss": 0.048088438808918
+      }
+    ],
+    "steps": 100,
+    "parameters": {
+      "predictor": {
+        "lora": 68544,
+        "layernorm": 10504,
+        "trainable": 79048,
+        "total": 20191304
+      },
+      "encoder": 0,
+      "trainable_total": 79048
+    },
+    "batch_sha256": "f589f32e4ce2033c298c758865160dc25f5c96e1e238f376ef890cdf05fd5fcf",
+    "all_frozen_weights_unchanged": true,
+    "predictor_frozen_part_unchanged": true,
+    "predictor_sha256": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+    "checkpoint_sha256": "8b831f00e7762a86721b7cd9855ce2acf23a56f3e48e379b87aec4d64476f8e0",
+    "objective": {
+      "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)",
+      "rho": null,
+      "predictor_lora": {
+        "rank": 4,
+        "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+        "layernorm_affine_trainable": true
+      },
+      "encoder": "frozen official tail, features unchanged",
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 3e-05,
+        "weight_decay": 0.01,
+        "batch": 8,
+        "steps": 100
+      },
+      "predictor_dropout": "off (eval mode) during adaptation",
+      "context_frames": 3,
+      "stride": 5,
+      "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+      "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+      "clean_target_used_in_loss": false,
+      "sequences": 36,
+      "clean_validation_windows": 6
+    }
+  }
+}

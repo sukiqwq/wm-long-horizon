@@ -245,3 +245,74 @@
 [2026-11-24 04:24:23 UTC] ASSIGN job=vbpred_s1_summarize_r2 kind=other gpu=None attempt=1 pid=2562095 log=vbpred_s1_summarize_r2.1.log
 [2026-11-24 04:25:23 UTC] DONE   job=vbpred_s0_summarize_r2 rc=0
 [2026-11-24 04:25:23 UTC] DONE   job=vbpred_s1_summarize_r2 rc=0
+[2026-11-24 04:30:25 UTC] ASSIGN job=vbmild_smoke_init kind=other gpu=None attempt=1 pid=2563351 log=vbmild_smoke_init.1.log
+[2026-11-24 04:30:25 UTC] ASSIGN job=vblowlr_smoke_init kind=other gpu=None attempt=1 pid=2563352 log=vblowlr_smoke_init.1.log
+[2026-11-24 04:31:25 UTC] DONE   job=vbmild_smoke_init rc=0
+[2026-11-24 04:31:25 UTC] DONE   job=vblowlr_smoke_init rc=0
+[2026-11-24 04:31:25 UTC] ASSIGN job=vbmild_smoke_train kind=train gpu=0 attempt=1 pid=2563630 log=vbmild_smoke_train.1.log
+[2026-11-24 04:31:25 UTC] ASSIGN job=vblowlr_smoke_train kind=train gpu=4 attempt=1 pid=2563631 log=vblowlr_smoke_train.1.log
+[2026-11-24 04:32:25 UTC] DONE   job=vbmild_smoke_train rc=0
+[2026-11-24 04:32:25 UTC] DONE   job=vblowlr_smoke_train rc=0
+[2026-11-24 04:32:26 UTC] ASSIGN job=vbmild_smoke_pusht0 kind=eval gpu=5 attempt=1 pid=2564007 log=vbmild_smoke_pusht0.1.log
+[2026-11-24 04:32:26 UTC] ASSIGN job=vbmild_smoke_pusht1 kind=eval gpu=6 attempt=1 pid=2564008 log=vbmild_smoke_pusht1.1.log
+[2026-11-24 04:32:26 UTC] ASSIGN job=vblowlr_smoke_pusht0 kind=eval gpu=7 attempt=1 pid=2564010 log=vblowlr_smoke_pusht0.1.log
+[2026-11-24 04:32:26 UTC] WAIT   pending=['vblowlr_smoke_pusht1'] occupied=[5, 6, 7] confirmed_free=[5, 6, 7] mem={0: 1, 1: 44206, 3: 44206, 4: 1, 5: 1, 6: 1, 7: 1}
+[2026-11-24 04:33:26 UTC] ASSIGN job=vblowlr_smoke_pusht1 kind=eval gpu=0 attempt=1 pid=2564453 log=vblowlr_smoke_pusht1.1.log
+[2026-11-24 04:35:26 UTC] DONE   job=vblowlr_smoke_pusht0 rc=0
+[2026-11-24 04:35:26 UTC] DONE   job=vblowlr_smoke_pusht1 rc=0
+[2026-11-24 04:35:26 UTC] ASSIGN job=vblowlr_smoke_summarize kind=other gpu=None attempt=1 pid=2564977 log=vblowlr_smoke_summarize.1.log
+[2026-11-24 04:36:27 UTC] DONE   job=vblowlr_smoke_summarize rc=0
+[2026-11-24 04:36:27 UTC] ASSIGN job=vblowlr_s0_init kind=other gpu=None attempt=1 pid=2565228 log=vblowlr_s0_init.1.log
+[2026-11-24 04:36:27 UTC] ASSIGN job=vblowlr_s1_init kind=other gpu=None attempt=1 pid=2565229 log=vblowlr_s1_init.1.log
+[2026-11-24 04:37:27 UTC] DONE   job=vblowlr_s0_init rc=0
+[2026-11-24 04:37:27 UTC] DONE   job=vblowlr_s1_init rc=0
+[2026-11-24 04:37:27 UTC] ASSIGN job=vblowlr_s0_train kind=train gpu=7 attempt=1 pid=2565647 log=vblowlr_s0_train.1.log
+[2026-11-24 04:37:27 UTC] WAIT   pending=['vblowlr_s1_train'] occupied=[5, 6, 7] confirmed_free=[7] mem={0: 44676, 1: 44206, 3: 44206, 4: 44676, 5: 1222, 6: 1222, 7: 1}
+[2026-11-24 04:39:27 UTC] DONE   job=vbmild_smoke_pusht1 rc=0
+[2026-11-24 04:39:27 UTC] DONE   job=vblowlr_s0_train rc=0
+[2026-11-24 04:40:28 UTC] ASSIGN job=vblowlr_s1_train kind=train gpu=6 attempt=1 pid=2566920 log=vblowlr_s1_train.1.log
+[2026-11-24 04:40:28 UTC] ASSIGN job=vblowlr_s0_pusht0 kind=eval gpu=7 attempt=1 pid=2566921 log=vblowlr_s0_pusht0.1.log
+[2026-11-24 04:42:28 UTC] DONE   job=vblowlr_s1_train rc=0
+[2026-11-24 04:42:29 UTC] WAIT   pending=['vblowlr_s0_pusht1', 'vblowlr_s1_pusht0', 'vblowlr_s1_pusht1'] occupied=[5, 7] confirmed_free=[] mem={0: 45130, 1: 44206, 3: 44206, 4: 45130, 5: 1222, 6: 1, 7: 1156}
+[2026-11-24 04:43:29 UTC] ASSIGN job=vblowlr_s0_pusht1 kind=eval gpu=6 attempt=1 pid=2568320 log=vblowlr_s0_pusht1.1.log
+[2026-11-24 04:45:29 UTC] DONE   job=vbmild_smoke_pusht0 rc=0
+[2026-11-24 04:45:30 UTC] ASSIGN job=vbmild_smoke_summarize kind=other gpu=None attempt=1 pid=2568766 log=vbmild_smoke_summarize.1.log
+[2026-11-24 04:46:30 UTC] DONE   job=vbmild_smoke_summarize rc=0
+[2026-11-24 04:46:30 UTC] ASSIGN job=vbmild_s0_init kind=other gpu=None attempt=1 pid=2568995 log=vbmild_s0_init.1.log
+[2026-11-24 04:46:30 UTC] ASSIGN job=vbmild_s1_init kind=other gpu=None attempt=1 pid=2568996 log=vbmild_s1_init.1.log
+[2026-11-24 04:46:30 UTC] ASSIGN job=vblowlr_s1_pusht0 kind=eval gpu=5 attempt=1 pid=2568999 log=vblowlr_s1_pusht0.1.log
+[2026-11-24 04:47:30 UTC] DONE   job=vbmild_s0_init rc=0
+[2026-11-24 04:47:30 UTC] DONE   job=vbmild_s1_init rc=0
+[2026-11-24 04:47:30 UTC] WAIT   pending=['vbmild_s0_train', 'vbmild_s1_train', 'vblowlr_s1_pusht1'] occupied=[5, 6, 7] confirmed_free=[] mem={0: 45130, 1: 44206, 3: 44206, 4: 45130, 5: 1156, 6: 1156, 7: 1156}
+[2026-11-24 04:52:32 UTC] WAIT   pending=['vbmild_s0_train', 'vbmild_s1_train', 'vblowlr_s1_pusht1'] occupied=[5, 6, 7] confirmed_free=[] mem={0: 45130, 1: 44206, 3: 44206, 4: 45130, 5: 1156, 6: 1156, 7: 1156}
+[2026-11-24 04:56:33 UTC] DONE   job=vblowlr_s0_pusht0 rc=0
+[2026-11-24 04:57:33 UTC] ASSIGN job=vbmild_s0_train kind=train gpu=7 attempt=1 pid=2571299 log=vbmild_s0_train.1.log
+[2026-11-24 04:57:33 UTC] WAIT   pending=['vbmild_s1_train', 'vblowlr_s1_pusht1'] occupied=[5, 6, 7] confirmed_free=[7] mem={0: 45130, 1: 44206, 3: 44206, 4: 45130, 5: 1156, 6: 1156, 7: 1}
+[2026-11-24 04:59:34 UTC] DONE   job=vblowlr_s0_pusht1 rc=0
+[2026-11-24 04:59:34 UTC] ASSIGN job=vblowlr_s0_summarize kind=other gpu=None attempt=1 pid=2572400 log=vblowlr_s0_summarize.1.log
+[2026-11-24 05:00:34 UTC] DONE   job=vblowlr_s0_summarize rc=0
+[2026-11-24 05:00:34 UTC] ASSIGN job=vbmild_s1_train kind=train gpu=6 attempt=1 pid=2572752 log=vbmild_s1_train.1.log
+[2026-11-24 05:02:35 UTC] DONE   job=vblowlr_s1_pusht0 rc=0
+[2026-11-24 05:02:35 UTC] WAIT   pending=['vblowlr_s1_pusht1'] occupied=[6, 7] confirmed_free=[] mem={0: 45130, 1: 44206, 3: 44206, 4: 45130, 5: 1, 6: 3212, 7: 3684}
+[2026-11-24 05:03:35 UTC] ASSIGN job=vblowlr_s1_pusht1 kind=eval gpu=5 attempt=1 pid=2574122 log=vblowlr_s1_pusht1.1.log
+[2026-11-24 05:04:35 UTC] DONE   job=vbmild_s0_train rc=0
+[2026-11-24 05:05:36 UTC] ASSIGN job=vbmild_s0_pusht0 kind=eval gpu=7 attempt=1 pid=2574660 log=vbmild_s0_pusht0.1.log
+[2026-11-24 05:07:36 UTC] DONE   job=vbmild_s1_train rc=0
+[2026-11-24 05:07:36 UTC] WAIT   pending=['vbmild_s0_pusht1', 'vbmild_s1_pusht0', 'vbmild_s1_pusht1'] occupied=[5, 7] confirmed_free=[] mem={0: 45130, 1: 44206, 3: 44206, 4: 45130, 5: 1156, 6: 1, 7: 998}
+[2026-11-24 05:08:37 UTC] ASSIGN job=vbmild_s0_pusht1 kind=eval gpu=6 attempt=1 pid=2575255 log=vbmild_s0_pusht1.1.log
+[2026-11-24 05:12:38 UTC] WAIT   pending=['vbmild_s1_pusht0', 'vbmild_s1_pusht1'] occupied=[5, 6, 7] confirmed_free=[] mem={0: 45130, 1: 44206, 3: 44206, 4: 45130, 5: 1156, 6: 1222, 7: 1222}
+[2026-11-24 05:17:39 UTC] WAIT   pending=['vbmild_s1_pusht0', 'vbmild_s1_pusht1'] occupied=[5, 6, 7] confirmed_free=[] mem={0: 45132, 1: 44206, 3: 44206, 4: 45132, 5: 1156, 6: 1222, 7: 1222}
+[2026-11-24 05:19:40 UTC] DONE   job=vblowlr_s1_pusht1 rc=0
+[2026-11-24 05:19:40 UTC] ASSIGN job=vblowlr_s1_summarize kind=other gpu=None attempt=1 pid=2577345 log=vblowlr_s1_summarize.1.log
+[2026-11-24 05:20:40 UTC] DONE   job=vblowlr_s1_summarize rc=0
+[2026-11-24 05:20:40 UTC] ASSIGN job=vbmild_s1_pusht0 kind=eval gpu=5 attempt=1 pid=2577580 log=vbmild_s1_pusht0.1.log
+[2026-11-24 05:22:41 UTC] WAIT   pending=['vbmild_s1_pusht1'] occupied=[5, 6, 7] confirmed_free=[] mem={0: 45132, 1: 44206, 3: 44206, 4: 45132, 5: 998, 6: 1222, 7: 1222}
+[2026-11-24 05:24:41 UTC] DONE   job=vbmild_s0_pusht0 rc=0
+[2026-11-24 05:25:42 UTC] ASSIGN job=vbmild_s1_pusht1 kind=eval gpu=7 attempt=1 pid=2578775 log=vbmild_s1_pusht1.1.log
+[2026-11-24 05:27:42 UTC] DONE   job=vbmild_s0_pusht1 rc=0
+[2026-11-24 05:27:42 UTC] ASSIGN job=vbmild_s0_summarize kind=other gpu=None attempt=1 pid=2579228 log=vbmild_s0_summarize.1.log
+[2026-11-24 05:28:42 UTC] DONE   job=vbmild_s0_summarize rc=0
+[2026-11-24 05:39:46 UTC] DONE   job=vbmild_s1_pusht0 rc=0
+[2026-11-24 05:44:47 UTC] DONE   job=vbmild_s1_pusht1 rc=0
+[2026-11-24 05:44:48 UTC] ASSIGN job=vbmild_s1_summarize kind=other gpu=None attempt=1 pid=2581560 log=vbmild_s1_summarize.1.log
+[2026-11-24 05:45:48 UTC] DONE   job=vbmild_s1_summarize rc=0

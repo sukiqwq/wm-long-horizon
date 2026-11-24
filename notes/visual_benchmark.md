@@ -269,3 +269,62 @@ frozen 的复算与探针实验（outputs/visual_bench_probe）七个条件逐�
 summarize 阶段的处理：`rswm.visual_bench.summarize` 要求本次 tasks.json 与引用 run 的文件完全相等；两 seed 的首次 summarize（作业 vbpred_s{0,1}_summarize，2026-11-23 20:36 UTC）都因任务 14800008 的派生指标 initial_metrics.coverage / physical.initial_coverage 浮点末位不同（0.4000509219067945 vs 0.40005092190679453；id、seed、初始 / 目标 / 历史状态、动作、参考轨迹、layout 全部相同）而断言失败（FAILED_summarize_None_None.txt 保留）。visual_bench.py 被协议哈希锁定，故新增 `rswm/visual_bench_compare.py`（任务定义字段精确相等、派生浮点指标 atol 1e-6，定义字段改动会被拒绝）和 `scripts/visual_bench_summarize_predft.py`（与原 summarize 逐行相同，只把该比较换成宽容版，哈希检查照旧，results.json 的 baseline_reference 记录 tasks_equivalent 报告），以新 id vbpred_s{0,1}_summarize_r2 重跑一次通过（2026-11-24 04:24 UTC）。`scripts/analyze_visual_bench_predft.py` 同样改用该比较，并只把 DONE 之后出现的 FAILED 文件视为失败。
 
 运行：作业 `scripts/server/jobs_visual_bench_predft.json`（+ `jobs_visual_bench_predft_summarize_r2.json`）；冒烟（visual_bench_predft_smoke，任务 seed 14900000，两条件两臂）19:49–19:58 UTC 通过；正式：init 19:58–19:59（CPU），训练 19:59 → 20:03（GPU 0 / 4，各 400 步 predft + joint，峰值 4.6 GB），四个 pusht shard 20:03 → 20:35–20:37（GPU 5 / 6 / 7 / 0，每 shard 48 次 control，39.3–39.5 s 每次，峰值 1.3 GB），协议 A 20:36–20:40（GPU 4，43 s，1.3 GB），宽容 summarize 04:24 UTC 次日（CPU，10 s）。无 GPU 2。2026-11-23 19:49 → 20:40 UTC（不含 summarize 的停顿）。
+
+## 诊断臂 predft_lowlr（predft，lr 3e-5、100 步；seed 0/1）
+
+第二部分判定 predft "有害"后加入的诊断臂（用户指定）。配置 `configs/experiment/visual_bench_predft_lowlr_s{0,1}.yaml`：与 visual_bench_predft_s{0,1} 完全相同（任务、layout、8 个条件、训练混合含 random_t、同一 batch 索引流、rank 4 Q/V LoRA + LayerNorm 共 79 048 可训参数、AdamW wd 0.01、batch 8、fp32 规划），只把 lr 从 3e-4 改为 3e-5、训练步数从 400 改为 100；arms 只有 predft（本节称 predft_lowlr），training_seed 0 / 1；frozen / head / lora / e2pred 引用 visual_bench_random 同 seed，predft（lr 3e-4、400 步）引用 visual_bench_predft 同 seed；summarize 用 `scripts/visual_bench_summarize_predft.py`（这次两 seed 的 tasks.json 与引用 run 逐位相同，tolerated_tasks 为空，说明第二部分的末位差异不是系统性的）。step 100 的同 batch 冻结预测器损失与 predft 的 trace 逐位相同（0.1815），确认 batch 流一致。输出 `outputs/visual_bench_predft_lowlr_s{0,1}`（report_zh.txt、paired_lowlr.json、analysis.json、comparison.png）。
+
+PushT 平均最终块重合度 %（6 任务；两个 seed 分开看；括号内为相对冻结基线的改善任务数 /6）：
+
+| 条件 | seed | 冻结基线 | head | lora | e2pred | predft (3e-4, 400) | predft_lowlr (3e-5, 100) | lowlr−frozen | lowlr−predft |
+|---|---|---|---|---|---|---|---|---|---|
+| 干净 | 0 | 78.08 | 78.92 | 81.77 | 72.56 | 75.83 | 82.48 (4) | +4.40 | +6.65 |
+|  | 1 | 78.08 | 82.02 | 80.86 | 74.19 | 74.72 | 83.90 (4) | +5.82 | +9.18 |
+| 静态 T | 0 | 66.63 | 76.35 | 67.97 | 66.67 | 54.79 | 68.35 (4) | +1.72 | +13.56 |
+|  | 1 | 66.63 | 69.15 | 71.37 | 62.96 | 50.28 | 69.56 (4) | +2.93 | +19.28 |
+| 移动 T | 0 | 69.03 | 61.80 | 62.70 | 55.94 | 43.57 | 56.37 (0) | −12.66 | +12.80 |
+|  | 1 | 69.03 | 61.97 | 64.70 | 57.33 | 44.11 | 54.42 (0) | −14.60 | +10.32 |
+| 相似物 | 0 | 20.12 | 25.38 | 11.82 | 27.82 | 24.65 | 18.78 (2) | −1.34 | −5.87 |
+|  | 1 | 20.12 | 23.07 | 16.92 | 25.48 | 20.02 | 20.70 (1) | +0.58 | +0.69 |
+| 背景纹理 | 0 | 54.75 | 72.51 | 60.98 | 48.57 | 29.50 | 56.55 (3) | +1.80 | +27.05 |
+|  | 1 | 54.75 | 72.92 | 61.09 | 45.74 | 21.82 | 55.80 (2) | +1.05 | +33.98 |
+| 模糊 | 0 | 74.72 | 73.95 | 79.71 | 60.24 | 39.31 | 72.80 (2) | −1.92 | +33.49 |
+|  | 1 | 74.72 | 75.77 | 73.61 | 62.54 | 40.35 | 73.63 (3) | −1.09 | +33.28 |
+| 组合 | 0 | 51.57 | 59.06 | 52.22 | 38.71 | 21.26 | 42.52 (1) | −9.04 | +21.26 |
+|  | 1 | 51.57 | 61.53 | 61.05 | 33.55 | 20.69 | 45.00 (2) | −6.57 | +24.31 |
+| 随机游走 T | 0 | 46.21 | 48.82 | 42.27 | 44.10 | 37.97 | 42.41 (1) | −3.80 | +4.44 |
+|  | 1 | 46.21 | 41.66 | 44.25 | 41.28 | 43.52 | 36.58 (1) | −9.63 | −6.94 |
+
+逐任务 lowlr−frozen（任务 02/05/08/13/26/53）：composed seed 0 −17.8 / −3.9 / −28.9 / −2.7 / +34.0 / −35.0，seed 1 +11.1 / −5.1 / −19.8 / −0.8 / +0.9 / −25.7；moving_t 两 seed 六个任务全负（−2.4 … −33.7，−5.3 … −30.1）。lowlr − head / lora（只记录）：static_t −8.0 / +0.4（seed 0）、+0.4 / −1.8（seed 1）；texture −16.0 / −4.4、−17.1 / −5.3；composed −16.5 / −9.7、−16.5 / −16.1。
+
+训练诊断（step 100；两 seed 的训练数几乎相同，因 batch 流相同且 100 步内随机性只来自 LoRA A 的初始化）：
+
+| seed | 训练预测损失 lowlr / predft(3e-4) | 同 batch 冻结预测器 | 干净验证预测损失 lowlr / predft(3e-4) | 干净验证冻结预测器 |
+|---|---|---|---|---|
+| 0 | 0.1758 / 0.1733 | 0.1815 | 0.0600 / 0.0723 | 0.0603 |
+| 1 | 0.1758 / 0.1730 | 0.1815 | 0.0600 / 0.0725 | 0.0603 |
+
+lr 3e-5 的 100 步把干扰 batch 的预测损失只压低 3 %（0.1815 → 0.1758），干净验证预测损失 0.0600 与冻结预测器 0.0603 持平（略低）；lr 3e-4 在 step 100 时干扰 batch 低 4.5 % 但干净验证已高 19 %（0.0723）。
+
+运行：作业 `scripts/server/jobs_visual_bench_predft_lowlr.json`；冒烟（visual_bench_predft_lowlr_smoke，任务 seed 14900000，两条件）04:30–04:35 UTC 通过；正式 init 04:36–04:37（CPU），训练 04:37–04:39 / 04:40–04:42（GPU 7 / 6，100 步，峰值 0.5 GB），四个 shard 04:40 → 04:56 / 04:59（seed 0，GPU 7 / 6）和 04:46 → 05:02 / 05:03 → 05:19（seed 1，GPU 5 / 5，shard 1 等待 GPU 配额 17 min），每次 control 39.0–39.5 s，峰值 1.2 GB；summarize 04:59 / 05:19（CPU）。无 GPU 2，无失败，无重试。2026-11-24 04:30 → 05:19 UTC（与 random_t_mild 链并行）。
+
+## 可修版 random_t（random_t_mild，seed 0/1）
+
+分支 `exp/visual-bench-predft`（第二部分之后，commit 31ff6aa 起）。新条件 random_t_mild（`rswm/visual_bench_corruptions.py` WALK_SIGMA_SCALE = {random_t: 1.0, random_t_mild: 0.5}）：与 random_t 完全相同的遮挡物、walk_seed、边界反射、每 episode 真随机、跨帧延续，只把随机游走的 σ 减半（同一 walk_seed 下路径形状相同、步长减半）。六个任务的 σ（px / env 步）= random_t 的一半：14800002 5.74、14800005 4.49、14800008 4.87、14800013 6.32、14800026 6.25、14800053 5.07；预览帧与 walk.json（含 condition、sigma_scale）在 `outputs/visual_bench_random_mild_s{0,1}/pusht/random_t_preview/`。两个 seed 的 tasks / layouts 相同（analysis.json）。
+
+配置 `configs/experiment/visual_bench_random_mild_s{0,1}.yaml`：只跑 clean 和 random_t_mild 两个条件；臂 frozen、head、lora、e2pred、predft 全部重训，训练混合只含 clean 和 random_t_mild（等比例），1600 步（其余超参不变：batch 8、lr 3e-4、AdamW wd 0.01、ρ 0.1、predft rank 4）；任务、layout、规划器、fp32 与 visual_bench_random 相同；2 条件 × 5 臂 × 6 任务 = 60 次规划每 seed。冒烟 `visual_bench_random_mild_smoke.yaml`（任务 seed 14900000，100 步）先通过。
+
+PushT 平均最终块重合度 %（6 任务；括号内为相对冻结基线的改善任务数 /6；两个 seed 分开看）：
+
+| 条件 | seed | 冻结基线 | head | lora | e2pred | predft | head−frozen | lora−frozen | e2pred−frozen | predft−frozen |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 干净 | 0 | 78.08 | 81.67 (3) | 79.24 (4) | 48.82 (1) | 80.64 (3) | +3.58 | +1.16 | −29.26 | +2.55 |
+|  | 1 | 78.08 | 80.53 (3) | 77.91 (3) | 59.82 (1) | 85.42 (5) | +2.45 | −0.17 | −18.27 | +7.34 |
+| 随机游走 T（σ 减半） | 0 | 56.76 | 62.19 (5) | 59.61 (5) | 51.51 (3) | 60.37 (2) | +5.43 | +2.84 | −5.25 | +3.61 |
+|  | 1 | 56.76 | 66.10 (5) | 55.91 (3) | 47.17 (2) | 57.97 (3) | +9.34 | −0.86 | −9.59 | +1.20 |
+
+冻结基线在 random_t_mild 为 56.76（random_t 为 46.21，static_t 66.63，moving_t 69.03）：σ 减半后冻结模型的损失从 −31.9 缩到 −21.3 个百分点。逐任务差（任务 02/05/08/13/26/53）：random_t_mild head−frozen seed 0 +5.7 / −3.6 / +0.9 / +3.2 / +24.1 / +2.4，seed 1 +2.3 / −2.9 / +0.5 / +15.7 / +37.4 / +3.0；e2pred−frozen seed 0 −18.5 / −57.6 / +7.5 / +51.9 / +30.2 / −45.0，seed 1 −21.2 / −52.7 / −2.1 / +17.8 / +18.1 / −17.5；predft−frozen seed 0 +39.7 / −27.0 / −12.2 / −3.6 / +40.0 / −15.2，seed 1 +3.5 / −26.2 / −14.1 / +11.2 / +39.0 / −6.2。e2pred−lora 在 random_t_mild −8.09 / −8.74。完整逐任务差在 `outputs/visual_bench_random_mild_s{0,1}/paired_mild.json` 与 report_zh.txt。
+
+训练诊断（1600 步，两 seed）：head 验证集"干扰输入 → 干净特征" MSE 0.186 → 0.154 / 0.149，lora → 0.152 / 0.152（训练混合只有两个条件，起点 0.186 比六条件混合的 1.013 低）；e2pred 相对残差升到 0.357 / 0.367（400 步的 random 跑为 0.176 / 0.178），验证集 MSE 0.186 → 0.966 / 1.022，step 1600 同 batch 预测损失 0.560 / 0.598 而冻结特征只有 0.102，塌缩检查 clean 0.898 / 0.901、random_t_mild 0.888 / 0.889（未标红）；e2pred 在 clean 掉到 48.82 / 59.82（−29.3 / −18.3），1600 步的联合目标把特征带离了冻结特征。predft（预测器 LoRA，编码器冻结）step 1600 训练预测损失 0.083（同 batch 冻结预测器 0.102），干净验证预测损失 0.0678（冻结 0.0603）；两 seed 的训练数相同到小数点后四位（batch 流相同）。
+
+运行：作业 `scripts/server/jobs_visual_bench_random_mild.json`；冒烟 04:30–04:45 UTC（GPU 0 训练 3.2 GB，shard GPU 5 / 6）通过；正式 init 04:46（CPU），训练 04:57 → 05:03 / 05:00 → 05:06（GPU 7 / 6，373 s，峰值 3.7 GB，四臂各 1600 步），shard 05:05 → 05:24 / 05:08 → 05:27（seed 0，GPU 7 / 6）和 05:20 → 05:38 / 05:25 → 05:44（seed 1，GPU 5 / 7），每次 control 35.4–39.6 s，峰值 1.2 GB；summarize 05:27 / 05:44（CPU，原版 summarize，arms 含 baseline）。与 predft_lowlr 链并行，GPU 配额 4（0/4/5/6/7 中选，无 GPU 2），无失败，无重试。2026-11-24 04:30 → 05:45 UTC。
