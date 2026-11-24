@@ -1041,3 +1041,9 @@ is part of the recipe.
 ## 2026-11-23 19:46 UTC — 权重平均的窗口检查（exp/planning-curve）
 - `scripts/server/jobs_avg_windows.json`：六个 `rswm.eval.avg_ckpt`（CPU，各 1 min）→ 六个 `e0e2_chain.sh eval`（GPU 0/4/5/6/7 各一，每个 2 min，峰值 1.8–2.1 GB），19:38 → 19:44 UTC，全部 rc 0。worktree 里为两个 run 的九档 checkpoint 和 probes/pusht_e0_n1600 做了符号链接；平均 checkpoint（model_avgW*.pth）写在 worktree 的 checkpoints/（未提交）。
 - 结果与判读见 notes/eval_tables.md 权重平均小节、hypotheses.md；`outputs/figures/avg_windows/`（md/json/csv；eval 目录只提交 metrics.json，curves.npz 留本地）。六个窗口 h10 全低于成员最小值 → "平均收益与窗口无关"；E0+T0 W1 13.1 < 23.6 → 触发 L（avgW1 规划臂，排在第二、三部分之后）。
+
+## 2026-11-24 12:40 UTC — 规划臂 L（E0+T0 avgW1）跑完（exp/planning-curve）
+- `scripts/server/jobs_plan_curve_arm_L.json`（id plan_L_e0t0_avgW1，kind eval，mem_gib 46，after = 第三部分四个 summarize），05:46 UTC 入队并立刻拿到 GPU 7；05:46:48 → 12:39:55 UTC（6.89 h），峰值 45.4 GB，rc 0，无重试。显式 hydra.run.dir = `outputs/plan_outputs/20261123_planL_pusht_e0_dino_t0_onestep_0_full33k_avgW1_gHcfg`，model_epoch=avgW1（`checkpoints/model_avgW1.pth`，worktree 本地，未提交）。
+- 结果：iter 0/1/2 累计 0.92 / 0.94 / 0.94 [0.84, 0.98]（47/50）；L − A avg5 = +0.02 [+0.00, +0.06]（1 / 0 / 46），L − I 49420 = +0.28 [+0.14, +0.42]，L 与 B E0+T3 avg5 逐目标完全相同。plan_report 重跑为 12 臂（`outputs/figures/planning_2x2/plan_report.{md,json}`）；表与判读在 notes/eval_tables.md"规划臂 L"小节与 hypotheses.md。
+- 调度记录（state.json 条目、plan_L_e0t0_avgW1.1.log、gpu_peak.txt）从主树复制到 worktree 的 outputs/server_logs/sched/ 一并提交；mp4 / pkl / wandb 不提交。
+
