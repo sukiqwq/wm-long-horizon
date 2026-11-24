@@ -1,0 +1,20 @@
+[
+ {
+  "id": "vbpred_s0_summarize_r2",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python scripts/visual_bench_summarize_predft.py --config configs/experiment/visual_bench_predft_s0.yaml",
+  "success_file": "outputs/visual_bench_predft_s0/DONE"
+ },
+ {
+  "id": "vbpred_s1_summarize_r2",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python scripts/visual_bench_summarize_predft.py --config configs/experiment/visual_bench_predft_s1.yaml",
+  "success_file": "outputs/visual_bench_predft_s1/DONE"
+ }
+]

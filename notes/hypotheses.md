@@ -79,6 +79,13 @@ random_t 条件 e2pred − frozen（6 任务平均，百分点）：seed 0 **−
 - joint − predft 在 static_t / texture / composed 两个 seed 都在 ±5 内 → "编码器旁路在联合训练下无增益"（理论预测）；都 ≥ +5 → "旁路有增益，理论错误"；都 ≤ −5 → "旁路有害"；其余逐格写明。
 - predft 与 head、lora 逐条件比较只记录不判定。
 
+**判定（2026-11-24 04:28 UTC，跑完；summarize 用宽容任务比较完成，见 visual_benchmark.md 末节）**：
+- predft − frozen（百分点，seed 0 / seed 1）：static_t −11.85 / −16.36，texture −25.25 / −32.93，composed −30.30 / −30.88 → 三个条件两个 seed 都 ≤ −5 → **"有害"**。其余格：clean −2.25 / −3.37，moving_t −25.46 / −24.92，clutter +4.53 / −0.10，blur −35.41 / −34.37，random_t −8.23 / −2.69。
+- predft 在 clean：seed 0 −2.25（≥ −3），seed 1 −3.37（< −3）→ **不满足"无退化"**。
+- joint − predft：static_t −1.45 / −0.64，texture +0.22 / +2.78，composed +1.43 / +1.26 → 三个条件两个 seed 都在 ±5 内 → **"编码器旁路在联合训练下无增益"**（理论预测成立）。其余格：clean +0.91 / −3.38，moving_t +8.34 / +2.62，clutter +2.02 / +12.03，blur −0.44 / +0.21，random_t +7.20 / +4.24。
+- 只记录：predft − head 在 static_t / texture / composed 为 −21.6 / −43.0 / −37.8（seed 0）、−18.9 / −51.1 / −40.8（seed 1）；predft − lora 为 −13.2 / −31.5 / −31.0、−21.1 / −39.3 / −40.4。
+- 旁注（不是预注册规则）：predft 的干净验证预测损失 0.0717 高于冻结预测器的 0.0603（两 seed 相同），训练中几乎不下降；干扰 batch 上比冻结低 46 %。下一步的诊断臂 predft_lowlr（lr 3e-5、100 步）在第三部分预注册。
+
 ## 可修版 random_t（random_t_mild；预先判读，写于 2026-11-23 20:05 UTC，跑之前）
 分支 `exp/visual-bench-predft`（第二部分之后）。新条件 random_t_mild = random_t 的随机游走 σ 减半（每个 env 步 N(0, (σ/2)²)，边界反射、每 episode 真随机、跨帧延续，其余与 random_t 相同）。配置 `configs/experiment/visual_bench_random_mild_s{0,1}.yaml`：只跑 clean 和 random_t_mild 两个条件；臂 frozen、head、lora、e2pred、predft 全部重训，训练混合只含 clean 和 random_t_mild（等比例），训练步数 1600（其他超参不变：batch 8、lr 3e-4、AdamW、wd 0.01、ρ 0.1），training_seed 0 和 1；任务、layout、规划器、fp32 与 visual_bench_random 相同。输出 outputs/visual_bench_random_mild_s{0,1}。
 判读（random_t_mild 条件，6 任务平均最终重合度，百分点，两个 seed 分别看）：

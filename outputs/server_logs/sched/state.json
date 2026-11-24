@@ -1657,5 +1657,47 @@
   "started": "2026-11-23 20:36:04",
   "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_probe_a.1.log",
   "finished": "2026-11-23 20:37:04"
+ },
+ "vbpred_s0_summarize_r2": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-24 04:24:23",
+    "pid": 2562094,
+    "finished": "2026-11-24 04:25:23",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-24 04:24:23",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s0_summarize_r2.1.log",
+  "finished": "2026-11-24 04:25:23"
+ },
+ "vbpred_s1_summarize_r2": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": null,
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": null,
+    "started": "2026-11-24 04:24:23",
+    "pid": 2562095,
+    "finished": "2026-11-24 04:25:23",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-24 04:24:23",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbpred_s1_summarize_r2.1.log",
+  "finished": "2026-11-24 04:25:23"
  }
 }

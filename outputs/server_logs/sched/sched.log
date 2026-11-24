@@ -241,3 +241,7 @@
 [2026-11-23 20:37:04 UTC] DONE   job=vbpred_probe_a rc=0
 [2026-11-23 20:37:04 UTC] ASSIGN job=vbpred_s1_summarize kind=other gpu=None attempt=1 pid=2549949 log=vbpred_s1_summarize.1.log
 [2026-11-23 20:38:04 UTC] FAIL   job=vbpred_s1_summarize rc=1 attempt=1 -> failed, left alone
+[2026-11-24 04:24:23 UTC] ASSIGN job=vbpred_s0_summarize_r2 kind=other gpu=None attempt=1 pid=2562094 log=vbpred_s0_summarize_r2.1.log
+[2026-11-24 04:24:23 UTC] ASSIGN job=vbpred_s1_summarize_r2 kind=other gpu=None attempt=1 pid=2562095 log=vbpred_s1_summarize_r2.1.log
+[2026-11-24 04:25:23 UTC] DONE   job=vbpred_s0_summarize_r2 rc=0
+[2026-11-24 04:25:23 UTC] DONE   job=vbpred_s1_summarize_r2 rc=0

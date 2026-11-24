@@ -838,5 +838,23 @@
   ],
   "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbpred_probe_a.gpu_peak.txt python -m rswm.visual_bench_probe apply_a --config configs/experiment/visual_bench_probe.yaml --out outputs/visual_bench_predft_probe --arms frozen:baseline:outputs/pusht_official_checkpoint/tail.pt joint_s0:joint:outputs/visual_bench_predft_s0/pusht/joint/tail.pt joint_s1:joint:outputs/visual_bench_predft_s1/pusht/joint/tail.pt e2pred_rand_s0:e2pred:outputs/visual_bench_random_s0/pusht/e2pred/tail.pt e2pred_rand_s1:e2pred:outputs/visual_bench_random_s1/pusht/e2pred/tail.pt",
   "success_file": "outputs/visual_bench_predft_probe/DONE"
+ },
+ {
+  "id": "vbpred_s0_summarize_r2",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python scripts/visual_bench_summarize_predft.py --config configs/experiment/visual_bench_predft_s0.yaml",
+  "success_file": "outputs/visual_bench_predft_s0/DONE"
+ },
+ {
+  "id": "vbpred_s1_summarize_r2",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python scripts/visual_bench_summarize_predft.py --config configs/experiment/visual_bench_predft_s1.yaml",
+  "success_file": "outputs/visual_bench_predft_s1/DONE"
  }
 ]

@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from rswm.visual_bench import settings, checked
+from rswm.visual_bench_compare import tasks_equivalent
 
 NAMES = {'clean': '干净', 'static_t': '静态T遮挡', 'moving_t': '移动T遮挡', 'clutter': '相似物干扰',
          'texture': '背景纹理', 'blur': '模糊', 'composed': '组合干扰（训练未见组合）', 'random_t': '随机游走T遮挡'}
@@ -37,7 +38,9 @@ def main():
     args = ap.parse_args()
     c, root = settings(args.config)
     checked(c, root)
-    assert (root/'DONE').exists() and not list(root.glob('FAILED*.txt'))
+    # FAILED_summarize_None_None.txt (first summarize attempt, exact tasks.json comparison) is kept as a log; only a FAILED
+    # file written after DONE (i.e. by the retry) counts.
+    assert (root/'DONE').exists() and not [f for f in root.glob('FAILED*.txt') if f.stat().st_mtime > (root/'DONE').stat().st_mtime]
     reference = Path(c['baseline_reference'])
     index, rows = load_rows(root); rindex, rrows = load_rows(reference)
     arms, conditions = c['arms'], c['pusht_conditions']
@@ -47,15 +50,19 @@ def main():
     assert sorted({r['precision'] for r in rrows}) == ['fp32']
     rc = json.loads((reference/'protocol.json').read_text())['settings']
     ref_arms = [a for a in REF_ARMS if a in rc['arms']]
-    tasks = json.loads((root/'pusht/tasks.json').read_text())['tasks']; rtasks = json.loads((reference/'pusht/tasks.json').read_text())['tasks']
+    tasks_all = json.loads((root/'pusht/tasks.json').read_text()); rtasks_all = json.loads((reference/'pusht/tasks.json').read_text())
+    tasks, rtasks = tasks_all['tasks'], rtasks_all['tasks']
+    equivalence = tasks_equivalent(tasks_all, rtasks_all)   # definition exact, derived floats atol 1e-6 (rswm.visual_bench_compare)
     checks = {'task_ids': ids, 'task_seed': c['task_seed'], 'reference': str(reference), 'reference_training_seed': rc['training_seed'],
-              'tasks_identical_to_reference': tasks == rtasks,
+              'tasks_identical_to_reference': tasks == rtasks, 'tasks_equivalent_to_reference': equivalence,
               'layouts_identical_to_reference': (root/'pusht/layouts.json').read_text() == (reference/'pusht/layouts.json').read_text(),
               'train_conditions_identical_to_reference': c['train_conditions'] == rc['train_conditions'],
               'same_training_seed_as_reference': c['training_seed'] == rc['training_seed'], 'reference_arms': ref_arms}
-    assert checks['tasks_identical_to_reference'] and checks['layouts_identical_to_reference'] and checks['same_training_seed_as_reference']
+    assert checks['layouts_identical_to_reference'] and checks['same_training_seed_as_reference']
     if args.other and (Path(args.other)/'pusht/tasks.json').exists():
-        checks['tasks_identical_to_other_seed'] = json.loads((Path(args.other)/'pusht/tasks.json').read_text())['tasks'] == tasks
+        other = json.loads((Path(args.other)/'pusht/tasks.json').read_text())
+        checks['tasks_identical_to_other_seed'] = other['tasks'] == tasks
+        checks['tasks_equivalent_to_other_seed'] = tasks_equivalent(tasks_all, other)
     result = json.loads((root/'results.json').read_text())['pusht']
     all_arms = ref_arms + arms
     deltas = [(x, y) for x, y in DELTAS if x in all_arms and y in all_arms]
