@@ -24,7 +24,7 @@ from rswm.pusht_corrected_comparison import remaining_horizon
 from rswm.pusht_retention import execute_chunk, hold_trace
 from rswm.pusht_visual_occlusion import prefix, tensor_hash
 from rswm.visual_occlusion import ContextResidualHead
-from rswm.visual_bench_corruptions import corrupt, make_layout, occluded_fraction, walk_sigma, occluder_size, walk_positions
+from rswm.visual_bench_corruptions import corrupt, make_layout, occluded_fraction, walk_sigma, occluder_size, walk_positions, WALK_SIGMA_SCALE
 from rswm.wall_pilot import WallDynamics
 from rswm.eval.fast_attention import install
 from rswm.models.predictor_lora import adapt_predictor, trainable_state, parameter_counts
@@ -104,6 +104,7 @@ def init(c, root, config_path):
         'wall_proprio': 'Current real xy supplied as in original model; future proprio predicted recursively. Visual perturbations test scene context robustness, not visual-only localization.',
         'wall_moving_t': 'Excluded: H=1 open-loop context has only one initial observation, so moving T would duplicate static T.',
         'random_t': 'Occluder T of static/moving T whose centre follows a Gaussian random walk (one step per env step, border reflection, sigma = half the strong occluder size over one frameskip); one RNG per episode derived from (task id, task seed), and from the layout seed for dataset frames; the walk continues across the frames of a training window; goal frames stay clean as for moving_t. Included in the adaptation training mix when listed in train_conditions.',
+        'random_t_mild': 'random_t with the walk sigma halved (WALK_SIGMA_SCALE 0.5); everything else identical (true random per episode, walk continues across frames).',
         'budget': 'Two GPUs maximum (0/1), no GPU2;15% memory cap; each job timeout2100s; PushT126 controls, Wall540 rollouts.',
         'interpretation': 'Report each environment and corruption separately; no overall cross-environment score or checkpoint selection from test.',
         'limitations': ['Six PushT tasks and one adapter seed; pilot only', 'Artificial rendered visual changes, not extra physical objects',
@@ -122,7 +123,7 @@ def init(c, root, config_path):
     assert not prior & {t['id'] for t in tasks['tasks']}
     references = [check_reference(t) for t in tasks['tasks']]
     assert all(r['held'] for r in references)
-    layouts, preview, invariance, walk_previews = {}, [], [], []
+    layouts, preview, invariance, walk_previews, walk_condition = {}, [], [], [], None
     for task in tasks['tasks']:
         env, history, obs = replay(task, 10)
         layout = make_layout(obs['visual'], 'pusht', task['id']+60000000, origin=10)
@@ -135,8 +136,8 @@ def init(c, root, config_path):
             state = env._get_obs().copy()
             for condition in c['pusht_conditions']:
                 rendered = corrupt(obs['visual'], layout, condition, time=10+j)
-                if condition == 'random_t' and (10+j) % 5 == 0 and 10+j <= 65:
-                    walk_frames.append((10+j, rendered))
+                if condition in WALK_SIGMA_SCALE and (10+j) % 5 == 0 and 10+j <= 65:
+                    walk_frames.append((10+j, rendered)); walk_condition = condition
             np.testing.assert_array_equal(state, env._get_obs())
             obs, _, _, _ = env.step(np.asarray(a))
             np.testing.assert_array_equal(env._get_obs(), task['reference_states'][11+j])
@@ -155,9 +156,10 @@ def init(c, root, config_path):
             for t, im in frames:
                 Image.fromarray(np.asarray(im).astype(np.uint8)).save(d/f'{tid}_t{t:03d}.png')
         contact_sheet([(tid, [im for _, im in frames]) for tid, frames in walk_previews], [f't{t}' for t, _ in walk_previews[0][1]], d/'random_t_preview.png')
-        save_json(d/'walk.json', {tid: {'walk_seed': layouts[tid]['walk_seed'], 'sigma_px_per_step': walk_sigma(layouts[tid]),
+        sc = WALK_SIGMA_SCALE[walk_condition]
+        save_json(d/'walk.json', {tid: {'condition': walk_condition, 'sigma_scale': sc, 'walk_seed': layouts[tid]['walk_seed'], 'sigma_px_per_step': walk_sigma(layouts[tid], sc),
                                        'occluder_size_strong_px': occluder_size(layouts[tid]),
-                                       'centres_t0_to_t65': walk_positions(layouts[tid], 66, (224, 224, 3))[::5].round(2).tolist()} for tid, _ in walk_previews})
+                                       'centres_t0_to_t65': walk_positions(layouts[tid], 66, (224, 224, 3), sc)[::5].round(2).tolist()} for tid, _ in walk_previews})
     locked = CODE + source_paths(c) + [config_path, str(root/'prespecified.json')]
     locked += [str(root/'pusht'/f) for f in ('tasks.json', 'layouts.json', 'reference_checks.json', 'render_invariance.json')]
     if 'wall' in envs(c):
