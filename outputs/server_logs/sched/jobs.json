@@ -1188,5 +1188,18 @@
   ],
   "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python scripts/visual_bench_summarize_predft.py --config configs/experiment/visual_bench_predft_lowlr_s1.yaml",
   "success_file": "outputs/visual_bench_predft_lowlr_s1/DONE"
+ },
+ {
+  "id": "plan_L_e0t0_avgW1",
+  "kind": "eval",
+  "mem_gib": 46,
+  "resume": false,
+  "after": [
+   "vbmild_s0_summarize",
+   "vbmild_s1_summarize",
+   "vblowlr_s0_summarize",
+   "vblowlr_s1_summarize"
+  ],
+  "cmd": "cd /home/rl12687/wm-lh-planning-curve && export RSWM_OUTPUT_DIR=/home/rl12687/wm-lh-planning-curve/outputs PYTHONPATH=/home/rl12687/wm-lh-planning-curve && source /home/rl12687/wm-long-horizon/scripts/mujoco_env.sh && SDL_VIDEODRIVER=dummy WANDB_MODE=offline /home/rl12687/wm-long-horizon/scripts/server/gpu_peak.sh /home/rl12687/wm-long-horizon/outputs/server_logs/sched/plan_L_e0t0_avgW1.gpu_peak.txt python scripts/upstream.py plan --config-name plan_pusht.yaml ckpt_base_path=/home/rl12687/wm-lh-planning-curve model_name=pusht/e0_dino/t0_onestep/0_full33k model_epoch=avgW1 planner.max_iter=3 hydra.run.dir=/home/rl12687/wm-lh-planning-curve/outputs/plan_outputs/20261123_planL_pusht_e0_dino_t0_onestep_0_full33k_avgW1_gHcfg"
  }
 ]

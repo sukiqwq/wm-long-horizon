@@ -316,3 +316,5 @@
 [2026-11-24 05:44:47 UTC] DONE   job=vbmild_s1_pusht1 rc=0
 [2026-11-24 05:44:48 UTC] ASSIGN job=vbmild_s1_summarize kind=other gpu=None attempt=1 pid=2581560 log=vbmild_s1_summarize.1.log
 [2026-11-24 05:45:48 UTC] DONE   job=vbmild_s1_summarize rc=0
+[2026-11-24 05:46:48 UTC] ASSIGN job=plan_L_e0t0_avgW1 kind=eval gpu=7 attempt=1 pid=2582039 log=plan_L_e0t0_avgW1.1.log
+[2026-11-24 12:39:55 UTC] DONE   job=plan_L_e0t0_avgW1 rc=0
