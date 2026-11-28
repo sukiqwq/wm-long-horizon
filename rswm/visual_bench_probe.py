@@ -5,6 +5,7 @@ clean feature space (protocol A, the main-line clean probe applied unchanged)?
     python -m rswm.visual_bench_probe prepare   --config configs/experiment/visual_bench_probe.yaml
     python -m rswm.visual_bench_probe condition --config ... --condition static_t      # one GPU job per condition
     python -m rswm.visual_bench_probe analyze   --config ...
+    python -m rswm.visual_bench_probe fit_ab    --config ... --out DIR --arms name:kind:path ...   # A + B for extra arms (bisim)
 
 Features = the adapted z that enters the predictor (196 patch tokens x 384), produced exactly as in planning
 (`rswm.pusht_control.visual`: frozen DINOv2 ViT-S/14 prefix blocks[:-2] -> tail / adapter), on dataset frames of
@@ -316,6 +317,56 @@ def apply_a(c, root, out, arm_specs):
     (out / 'DONE').write_text(f'{len(c["conditions"])} conditions, {len(arm_specs)} arms, {round(time.monotonic() - start, 1)} s\n')
 
 
+def fit_ab(c, root, out, arm_specs):
+    """Protocols A and B (as `condition`) for extra arms given as name:kind:path, every condition, reusing the prepared cache of
+    `root` (frames, layouts, severities identical to the probe experiment; sha256 per split recorded). Probe B is re-fitted per
+    arm x condition on the fit split with the probe experiment's setting (c['probe']); A = the main-line clean probe applied
+    unchanged. One json per condition in `out`, probe-B weights in out/probes_b (not committed)."""
+    assert (root / 'PREPARED').exists()
+    out.mkdir(parents=True, exist_ok=True); (out / 'probes_b').mkdir(exist_ok=True)
+    base, initial = setup(c)
+    probe_a = P.load_probe(c['probe_a'], 'cuda')
+    pc = c['probe']
+    tails = {name: load_arm(initial, kind, path) for name, kind, path in arm_specs}
+    start = time.monotonic()
+    for cond in c['conditions']:
+        tick = time.monotonic(); data = {}
+        for split in ('fit', 'heldout', 'valid'):
+            frames, meta = load_split(root, split)
+            if cond == 'clean':
+                imgs = np.asarray(frames)
+            else:
+                _G.update(frames=frames, layouts=meta['layouts'], condition=cond, severity=meta['severity'], raw=meta['raw'])
+                imgs = np.stack(pool_map(_corrupt_worker, len(frames), int(c['workers'])))
+            data[split] = (imgs, meta)
+        digest = {s: hashlib.sha256(d[0].tobytes()).hexdigest() for s, d in data.items()}
+        cell = {'condition': cond, 'protocols': ['A', 'B'], 'arms': {}, 'corrupted_frames_sha256': digest, 'fit_frames': int(len(data['fit'][0])),
+                'probe_fit': pc, 'probe_a': c['probe_a'], 'severity': {'fit': 'sampled', 'heldout': c['eval_severity'], 'valid': c['eval_severity']}}
+        for name, kind, path in arm_specs:
+            t0 = time.monotonic(); tail = tails[name]
+            z_fit = features(base, tail, data['fit'][0])
+            z_held = features(base, tail, data['heldout'][0]); z_val = features(base, tail, data['valid'][0])
+            meta_fit = data['fit'][1]
+            torch.manual_seed(int(pc['seed']))
+            probe_b, report = P.fit_probe(z_fit, torch.from_numpy(meta_fit['states']), torch.from_numpy(meta_fit['owner']), P.STATE_SPEC[ENV], ENV,
+                                          int(pc['epochs']), int(pc['batch_size']), float(pc['lr']), int(pc['hidden']), int(pc['patch_dim']),
+                                          'cuda', int(pc['seed']), verbose=False)
+            torch.save({'state_dict': probe_b.state_dict(), 'spec': P.STATE_SPEC[ENV], 'emb_dim': 384, 'hidden': int(pc['hidden']),
+                        'patch_dim': int(pc['patch_dim']), 'env': ENV, 'run_dir': path, 'report': report}, out / 'probes_b' / f'{cond}_{name}.pt')
+            cell['arms'][name] = {'kind': kind, 'path': path, 'weights_sha256': sha256(path), 'fit_report': report,
+                                  'A': {'valid': evaluate(probe_a, z_val, data['valid'][1]), 'heldout': evaluate(probe_a, z_held, data['heldout'][1])},
+                                  'B': {'valid': evaluate(probe_b, z_val, data['valid'][1]), 'heldout': evaluate(probe_b, z_held, data['heldout'][1])},
+                                  'seconds': round(time.monotonic() - t0, 1)}
+            del z_fit, z_held, z_val; torch.cuda.empty_cache()
+            res = cell['arms'][name]
+            print(f"ARM {cond} {name}: A valid {res['A']['valid']['pos_err']:.2f} px | B valid {res['B']['valid']['pos_err']:.2f} px "
+                  f"(fit val10 {report['val_pos_err']:.2f}) | {res['seconds']} s", flush=True)
+        cell['seconds'] = round(time.monotonic() - tick, 1); cell['peak_reserved_bytes'] = torch.cuda.max_memory_reserved()
+        save_json(out / f'{cond}.json', cell)
+        print('FIT_AB', cond, cell['seconds'], flush=True)
+    (out / 'DONE').write_text(f'{len(c["conditions"])} conditions, {len(arm_specs)} arms, protocols A + B, {round(time.monotonic() - start, 1)} s\n')
+
+
 # ----------------------------------------------------------------------------- analysis
 def boot_mean(x, n, rng):
     x = np.asarray(x, dtype=np.float64)
@@ -501,9 +552,9 @@ def scatter_png(c, root, proto, pts, sp):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['prepare', 'condition', 'analyze', 'apply_a'])
-    ap.add_argument('--arms', nargs='*', default=[], help='apply_a: name:kind:path')
-    ap.add_argument('--out', default=None, help='apply_a: output directory')
+    ap.add_argument('cmd', choices=['prepare', 'condition', 'analyze', 'apply_a', 'fit_ab'])
+    ap.add_argument('--arms', nargs='*', default=[], help='apply_a / fit_ab: name:kind:path')
+    ap.add_argument('--out', default=None, help='apply_a / fit_ab: output directory')
     ap.add_argument('--config', default='configs/experiment/visual_bench_probe.yaml')
     ap.add_argument('--condition', default=None)
     a = ap.parse_args()
@@ -515,6 +566,9 @@ def main():
     elif a.cmd == 'apply_a':
         assert a.out and a.arms
         apply_a(c, root, Path(a.out), [tuple(x.split(':', 2)) for x in a.arms])
+    elif a.cmd == 'fit_ab':
+        assert a.out and a.arms
+        fit_ab(c, root, Path(a.out), [tuple(x.split(':', 2)) for x in a.arms])
     else:
         analyze(c, root)
 

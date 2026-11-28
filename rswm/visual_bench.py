@@ -28,6 +28,7 @@ from rswm.visual_bench_corruptions import corrupt, make_layout, occluded_fractio
 from rswm.wall_pilot import WallDynamics
 from rswm.eval.fast_attention import install
 from rswm.models.predictor_lora import adapt_predictor, trainable_state, parameter_counts
+from rswm.bisim_loss import BisimMemory, bisim_terms
 from datasets.pusht_dset import PushTDataset
 from datasets.wall_dset import WallDataset
 
@@ -38,7 +39,13 @@ CODE = ['rswm/visual_bench.py', 'rswm/visual_bench_corruptions.py',
         'rswm/pusht_hard_tasks.py', 'rswm/pusht_hard_comparison.py',
         'rswm/pusht_corrected_comparison.py', 'rswm/pusht_retention.py',
         'rswm/models/dino_lora.py', 'rswm/wall_pilot.py', 'rswm/finetune_pilot.py',
-        'rswm/eval/fast_attention.py', 'rswm/pilot.py', 'rswm/models/predictor_lora.py']
+        'rswm/eval/fast_attention.py', 'rswm/pilot.py', 'rswm/models/predictor_lora.py', 'rswm/bisim_loss.py']
+# arms with an adapted predictor (predictor.pt); those with a trainable encoder bypass (tail.pt); the bisimulation arms
+PREDICTOR_ARMS = ('predft', 'joint', 'bisim', 'bisim_norho')
+ENCODER_ARMS = ('joint', 'bisim', 'bisim_norho')
+BISIM_ARMS = ('bisim', 'bisim_norho')
+# JEPA-Bisim reference values (dino_bsmpc conf/train.yaml:63-70, models/bisim.py:458; see rswm/bisim_loss.py)
+BISIM_DEFAULTS = {'gamma': 0.99, 'lambda': 1.0, 'vc_target': 0.5, 'var_coef': 1.0, 'var_eps': 1e-4, 'cov_eps': 1e-6, 'memory': 1000, 'comparison': 200}
 
 
 def settings(path=CONFIG):
@@ -105,6 +112,7 @@ def init(c, root, config_path):
         'wall_moving_t': 'Excluded: H=1 open-loop context has only one initial observation, so moving T would duplicate static T.',
         'random_t': 'Occluder T of static/moving T whose centre follows a Gaussian random walk (one step per env step, border reflection, sigma = half the strong occluder size over one frameskip); one RNG per episode derived from (task id, task seed), and from the layout seed for dataset frames; the walk continues across the frames of a training window; goal frames stay clean as for moving_t. Included in the adaptation training mix when listed in train_conditions.',
         'random_t_mild': 'random_t with the walk sigma halved (WALK_SIGMA_SCALE 0.5); everything else identical (true random per episode, walk continues across frames).',
+        'bisim': 'bisim / bisim_norho arms: joint structure (encoder DualDinoLoRA + predictor Q/V LoRA + LayerNorm); loss = prediction loss + lambda * JEPA-Bisim bisimulation term + VC regulariser (rswm.bisim_loss, reference code dino_bsmpc@b5ba1a0) [+ rho residual penalty, bisim only]; next state = one-step output of the current adapted predictor.',
         'budget': 'Two GPUs maximum (0/1), no GPU2;15% memory cap; each job timeout2100s; PushT126 controls, Wall540 rollouts.',
         'interpretation': 'Report each environment and corruption separately; no overall cross-environment score or checkpoint selection from test.',
         'limitations': ['Six PushT tasks and one adapter seed; pilot only', 'Artificial rendered visual changes, not extra physical objects',
@@ -259,9 +267,9 @@ def new_adapter(initial, arm):
         return initial
     if arm == 'predft':  # predictor-side adaptation: the encoder stays the frozen official tail (features unchanged)
         return initial
-    if arm not in ('head', 'lora', 'e2pred', 'joint'):
+    if arm not in ('head', 'lora', 'e2pred') + ENCODER_ARMS:
         raise ValueError(arm)
-    # e2pred / joint: the same DualDinoLoRA (rank 4, blend 0.1, 12,288 parameters) as `lora`; only the training signal differs.
+    # e2pred / joint / bisim / bisim_norho: the same DualDinoLoRA (rank 4, blend 0.1, 12,288 parameters) as `lora`; only the training signal differs.
     return (ContextResidualHead(copy.deepcopy(initial)) if arm == 'head' else DualDinoLoRA(initial, 4, .1)).cuda().eval()
 
 
@@ -341,14 +349,20 @@ def train_predft(c, root, env, base, initial, data, before, arm):
     prediction loss (rswm.pilot.prediction_loss) on the same corrupted 4-frame windows and batch index stream as e2pred,
     targets = frozen next-frame features. joint: the same predictor LoRA plus the e2pred encoder bypass (DualDinoLoRA rank 4,
     blend 0.1) trained together, loss = prediction loss + rho * ||z - z_frozen||^2 / ||z_frozen||^2, targets = adapted
-    next-frame features (detached). Predictor dropout off (eval mode) during adaptation."""
+    next-frame features (detached). bisim / bisim_norho: the joint structure, loss = prediction loss + lambda * (bisimulation
+    squared term + VC regulariser) (rswm.bisim_loss, JEPA-Bisim reference code) [+ rho residual penalty for bisim only].
+    Predictor dropout off (eval mode) during adaptation."""
     e2 = c['e2pred']; rho = float(e2['rho']); rank = int(c.get('predft', {}).get('rank', 4))
     seq_file = root/env/'cache_train_seq.pt'
     seqs = torch.load(seq_file, weights_only=False) if seq_file.exists() else build_sequence_cache(c, root, env, base)
     assert seqs['labels'] == data['train']['labels'] and len(seqs['h']) == len(data['train']['h'])
     vfile = root/env/'cache_val_seq.pt'
     vseqs = torch.load(vfile, weights_only=False) if vfile.exists() else build_val_sequence_cache(c, root, env, base)
-    joint = arm == 'joint'
+    assert arm in PREDICTOR_ARMS, arm
+    joint = arm in ENCODER_ARMS                      # trainable encoder bypass (joint, bisim, bisim_norho)
+    bisim = arm in BISIM_ARMS
+    use_rho = arm in ('joint', 'bisim')              # bisim_norho: no residual penalty
+    bcfg = dict(BISIM_DEFAULTS, **c.get('bisim', {})) if bisim else None
     enc = new_adapter(initial, arm)
     enc_params = [p for p in enc.parameters() if p.requires_grad] if joint else []
     fixed_enc = {k: v.detach().clone() for k, v in enc.named_parameters() if not v.requires_grad} if joint else {}
@@ -384,6 +398,12 @@ def train_predft(c, root, env, base, initial, data, before, arm):
             out['val_clean_prediction_loss'] = float(prediction_loss(dyn(vseq0[:, :-1]), vseq0))
         return out
 
+    memory = None
+    if bisim:
+        memory = BisimMemory(bcfg['memory'], bcfg['comparison'], {'z': (t-1, 196, 384), 'p': (t-1, seqs['p'].shape[-1]), 'a': (t-1, seqs['a'].shape[-1])})
+
+        def predictor_features(z, p, a):
+            return dyn(dyn.pack(z, p, a))[..., :384]
     opt = torch.optim.AdamW(dyn_params+enc_params, lr=c['lr'], weight_decay=.01)
     rng, batch_hash, trace = np.random.default_rng(c['batch_seed']), hashlib.sha256(), []
     for step in range(1, c['steps']+1):
@@ -397,9 +417,15 @@ def train_predft(c, root, env, base, initial, data, before, arm):
             with torch.no_grad():
                 z0 = initial(h.flatten(0, 1))
             z, rel_sq = z0, torch.zeros((), device='cuda')
-        seq = dyn.pack(z.reshape(b, t, 196, 384), p, a)
-        pred_loss = prediction_loss(dyn(seq[:, :-1]), seq)
-        loss = pred_loss + rho*rel_sq if joint else pred_loss
+        z4 = z.reshape(b, t, 196, 384)
+        seq = dyn.pack(z4, p, a)
+        pred = dyn(seq[:, :-1])
+        pred_loss = prediction_loss(pred, seq)
+        loss = pred_loss + (rho*rel_sq if use_rho else 0)
+        terms = None
+        if bisim:
+            terms = bisim_terms(z4[:, :-1], z4[:, 1:], pred[..., :384], p[:, :-1], a[:, :-1], predictor_features, memory, bcfg)
+            loss = loss + terms['total']
         assert torch.isfinite(loss)
         opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
         if step%100 == 0:
@@ -409,9 +435,15 @@ def train_predft(c, root, env, base, initial, data, before, arm):
             rec = {'step': step, 'loss': float(loss.detach()), 'prediction_loss': float(pred_loss.detach()),
                    'prediction_loss_frozen_same_batch': frozen_loss, **clean_validation()}
             if joint:
-                rec.update({'residual_penalty': float((rho*rel_sq).detach()), 'relative_residual': float(rel_sq.detach().sqrt())})
+                rec.update({'residual_penalty': float((rho*rel_sq).detach()) if use_rho else 0.0, 'relative_residual': float(rel_sq.detach().sqrt())})
                 val = validation(enc, data['val'])
                 rec.update({'validation_clean_target_mse': val, 'validation_clean_target_mse_mean': float(np.mean(list(val.values())))})
+            if bisim:
+                rec.update({'bisim_loss': float(terms['bisim'].detach()), 'bisim_z_dist': float(terms['z_dist'].detach()), 'bisim_transition_dist': float(terms['transition'].detach()),
+                            'bisim_target': float(bcfg['gamma']*terms['transition'].detach()), 'vc_var_loss': float(terms['var'].detach()), 'vc_cov_reg': float(terms['cov'].detach()),
+                            'bisim_total_weighted': float(terms['total'].detach()), 'pairs_from_memory': int(terms['pairs_from_memory']), 'memory_available': int(terms['memory_available'])})
+                cc = frame_variance_ratio(c, root, base, initial, enc)
+                rec.update({'frame_variance_ratio_mean': {k: v['mean_ratio'] for k, v in cc['ratios'].items()}, 'frame_variance_flag_red': cc['flag_red']})
             trace.append(rec)
             print('TRAIN', env, arm, {k: v for k, v in rec.items() if k != 'validation_clean_target_mse'}, flush=True)
     for k, v in dyn.named_parameters():
@@ -424,14 +456,25 @@ def train_predft(c, root, env, base, initial, data, before, arm):
     dest = root/env/arm
     dest.mkdir()
     torch.save(trainable_state(dyn), dest/'predictor.pt')
+    if bisim:
+        objective_loss = ('rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + lambda * mean[(d(z, z\') - gamma d(T(z,a), T(z\',a\')))^2 + VC var hinge + VC cov reg]'
+                          + (' + rho * ||z - z_frozen||^2 / ||z_frozen||^2' if use_rho else ' (no residual penalty)'))
+    elif joint:
+        objective_loss = 'rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + rho * ||z - z_frozen||^2 / ||z_frozen||^2'
+    else:
+        objective_loss = 'rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)'
     record = {'initial': before, 'final': validation(enc, data['val']), 'trace': trace, 'steps': c['steps'],
               'parameters': {'predictor': counts, 'encoder': 12288 if joint else 0, 'trainable_total': counts['trainable'] + (12288 if joint else 0)},
               'batch_sha256': batch_hash.hexdigest(), 'all_frozen_weights_unchanged': True, 'predictor_frozen_part_unchanged': True,
               'predictor_sha256': digest(source), 'checkpoint_sha256': digest(dest/'predictor.pt'),
-              'objective': {'loss': ('rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + rho * ||z - z_frozen||^2 / ||z_frozen||^2'
-                                     if joint else 'rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)'),
-                            'rho': rho if joint else None, 'predictor_lora': {'rank': rank, 'where': 'Q and V of to_qkv in every attention block of Dynamics.f', 'layernorm_affine_trainable': True},
+              'objective': {'loss': objective_loss,
+                            'rho': rho if use_rho else None, 'predictor_lora': {'rank': rank, 'where': 'Q and V of to_qkv in every attention block of Dynamics.f', 'layernorm_affine_trainable': True},
                             'encoder': 'DualDinoLoRA rank 4 blend 0.1 (as e2pred)' if joint else 'frozen official tail, features unchanged',
+                            'bisim': ({**bcfg, 'source': 'rswm.bisim_loss (JEPA-Bisim reference code dino_bsmpc@b5ba1a0; see module docstring)',
+                                       'next_state': 'one-step output of the current adapted predictor on (z, a), feature channels, no detach',
+                                       'pairing': 'batch + (comparison - batch) detached memory entries, one random permutation, loss on the batch rows',
+                                       'distance': 'mean over 196 patches, then smooth-L1 summed over 384 features (z) / L2 (transition)',
+                                       'vc_reg': 'VICReg-style variance hinge + per-patch covariance regulariser on cat(z_src, z_tgt); PCA variant never active (as in the reference config)'} if bisim else None),
                             'optimizer': {'name': 'AdamW', 'lr': c['lr'], 'weight_decay': .01, 'batch': b, 'steps': c['steps']},
                             'predictor_dropout': 'off (eval mode) during adaptation', 'context_frames': seqs['context'], 'stride': seqs['stride'],
                             'window_rule': 'frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame',
@@ -443,7 +486,7 @@ def train_predft(c, root, env, base, initial, data, before, arm):
         record['collapse_check'] = frame_variance_ratio(c, root, base, initial, enc)
     save_json(dest/'training.json', record)
     save_json(dest/'windows.json', seqs['windows'])
-    del enc, opt, dyn, frozen, seqs, vseqs
+    del enc, opt, dyn, frozen, seqs, vseqs, memory
     torch.cuda.empty_cache()
     return record
 
@@ -547,7 +590,7 @@ def train(c, root, env):
         if arm == 'e2pred':
             records[arm] = train_e2pred(c, root, env, base, initial, data, validation(initial, data['val']))
             continue
-        if arm in ('predft', 'joint'):
+        if arm in PREDICTOR_ARMS:
             records[arm] = train_predft(c, root, env, base, initial, data, validation(initial, data['val']), arm)
             continue
         model = new_adapter(initial, arm)
@@ -593,9 +636,9 @@ def load_tails(c, root, env, initial):
     tails = {'baseline': initial}
     for arm in trained_arms(c):
         record = json.loads((root/env/arm/'training.json').read_text())
-        if arm in ('predft', 'joint'):
+        if arm in PREDICTOR_ARMS:
             assert digest(root/env/arm/'predictor.pt') == record['checkpoint_sha256']
-            if arm == 'predft':
+            if arm not in ENCODER_ARMS:
                 tails[arm] = initial
                 continue
             assert digest(root/env/arm/'tail.pt') == record['tail_sha256']
@@ -608,14 +651,14 @@ def load_tails(c, root, env, initial):
 
 
 def load_predictors(c, root, env, source):
-    """Per arm: the frozen official predictor, or for predft / joint a fresh copy carrying that arm's trained LoRA + LayerNorm
+    """Per arm: the frozen official predictor, or for predft / joint / bisim / bisim_norho a fresh copy carrying that arm's trained LoRA + LayerNorm
     parameters (predictor.pt); SDPA inference path installed on every model."""
     frozen = Dynamics().cuda().eval().requires_grad_(False)
     frozen.load_state_dict(torch.load(source, weights_only=True))
     install(frozen)
     models = {}
     for arm in c['arms']:
-        if arm not in ('predft', 'joint'):
+        if arm not in PREDICTOR_ARMS:
             models[arm] = frozen
             continue
         m = Dynamics().cuda().eval().requires_grad_(False)
@@ -695,7 +738,7 @@ def pusht(c, root, shard):
     assert len(rows) == len(tasks)*len(c['pusht_conditions'])*len(c['arms'])
     checked(c, root)
     save_json(out/f'verification_{shard}.json', {'count': len(rows), 'frozen_predictor_unchanged': True, 'precision': precision,
-        'adapted_predictors_unchanged': True, 'predictor_arms': [a for a in c['arms'] if a in ('predft', 'joint')],
+        'adapted_predictors_unchanged': True, 'predictor_arms': [a for a in c['arms'] if a in PREDICTOR_ARMS],
         'seconds': time.monotonic()-start, 'peak_reserved_bytes': torch.cuda.max_memory_reserved()})
     (out/f'DONE_{shard}').write_text('All shard controls completed and hashes verified.\n')
 

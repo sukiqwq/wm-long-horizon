@@ -328,3 +328,28 @@ PushT 平均最终块重合度 %（6 任务；括号内为相对冻结基线的�
 训练诊断（1600 步，两 seed）：head 验证集"干扰输入 → 干净特征" MSE 0.186 → 0.154 / 0.149，lora → 0.152 / 0.152（训练混合只有两个条件，起点 0.186 比六条件混合的 1.013 低）；e2pred 相对残差升到 0.357 / 0.367（400 步的 random 跑为 0.176 / 0.178），验证集 MSE 0.186 → 0.966 / 1.022，step 1600 同 batch 预测损失 0.560 / 0.598 而冻结特征只有 0.102，塌缩检查 clean 0.898 / 0.901、random_t_mild 0.888 / 0.889（未标红）；e2pred 在 clean 掉到 48.82 / 59.82（−29.3 / −18.3），1600 步的联合目标把特征带离了冻结特征。predft（预测器 LoRA，编码器冻结）step 1600 训练预测损失 0.083（同 batch 冻结预测器 0.102），干净验证预测损失 0.0678（冻结 0.0603）；两 seed 的训练数相同到小数点后四位（batch 流相同）。
 
 运行：作业 `scripts/server/jobs_visual_bench_random_mild.json`；冒烟 04:30–04:45 UTC（GPU 0 训练 3.2 GB，shard GPU 5 / 6）通过；正式 init 04:46（CPU），训练 04:57 → 05:03 / 05:00 → 05:06（GPU 7 / 6，373 s，峰值 3.7 GB，四臂各 1600 步），shard 05:05 → 05:24 / 05:08 → 05:27（seed 0，GPU 7 / 6）和 05:20 → 05:38 / 05:25 → 05:44（seed 1，GPU 5 / 7），每次 control 35.4–39.6 s，峰值 1.2 GB；summarize 05:27 / 05:44（CPU，原版 summarize，arms 含 baseline）。与 predft_lowlr 链并行，GPU 配额 4（0/4/5/6/7 中选，无 GPU 2），无失败，无重试。2026-11-24 04:30 → 05:45 UTC。
+
+## bisimulation 臂（JEPA-Bisim 信号，seed 0/1）
+
+分支 `exp/visual-bench-bisim`（自 exp/visual-bench-predft 4b90e16）。检验 JEPA-Bisim（arXiv 2602.18639，Toso 等 2026）的 bisimulation 训练信号能否在本 bench 上驱动抗干扰适配。预注册见 hypotheses.md（2026-11-28 02:17 UTC）。
+
+**损失与超参的来源**（参考代码 https://github.com/jd-anderson/dino_bsmpc，commit b5ba1a0，只读副本 `$RSWM_OUTPUT_DIR/external/dino_bsmpc`，未执行、未 import；论文 HTML 版方法节 2.3、3.2 与附录 A 由代理读取）：
+
+| 量 | 论文 | 代码（文件:行） | 本实现（rswm/bisim_loss.py） |
+|---|---|---|---|
+| L_bisim 形式 | (‖w_t − w'_t‖₂ − γ‖T_ϕ(w_t,a_t) − T_ϕ(w'_t,a'_t)‖₂)²，Sec. 2.3 | models/bisim.py:472-475、505-511：(z_dist − γ·transition_dist)²，z_dist = smooth-L1 对特征维求和、transition = √(mean_t Σ_d Δ²) | 同代码形式 |
+| 逐 token 还是先池化 | 3.2 节说展平 patch 后算 | models/bisim.py:472-473、273-274：先对 patch 取均值（mean(dim=2)）再算距离 | 先池化（照代码） |
+| "下一状态" | T_ϕ(w,a)（预测） | visual_world_model.py:518-519：用观测到的下一帧嵌入 z_tgt，预测器不参与 bisim 损失 | **按本实验指定：当前适配中的预测器一步输出**（384 特征通道）；与代码的偏差记录在此 |
+| γ | 未给 | models/bisim.py:458、visual_world_model.py:243 默认 0.99，train.py 不覆盖 | 0.99 |
+| λ_bisim | 未给（Eq. 2 的 λ_bisim > 0） | conf/train.yaml:63 bisim_coef 1 | 1.0 |
+| 配对 | 来自回放缓冲区 B 的两条轨迹，动作各自独立（2.3、3.2） | visual_world_model.py:263-305：缓冲区 1000（conf:69）、比较集 200（conf:70）；batch + 192 条缓冲样本合成后 randperm，损失只取前 batch 行；不足时 batch 内 randperm（:308）；缓冲区存 detach 的状态（:206-207），每步更新（:326） | 同代码：batch 8 + 192 条记忆，一次置换，取 batch 行；动作独立（配对方各用自己的动作） |
+| detach | 未提 | 损失内无 detach（梯度流过两侧；缓冲样本本身是 detach 的副本） | 不 detach |
+| 奖励项 | 省略（2.2） | conf/train.yaml:91 train_w_reward_loss False → models/bisim.py:508 | 无 |
+| VC-Reg 方差项 | 附录 A.3 给 PCA-VC 形式；前几 epoch 用标准 VICReg（长度未给） | models/bisim.py:336-361、494：relu(VC_target − √(var+1e-4)) 对 (patch, dim) 取均值，对 cat(z, next_z) 沿 batch 算方差；VC_target 0.5（conf:66）、var_loss_coef 1（conf:64） | 同代码，目标 0.5、ε 1e-4、系数 1，作用于 cat(z_src, z_tgt)（适配特征 4 帧） |
+| VC-Reg 协方差项 | A.3 | models/bisim.py:283-334、499：逐 patch (d×d) 协方差（N = 2·b·t 样本，+1e-6·I），(diag − VC_target)² 均值 + 非对角 Frobenius²/(d(d−1)) 均值 | 同代码（d = 384，N = 48） |
+| PCA 截断 i₀ / σ_min / 预热步数 | 未给数值（i₀ 举例 2） | models/bisim.py:439-456、493-496：epoch > PCAloss_epoch 才切换；conf:68 PCAloss_epoch 2000 > epochs 100（conf:34）→ 从未启用；num_pcs 10、PCA1_loss_target 1e-4 无效 | 不启用（照代码配置） |
+| 优化器 / lr / batch / 步数 | 附录（未逐字核对）：AdamW，bisim 编码器 lr 5e-7，batch 20 | conf/train.yaml:35-43：batch 40，bisim_lr 5e-5（Adam，train.py:404），predictor_lr 1e-5，epochs 100 | 本 bench 的统一设定：AdamW、lr 3e-4、wd 0.01、batch 8、400 步 |
+| 被训练的编码器 | 独立 bisim 编码器 h_η：逐 patch Linear–ResMLP–Linear 384→32 + 位置嵌入 + LayerNorm，DINO 冻结 | models/bisim.py:80-93（latent_dim 64，conf:61） | 本 bench 的 joint 结构：DINO 上的 DualDinoLoRA（rank 4、blend 0.1）+ 预测器 Q/V LoRA + LayerNorm；特征空间仍是 196 × 384 |
+
+缺的量与自选默认值：论文未给 γ、λ_bisim、VC 目标、预热长度、i₀、σ_min 的数值，全部取参考代码的配置值（上表）；代码里 bisim 比较集 200 对应 batch 40，这里 batch 8 → 192 条来自记忆（缓冲区在第 24 步后满足）。两条臂的 batch 索引流与 joint 完全相同（batch_seed 8361）。
+
