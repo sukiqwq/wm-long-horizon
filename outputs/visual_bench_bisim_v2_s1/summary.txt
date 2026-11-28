@@ -1,0 +1,10 @@
+Visual challenge suite v1 completed.
+PushT: mean final overlap (%); Wall: mean h1/3/5/9 position error (lower is better).
+pusht clean: bisim=76.111, bisim_norho=79.503, baseline=78.082
+pusht static_t: bisim=52.964, bisim_norho=54.086, baseline=66.635
+pusht moving_t: bisim=49.670, bisim_norho=47.150, baseline=69.028
+pusht clutter: bisim=22.413, bisim_norho=17.617, baseline=20.120
+pusht texture: bisim=32.351, bisim_norho=26.995, baseline=54.749
+pusht blur: bisim=30.925, bisim_norho=32.866, baseline=74.720
+pusht composed: bisim=22.216, bisim_norho=21.207, baseline=51.566
+pusht random_t: bisim=40.724, bisim_norho=36.953, baseline=46.209
