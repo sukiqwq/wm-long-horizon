@@ -166,8 +166,11 @@ def prepare(c, root):
     (root / 'PREPARED').write_text('frames, layouts and the token-format check done\n')
 
 
-def load_split(root, split):
-    frames = np.load(root / 'cache' / f'frames_{split}.npy', mmap_mode='r')
+def load_split(root, split, mmap=True):
+    # mmap=False: read the whole file into memory (fit_ab). The cache lives on a FUSE (mergerfs) filesystem; once evicted from the
+    # page cache, a memmap re-faults every page through FUSE on every pass (v1 fit_ab: ~1.7 h per condition, 89 % kernel time,
+    # 2.7e7 minor faults, against ~12 min per condition in the probe experiment whose jobs ran right after `prepare`).
+    frames = np.load(root / 'cache' / f'frames_{split}.npy', mmap_mode='r' if mmap else None)
     with open(root / 'cache' / f'meta_{split}.pkl', 'rb') as f:
         meta = pickle.load(f)
     return frames, meta
@@ -332,7 +335,7 @@ def fit_ab(c, root, out, arm_specs):
     for cond in c['conditions']:
         tick = time.monotonic(); data = {}
         for split in ('fit', 'heldout', 'valid'):
-            frames, meta = load_split(root, split)
+            frames, meta = load_split(root, split, mmap=False)   # in memory (see load_split)
             if cond == 'clean':
                 imgs = np.asarray(frames)
             else:
