@@ -120,3 +120,18 @@ random_t 条件 e2pred − frozen（6 任务平均，百分点）：seed 0 **−
 **判定（2026-11-28 16:30 UTC，控制 04:19 UTC 跑完、探针 16:19 UTC 跑完）**：bisim − frozen（百分点，seed 0 / seed 1）：static_t −33.53 / −55.62，texture −28.02 / −25.79，composed −25.91 / −29.21，三个条件两个 seed 都 ≤ −5 → **bisim "有害"**；bisim_norho 与 bisim 的 96 次 control 逐任务差 ≤ 0.1 点，同样的数 → **bisim_norho "有害"**。bisim − joint：static_t −20.24 / −38.63，texture −2.99 / +4.35，composed +2.97 / +0.41 → 不满足两 seed ≥ +5，**不能说 bisim 项是与 joint 的关键差异**（texture / composed 与 joint 在 ±5 内，static_t 更差）。干净条件 bisim − frozen −52.99 / −64.48 → **不满足"无退化"**。只记录：bisim − head 8 个条件两 seed 全为负（−3.5 ～ −68.4）；协议 A 下 static_t / texture 误差相对 frozen +0.62 / +0.85、+1.17 / +1.67 px（joint +0.57 / +0.63、+0.89 / +1.11），没有收缩；协议 B 全条件在 ±0.2 px 内。
 **附注（v1 的损失量级失配）**：本实现把 L_bisim 算在 196 × 384 的原特征空间上（d(z,z′) 对 384 维求和后 55–128，平方项 2×10³–1.2×10⁴），而预测损失 0.2–0.3；λ = 1 下 bisim 项是预测项的约 10⁴ 倍，训练实际上只在最小化 bisim 项，预测损失 0.29 → 3–4，干净验证预测损失 0.17 → 2.42 / 1.57（冻结 0.060）。参考代码在独立投影头（384 → 64 + LayerNorm）的潜变量上算距离，量级不可比。因此上面的"有害"判定只针对"λ = 1、原特征空间距离"这一实现，不构成对 bisim 信号本身的否定；修正版见下一节（exp/visual-bench-bisim-v2）。
 
+## bisimulation 臂 v2（投影头 + λ 校准；预先判读，写于 2026-11-28 16:23 UTC，跑之前）
+分支 `exp/visual-bench-bisim-v2`（自 exp/visual-bench-bisim e254cf8）。配置 `configs/experiment/visual_bench_bisim_v2_s{0,1}.yaml`：除 bisim 块外与 visual_bench_bisim_s{0,1} 逐项相同（task_seed 14800000、同 layout、8 个条件、同训练混合、batch_seed 8361、400 步、batch 8、lr 3e-4、AdamW wd 0.01、training_seed 0 / 1、fp32 规划）；frozen / head / lora / e2pred 引用 outputs/visual_bench_random_s{0,1}，joint 引用 outputs/visual_bench_predft_s{0,1}，v1 的 bisim / bisim_norho 引用 outputs/visual_bench_bisim_s{0,1}（同任务、同训练 seed、同精度，不重跑；宽容任务比较）。
+与 v1 的全部差别（照参考代码 models/bisim.py:80-93、conf:61 的投影做法）：
+- 独立投影头 BisimProjection = Linear(384, 64) + LayerNorm(64)（正交初始化、零偏置，24 768 参数），与编码器 LoRA、预测器 LoRA 同一优化器一起训练，只参与 bisim / VC 项，不参与预测损失，推理与控制评估不用（控制、探针只用 tail.pt 里的编码器 LoRA 与预测器 LoRA，与 v1 相同）。
+- 距离只在投影输出上算，原 196 × 384 特征空间不再算距离：逐 token d(z,z′) = smooth-L1 对 64 维求和，d_T = √(mean_t Σ_d Δ²)（T 仍是当前适配中的预测器一步输出，不 detach，投影后比较）；L_bisim = mean over (batch 行, t, 196 patch) 的 (d − γ·d_T)²；配对方式（batch 8 + 记忆 192，一次置换，取 batch 行；记忆存 detach 的原特征，用时在 no_grad 下投影）、γ 0.99、VC-Reg（方差铰链目标 0.5 + 逐 patch 协方差项，系数 1，作用于投影后的 cat(z_src, z_tgt)，不乘 λ）与 v1 相同。
+- 总损失 = 预测损失 + λ·L_bisim + VC + ρ‖z − z_frozen‖²/‖z_frozen‖²（bisim ρ 0.1；bisim_norho 无 ρ 项）。λ 在第 0 步更新前、对同一首个 batch（batch_seed 流的第一个索引）做一次 no_grad 前向求 λ = 预测损失 / L_bisim（两位有效数字），使第 0 步 λ·L_bisim / 预测损失 ≈ 1；两臂、两 seed 各自校准（同 seed 两臂的 batch 与初始化相同，λ 应相同），λ 与校准用的两项写入 training/*.json 的 lambda_calibration。每 50 步把 (预测损失, L_bisim, λ·L_bisim, 两项比值, VC, VC / 预测损失) 写进 ratio_trace。
+其余（评估 96 次 fp32 control / seed、每 100 步诊断、塌缩检查）与 v1 相同。探针阶段跳过 frozen 臂，只对 bisim_v2 / bisim_norho_v2 × 两 seed 做协议 A / B（`fit_ab --arms`，帧缓存整文件读入内存，sha256 核对），frozen、joint、e2pred、v1 的两臂直接复用 outputs/visual_bench_probe（frozen）与 outputs/visual_bench_bisim_probe（其余），帧 sha256 须与两者一致。
+判读（PushT 6 任务平均最终重合度，百分点，两个 seed 分别看；与 v1 的规则逐字相同）：
+- bisim − frozen 在 static_t / texture / composed 两个 seed 都 ≥ +5 → "bisim 信号足以驱动抗干扰适配，无需干净帧"；都在 ±5 内 → "无效"；都 ≤ −5 → "有害"；其余逐格写明。bisim_norho 同样判。
+- bisim − joint 在 static_t / texture / composed 两个 seed 都 ≥ +5 → "bisim 项是与 joint 的关键差异"。
+- 干净条件 bisim − frozen 两个 seed 都 ≥ −3 → "无退化"。
+- bisim 与 head 逐条件比较只记录不判定；探针 A / B 只记录：看协议 A 下 static_t / texture 的误差相对 frozen 的变化。
+- 额外只记录（不判定）：v2 − v1 逐条件差；训练中 λ·L_bisim / 预测损失 的轨迹是否停在 1 附近（第 0 步按构造 ≈ 1，之后若比值漂到 > 10 或 < 0.1 写明）；干净验证预测损失 v2 / v1 / joint / 冻结并排。v1 的损失量级失配（原特征空间 L_bisim 10³–10⁴ 对预测损失 0.3，λ = 1）见上一节附注；v2 是对该失配的修正，不改变判读规则。
+资源：GPU 2 不用，任何时刻最多两张卡（作业依赖链：冒烟 → s0 / s1 train 并行 → shard 两两串行 → 探针单卡），走 scripts/server/sched.py；冒烟（visual_bench_bisim_v2_smoke：random_smoke 的任务、两条件、200 步、两臂）先通过。任何一步失败：保留日志、停下报告，不改配置。
+
