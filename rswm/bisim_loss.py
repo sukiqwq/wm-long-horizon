@@ -95,8 +95,8 @@ def bisim_terms(z_src, z_tgt, t_src, p_src, a_src, predictor, memory, cfg):
     need = memory.comparison - b
     if memory.available() >= need and need > 0:
         zm, pm, am = memory.sample(need)
-        with torch.no_grad():
-            tm = predictor(zm, pm, am)
+        with torch.no_grad():  # chunked: the upstream ViT materialises the (heads x 588 x 588) attention per sample
+            tm = torch.cat([predictor(zm[k:k+cfg.get('chunk', 16)], pm[k:k+cfg.get('chunk', 16)], am[k:k+cfg.get('chunk', 16)]) for k in range(0, need, cfg.get('chunk', 16))])
         z_all = torch.cat([z_src, zm], 0); t_all = torch.cat([t_src, tm], 0); mode = need
     else:
         z_all, t_all, mode = z_src, t_src, 0
