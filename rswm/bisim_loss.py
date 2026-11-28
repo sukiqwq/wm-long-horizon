@@ -114,3 +114,69 @@ def bisim_terms(z_src, z_tgt, t_src, p_src, a_src, predictor, memory, cfg):
            'total': cfg['lambda'] * per.mean(), 'pairs_from_memory': mode, 'memory_available': memory.available()}
     memory.update(z_src, p_src, a_src)
     return out
+
+
+# ----------------------------------------------------------------------------- v2 (exp/visual-bench-bisim-v2)
+# Correction after the v1 result (bisim term on the raw 196 x 384 features reached 2e3-1.2e4 against a prediction loss of 0.3):
+# a separate projection head as in the reference, the distances only on its output, token-wise mean reduction, lambda calibrated.
+class BisimProjection(torch.nn.Module):
+    """h = Linear(384, d) + LayerNorm(d) applied to every patch token (reference models/bisim.py:80-93 uses Linear-ResBlock-Linear
+    + spatial positional embedding + LayerNorm with latent_dim 64, conf/train.yaml:61; here the simpler Linear + LayerNorm as
+    specified for v2). Init as the reference (models/bisim.py:105-110): orthogonal weight, zero bias. Trained together with the LoRA."""
+    def __init__(self, in_dim=384, dim=64):
+        super().__init__()
+        self.linear = torch.nn.Linear(in_dim, dim)
+        self.norm = torch.nn.LayerNorm(dim)
+        torch.nn.init.orthogonal_(self.linear.weight)
+        torch.nn.init.zeros_(self.linear.bias)
+
+    def forward(self, x):
+        return self.norm(self.linear(x))
+
+
+def token_distance(z1, z2):
+    """v2: per patch token, smooth-L1 summed over the projected dim: (N, t, p, d) -> (N, t, p)."""
+    return F.smooth_l1_loss(z1, z2, reduction='none').sum(-1)
+
+
+def token_transition_distance(n1, n2):
+    """v2: per patch token, sqrt(mean over t of the squared L2 over the projected dim): (N, t, p, d) -> (N, p)."""
+    return torch.sqrt((n1 - n2).pow(2).sum(-1).mean(1) + 1e-8)
+
+
+def bisim_terms_v2(z_src, z_tgt, t_src, p_src, a_src, predictor, proj, memory, cfg, update_memory=True):
+    """v2 bisimulation terms on the projected features h(.) only (no distance in the raw feature space).
+
+    z_src, z_tgt, t_src, p_src, a_src, predictor, memory, cfg: as bisim_terms (raw 384-dim states; the memory keeps raw detached
+    states and the partner's projection is computed with the current head under no_grad, i.e. detached as in the reference).
+    L_bisim = mean over (batch rows, t, 196 patches) of (d(h(z), h(z')) - gamma * d_T(h(T(z,a)), h(T(z',a'))))^2 with the
+    per-token distances above; VC var hinge + per-patch (d x d) covariance regulariser on the projected cat(z_src, z_tgt),
+    coefficient var_coef, outside lambda.  Returns bisim, z_dist, transition, var, cov, weighted_bisim (= lambda * bisim),
+    vc (= var + cov), total (= weighted_bisim + vc), pairs_from_memory, memory_available."""
+    b = z_src.shape[0]
+    need = memory.comparison - b
+    hz, ht, hn = proj(z_src), proj(t_src), proj(z_tgt)
+    if memory.available() >= need and need > 0:
+        zm, pm, am = memory.sample(need)
+        with torch.no_grad():
+            ch = int(cfg.get('chunk', 16))
+            tm = torch.cat([predictor(zm[k:k+ch], pm[k:k+ch], am[k:k+ch]) for k in range(0, need, ch)])
+            hzm, htm = proj(zm), proj(tm)
+        z_all, t_all, mode = torch.cat([hz, hzm], 0), torch.cat([ht, htm], 0), need
+    else:
+        z_all, t_all, mode = hz, ht, 0
+    perm = torch.randperm(z_all.shape[0], device=z_all.device)
+    z_dist = token_distance(z_all, z_all[perm])[:b]                                               # (b, t-1, p)
+    trans = token_transition_distance(t_all, t_all[perm])[:b].unsqueeze(1).expand_as(z_dist)       # (b, t-1, p)
+    sq = (z_dist - cfg['gamma'] * trans).pow(2)
+    both = torch.cat([hz, hn], 0)
+    var = var_hinge(both, cfg['vc_target'], cfg['var_eps']).mean() * cfg['var_coef']
+    cov = cov_reg(both, cfg['vc_target'], cfg['cov_eps']) * cfg['var_coef']
+    lam = float(cfg['lambda']) if isinstance(cfg['lambda'], (int, float)) else 1.0   # 'auto' before calibration: placeholder
+    bisim = sq.mean()
+    out = {'bisim': bisim, 'z_dist': z_dist.mean(), 'transition': trans.mean(), 'var': var, 'cov': cov,
+           'weighted_bisim': lam * bisim, 'vc': var + cov, 'total': lam * bisim + var + cov,
+           'pairs_from_memory': mode, 'memory_available': memory.available()}
+    if update_memory:
+        memory.update(z_src, p_src, a_src)
+    return out

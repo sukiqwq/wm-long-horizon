@@ -28,7 +28,7 @@ from rswm.visual_bench_corruptions import corrupt, make_layout, occluded_fractio
 from rswm.wall_pilot import WallDynamics
 from rswm.eval.fast_attention import install
 from rswm.models.predictor_lora import adapt_predictor, trainable_state, parameter_counts
-from rswm.bisim_loss import BisimMemory, bisim_terms
+from rswm.bisim_loss import BisimMemory, BisimProjection, bisim_terms, bisim_terms_v2
 from datasets.pusht_dset import PushTDataset
 from datasets.wall_dset import WallDataset
 
@@ -45,7 +45,8 @@ PREDICTOR_ARMS = ('predft', 'joint', 'bisim', 'bisim_norho')
 ENCODER_ARMS = ('joint', 'bisim', 'bisim_norho')
 BISIM_ARMS = ('bisim', 'bisim_norho')
 # JEPA-Bisim reference values (dino_bsmpc conf/train.yaml:63-70, models/bisim.py:458; see rswm/bisim_loss.py)
-BISIM_DEFAULTS = {'gamma': 0.99, 'lambda': 1.0, 'vc_target': 0.5, 'var_coef': 1.0, 'var_eps': 1e-4, 'cov_eps': 1e-6, 'memory': 1000, 'comparison': 200}
+# v2 (exp/visual-bench-bisim-v2) config keys: version 2, proj_dim (projection head Linear(384, d) + LayerNorm), lambda 'auto' (calibrated on the first batch)
+BISIM_DEFAULTS = {'version': 1, 'gamma': 0.99, 'lambda': 1.0, 'vc_target': 0.5, 'var_coef': 1.0, 'var_eps': 1e-4, 'cov_eps': 1e-6, 'memory': 1000, 'comparison': 200}
 
 
 def settings(path=CONFIG):
@@ -113,6 +114,7 @@ def init(c, root, config_path):
         'random_t': 'Occluder T of static/moving T whose centre follows a Gaussian random walk (one step per env step, border reflection, sigma = half the strong occluder size over one frameskip); one RNG per episode derived from (task id, task seed), and from the layout seed for dataset frames; the walk continues across the frames of a training window; goal frames stay clean as for moving_t. Included in the adaptation training mix when listed in train_conditions.',
         'random_t_mild': 'random_t with the walk sigma halved (WALK_SIGMA_SCALE 0.5); everything else identical (true random per episode, walk continues across frames).',
         'bisim': 'bisim / bisim_norho arms: joint structure (encoder DualDinoLoRA + predictor Q/V LoRA + LayerNorm); loss = prediction loss + lambda * JEPA-Bisim bisimulation term + VC regulariser (rswm.bisim_loss, reference code dino_bsmpc@b5ba1a0) [+ rho residual penalty, bisim only]; next state = one-step output of the current adapted predictor.',
+        'bisim_v2': 'bisim version 2 (config bisim.version 2): a separate projection head h = Linear(384, d) + LayerNorm(d) per patch token trained with the LoRA; the bisimulation distances and the VC terms are computed on h(.) only (no distance in the raw feature space); L_bisim = mean over (batch, t, 196 patches) of the per-token squared term, weighted by lambda calibrated on the first batch before any update (lambda * L_bisim / prediction loss ~ 1); the ratio is written to the trace every 50 steps.',
         'budget': 'Two GPUs maximum (0/1), no GPU2;15% memory cap; each job timeout2100s; PushT126 controls, Wall540 rollouts.',
         'interpretation': 'Report each environment and corruption separately; no overall cross-environment score or checkpoint selection from test.',
         'limitations': ['Six PushT tasks and one adapter seed; pilot only', 'Artificial rendered visual changes, not extra physical objects',
@@ -404,8 +406,36 @@ def train_predft(c, root, env, base, initial, data, before, arm):
 
         def predictor_features(z, p, a):
             return dyn(dyn.pack(z, p, a))[..., :384]
-    opt = torch.optim.AdamW(dyn_params+enc_params, lr=c['lr'], weight_decay=.01)
+    v2 = bool(bisim) and int(bcfg.get('version', 1)) == 2
+    proj, proj_params, calibration, bisim_v2_info, ratio_trace = None, [], None, {}, []
+    if v2:
+        proj = BisimProjection(384, int(bcfg['proj_dim'])).cuda()
+        proj_params = list(proj.parameters())
+    opt = torch.optim.AdamW(dyn_params+enc_params+proj_params, lr=c['lr'], weight_decay=.01)
     rng, batch_hash, trace = np.random.default_rng(c['batch_seed']), hashlib.sha256(), []
+    if v2:  # lambda calibration on the first batch of the same stream (peeked, not consumed), before any update, memory untouched
+        ids0 = np.random.default_rng(c['batch_seed']).integers(len(seqs['h']), size=b)
+        with torch.no_grad():
+            h0 = seqs['h'][ids0].cuda(); p0 = seqs['p'][ids0].cuda(); a0 = seqs['a'][ids0].cuda()
+            zc, _ = lora_with_reference(enc, h0.flatten(0, 1)); zc = zc.reshape(b, t, 196, 384)
+            seqc = dyn.pack(zc, p0, a0); predc = dyn(seqc[:, :-1]); plc = float(prediction_loss(predc, seqc))
+            tc = bisim_terms_v2(zc[:, :-1], zc[:, 1:], predc[..., :384], p0[:, :-1], a0[:, :-1], predictor_features, proj, memory, bcfg, update_memory=False)
+        assert memory.available() == 0
+        raw = plc / float(tc['bisim'])
+        lam = float(f'{raw:.2g}') if bcfg['lambda'] == 'auto' else float(bcfg['lambda'])
+        bcfg = dict(bcfg, **{'lambda': lam})
+        calibration = {'rule': "lambda = prediction_loss / L_bisim on the first batch (ids of training step 1, peeked) before any update, in-batch pairing (memory empty), rounded to 2 significant digits ('auto'); a numeric config lambda is used as given",
+                       'configured': c.get('bisim', {}).get('lambda', 'auto'), 'prediction_loss_step0': plc, 'bisim_loss_step0': float(tc['bisim']), 'raw_ratio': raw, 'lambda': lam,
+                       'ratio_lambda_bisim_to_prediction_step0': lam * float(tc['bisim']) / plc, 'z_dist_step0': float(tc['z_dist']), 'transition_step0': float(tc['transition']),
+                       'vc_var_step0': float(tc['var']), 'vc_cov_step0': float(tc['cov']), 'ratio_vc_to_prediction_step0': float(tc['vc']) / plc}
+        n_proj = sum(p.numel() for p in proj_params)
+        bisim_v2_info = {'version': 2, 'lambda': lam, 'lambda_calibration': calibration,
+                         'projection': {'form': 'Linear(384, d) + LayerNorm(d) per patch token, orthogonal weight init, zero bias (reference models/bisim.py:105-110); trained with the LoRA (same AdamW, lr, wd)', 'dim': int(bcfg['proj_dim']), 'parameters': n_proj},
+                         'distance': 'per patch token on the projected features: smooth-L1 summed over d (z) / sqrt(mean_t sum_d delta^2) (transition); squared term mean over (batch rows, t, 196 patches)',
+                         'vc_reg': 'VICReg-style variance hinge + per-patch (d x d) covariance regulariser on the projected cat(z_src, z_tgt), coefficient var_coef, outside lambda',
+                         'memory_partners': 'raw detached states from the memory, projected with the current head under no_grad', 'raw_feature_space_distance': 'none',
+                         'next_state': 'one-step output of the current adapted predictor on (z, a), feature channels, projected by h, no detach'}
+        print('BISIM_V2_CALIBRATION', env, arm, calibration, flush=True)
     for step in range(1, c['steps']+1):
         ids = rng.integers(len(seqs['h']), size=b)
         batch_hash.update(ids.tobytes())
@@ -423,11 +453,18 @@ def train_predft(c, root, env, base, initial, data, before, arm):
         pred_loss = prediction_loss(pred, seq)
         loss = pred_loss + (rho*rel_sq if use_rho else 0)
         terms = None
-        if bisim:
+        if v2:
+            terms = bisim_terms_v2(z4[:, :-1], z4[:, 1:], pred[..., :384], p[:, :-1], a[:, :-1], predictor_features, proj, memory, bcfg)
+            loss = loss + terms['total']
+        elif bisim:
             terms = bisim_terms(z4[:, :-1], z4[:, 1:], pred[..., :384], p[:, :-1], a[:, :-1], predictor_features, memory, bcfg)
             loss = loss + terms['total']
         assert torch.isfinite(loss)
         opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+        if v2 and step%50 == 0:
+            pl = float(pred_loss.detach())
+            ratio_trace.append({'step': step, 'prediction_loss': pl, 'bisim_loss': float(terms['bisim'].detach()), 'lambda_bisim_loss': float(terms['weighted_bisim'].detach()),
+                                'ratio_lambda_bisim_to_prediction': float(terms['weighted_bisim'].detach())/pl, 'vc_loss': float(terms['vc'].detach()), 'ratio_vc_to_prediction': float(terms['vc'].detach())/pl})
         if step%100 == 0:
             with torch.no_grad():
                 seq0 = frozen.pack(z0.reshape(b, t, 196, 384), p, a)
@@ -444,6 +481,8 @@ def train_predft(c, root, env, base, initial, data, before, arm):
                             'bisim_total_weighted': float(terms['total'].detach()), 'pairs_from_memory': int(terms['pairs_from_memory']), 'memory_available': int(terms['memory_available'])})
                 cc = frame_variance_ratio(c, root, base, initial, enc)
                 rec.update({'frame_variance_ratio_mean': {k: v['mean_ratio'] for k, v in cc['ratios'].items()}, 'frame_variance_flag_red': cc['flag_red']})
+            if v2:
+                rec.update(ratio_trace[-1])
             trace.append(rec)
             print('TRAIN', env, arm, {k: v for k, v in rec.items() if k != 'validation_clean_target_mse'}, flush=True)
     for k, v in dyn.named_parameters():
@@ -456,7 +495,12 @@ def train_predft(c, root, env, base, initial, data, before, arm):
     dest = root/env/arm
     dest.mkdir()
     torch.save(trainable_state(dyn), dest/'predictor.pt')
-    if bisim:
+    if v2:
+        torch.save(proj.state_dict(), dest/'bisim_proj.pt')
+    if v2:
+        objective_loss = ('rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + lambda * mean_(b,t,patch)[(d(h(z), h(z\')) - gamma d_T(h(T(z,a)), h(T(z\',a\'))))^2] + VC var hinge + VC cov reg on h(.)  (h = Linear(384,d) + LayerNorm trained with the LoRA; lambda calibrated on the first batch)'
+                          + (' + rho * ||z - z_frozen||^2 / ||z_frozen||^2' if use_rho else ' (no residual penalty)'))
+    elif bisim:
         objective_loss = ('rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + lambda * mean[(d(z, z\') - gamma d(T(z,a), T(z\',a\')))^2 + VC var hinge + VC cov reg]'
                           + (' + rho * ||z - z_frozen||^2 / ||z_frozen||^2' if use_rho else ' (no residual penalty)'))
     elif joint:
@@ -464,7 +508,8 @@ def train_predft(c, root, env, base, initial, data, before, arm):
     else:
         objective_loss = 'rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)'
     record = {'initial': before, 'final': validation(enc, data['val']), 'trace': trace, 'steps': c['steps'],
-              'parameters': {'predictor': counts, 'encoder': 12288 if joint else 0, 'trainable_total': counts['trainable'] + (12288 if joint else 0)},
+              'parameters': {'predictor': counts, 'encoder': 12288 if joint else 0, 'bisim_projection': sum(p.numel() for p in proj_params),
+                             'trainable_total': counts['trainable'] + (12288 if joint else 0) + sum(p.numel() for p in proj_params)},
               'batch_sha256': batch_hash.hexdigest(), 'all_frozen_weights_unchanged': True, 'predictor_frozen_part_unchanged': True,
               'predictor_sha256': digest(source), 'checkpoint_sha256': digest(dest/'predictor.pt'),
               'objective': {'loss': objective_loss,
@@ -474,7 +519,7 @@ def train_predft(c, root, env, base, initial, data, before, arm):
                                        'next_state': 'one-step output of the current adapted predictor on (z, a), feature channels, no detach',
                                        'pairing': 'batch + (comparison - batch) detached memory entries, one random permutation, loss on the batch rows',
                                        'distance': 'mean over 196 patches, then smooth-L1 summed over 384 features (z) / L2 (transition)',
-                                       'vc_reg': 'VICReg-style variance hinge + per-patch covariance regulariser on cat(z_src, z_tgt); PCA variant never active (as in the reference config)'} if bisim else None),
+                                       'vc_reg': 'VICReg-style variance hinge + per-patch covariance regulariser on cat(z_src, z_tgt); PCA variant never active (as in the reference config)', **bisim_v2_info} if bisim else None),
                             'optimizer': {'name': 'AdamW', 'lr': c['lr'], 'weight_decay': .01, 'batch': b, 'steps': c['steps']},
                             'predictor_dropout': 'off (eval mode) during adaptation', 'context_frames': seqs['context'], 'stride': seqs['stride'],
                             'window_rule': 'frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame',
@@ -484,9 +529,13 @@ def train_predft(c, root, env, base, initial, data, before, arm):
         torch.save(enc.state_dict(), dest/'tail.pt')
         record['tail_sha256'] = digest(dest/'tail.pt')
         record['collapse_check'] = frame_variance_ratio(c, root, base, initial, enc)
+    if v2:
+        record['ratio_trace'] = ratio_trace
+        record['lambda_calibration'] = calibration
+        record['bisim_proj_sha256'] = digest(dest/'bisim_proj.pt')
     save_json(dest/'training.json', record)
     save_json(dest/'windows.json', seqs['windows'])
-    del enc, opt, dyn, frozen, seqs, vseqs, memory
+    del enc, opt, dyn, frozen, seqs, vseqs, memory, proj
     torch.cuda.empty_cache()
     return record
 

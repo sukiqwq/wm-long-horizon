@@ -1,0 +1,182 @@
+[
+ {
+  "id": "vbbisim2_smoke_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_bisim_v2_smoke.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_smoke/protocol.json"
+ },
+ {
+  "id": "vbbisim2_smoke_train",
+  "kind": "train",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_smoke_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_smoke_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_bisim_v2_smoke.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_smoke/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbbisim2_smoke_pusht0",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_smoke_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_smoke_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_bisim_v2_smoke.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_smoke/pusht/DONE_0"
+ },
+ {
+  "id": "vbbisim2_smoke_pusht1",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_smoke_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_smoke_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_bisim_v2_smoke.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_smoke/pusht/DONE_1"
+ },
+ {
+  "id": "vbbisim2_smoke_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbbisim2_smoke_pusht0",
+   "vbbisim2_smoke_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python scripts/visual_bench_summarize_predft.py --config configs/experiment/visual_bench_bisim_v2_smoke.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_smoke/DONE"
+ },
+ {
+  "id": "vbbisim2_s0_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbbisim2_smoke_summarize"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_bisim_v2_s0.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s0/protocol.json"
+ },
+ {
+  "id": "vbbisim2_s0_train",
+  "kind": "train",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_s0_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_s0_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_bisim_v2_s0.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s0/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbbisim2_s0_pusht0",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_s0_train",
+   "vbbisim2_s1_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_s0_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_bisim_v2_s0.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s0/pusht/DONE_0"
+ },
+ {
+  "id": "vbbisim2_s0_pusht1",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_s0_train",
+   "vbbisim2_s1_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_s0_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_bisim_v2_s0.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s0/pusht/DONE_1"
+ },
+ {
+  "id": "vbbisim2_s0_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbbisim2_s0_pusht0",
+   "vbbisim2_s0_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python scripts/visual_bench_summarize_predft.py --config configs/experiment/visual_bench_bisim_v2_s0.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s0/DONE"
+ },
+ {
+  "id": "vbbisim2_s1_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbbisim2_smoke_summarize"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_bisim_v2_s1.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s1/protocol.json"
+ },
+ {
+  "id": "vbbisim2_s1_train",
+  "kind": "train",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_s1_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_s1_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_bisim_v2_s1.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s1/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbbisim2_s1_pusht0",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_s0_pusht0"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_s1_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_bisim_v2_s1.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s1/pusht/DONE_0"
+ },
+ {
+  "id": "vbbisim2_s1_pusht1",
+  "kind": "eval",
+  "mem_gib": 12,
+  "resume": false,
+  "after": [
+   "vbbisim2_s0_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_s1_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_bisim_v2_s1.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s1/pusht/DONE_1"
+ },
+ {
+  "id": "vbbisim2_s1_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbbisim2_s1_pusht0",
+   "vbbisim2_s1_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python scripts/visual_bench_summarize_predft.py --config configs/experiment/visual_bench_bisim_v2_s1.yaml",
+  "success_file": "outputs/visual_bench_bisim_v2_s1/DONE"
+ },
+ {
+  "id": "vbbisim2_probe_ab",
+  "kind": "eval",
+  "mem_gib": 16,
+  "resume": false,
+  "after": [
+   "vbbisim2_s1_pusht0",
+   "vbbisim2_s1_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_probe_ab.gpu_peak.txt python -m rswm.visual_bench_probe fit_ab --config configs/experiment/visual_bench_probe.yaml --out outputs/visual_bench_bisim_v2_probe --arms bisim_v2_s0:bisim:outputs/visual_bench_bisim_v2_s0/pusht/bisim/tail.pt bisim_norho_v2_s0:bisim_norho:outputs/visual_bench_bisim_v2_s0/pusht/bisim_norho/tail.pt bisim_v2_s1:bisim:outputs/visual_bench_bisim_v2_s1/pusht/bisim/tail.pt bisim_norho_v2_s1:bisim_norho:outputs/visual_bench_bisim_v2_s1/pusht/bisim_norho/tail.pt",
+  "success_file": "outputs/visual_bench_bisim_v2_probe/DONE"
+ }
+]
