@@ -1,0 +1,86 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+ARM clean frozen: A valid 3.17 px | B valid 3.04 px (fit val10 3.55) | 6090.8 s
+ARM clean e2pred_rand_s0: A valid 5.12 px | B valid 2.96 px (fit val10 3.61) | 101.3 s
+ARM clean joint_s0: A valid 3.94 px | B valid 2.97 px (fit val10 3.60) | 93.9 s
+ARM clean bisim_s0: A valid 3.91 px | B valid 2.93 px (fit val10 3.59) | 94.3 s
+ARM clean bisim_norho_s0: A valid 3.91 px | B valid 2.93 px (fit val10 3.59) | 94.6 s
+ARM clean e2pred_rand_s1: A valid 5.04 px | B valid 2.95 px (fit val10 3.53) | 91.6 s
+ARM clean joint_s1: A valid 3.80 px | B valid 2.94 px (fit val10 3.49) | 90.1 s
+ARM clean bisim_s1: A valid 4.01 px | B valid 3.04 px (fit val10 3.58) | 89.3 s
+ARM clean bisim_norho_s1: A valid 4.01 px | B valid 3.04 px (fit val10 3.58) | 94.4 s
+FIT_AB clean 6889.4
+ARM static_t frozen: A valid 13.07 px | B valid 6.18 px (fit val10 5.81) | 88.0 s
+ARM static_t e2pred_rand_s0: A valid 13.93 px | B valid 6.14 px (fit val10 5.72) | 92.8 s
+ARM static_t joint_s0: A valid 13.63 px | B valid 6.22 px (fit val10 5.75) | 92.4 s
+ARM static_t bisim_s0: A valid 13.68 px | B valid 6.21 px (fit val10 5.78) | 93.0 s
+ARM static_t bisim_norho_s0: A valid 13.68 px | B valid 6.21 px (fit val10 5.77) | 97.9 s
+ARM static_t e2pred_rand_s1: A valid 13.81 px | B valid 6.22 px (fit val10 5.81) | 96.5 s
+ARM static_t joint_s1: A valid 13.69 px | B valid 6.12 px (fit val10 5.74) | 93.3 s
+ARM static_t bisim_s1: A valid 13.94 px | B valid 6.31 px (fit val10 5.80) | 95.1 s
+ARM static_t bisim_norho_s1: A valid 13.94 px | B valid 6.31 px (fit val10 5.80) | 95.0 s
+FIT_AB static_t 6169.7
+ARM moving_t frozen: A valid 13.37 px | B valid 6.01 px (fit val10 5.94) | 90.6 s
+ARM moving_t e2pred_rand_s0: A valid 14.13 px | B valid 5.86 px (fit val10 5.90) | 96.9 s
+ARM moving_t joint_s0: A valid 13.83 px | B valid 6.04 px (fit val10 5.94) | 100.6 s
+ARM moving_t bisim_s0: A valid 13.94 px | B valid 6.07 px (fit val10 6.05) | 98.0 s
+ARM moving_t bisim_norho_s0: A valid 13.94 px | B valid 6.03 px (fit val10 6.06) | 98.7 s
+ARM moving_t e2pred_rand_s1: A valid 14.10 px | B valid 5.99 px (fit val10 5.94) | 95.1 s
+ARM moving_t joint_s1: A valid 13.97 px | B valid 6.02 px (fit val10 5.94) | 98.5 s
+ARM moving_t bisim_s1: A valid 14.11 px | B valid 6.07 px (fit val10 5.93) | 96.9 s
+ARM moving_t bisim_norho_s1: A valid 14.11 px | B valid 6.10 px (fit val10 5.93) | 101.8 s
+FIT_AB moving_t 5645.8
+ARM clutter frozen: A valid 44.81 px | B valid 4.63 px (fit val10 5.01) | 88.5 s
+ARM clutter e2pred_rand_s0: A valid 41.44 px | B valid 4.51 px (fit val10 5.03) | 99.6 s
+ARM clutter joint_s0: A valid 48.12 px | B valid 4.54 px (fit val10 4.98) | 97.2 s
+ARM clutter bisim_s0: A valid 45.35 px | B valid 4.59 px (fit val10 5.02) | 100.3 s
+ARM clutter bisim_norho_s0: A valid 45.35 px | B valid 4.59 px (fit val10 5.02) | 96.7 s
+ARM clutter e2pred_rand_s1: A valid 41.96 px | B valid 4.51 px (fit val10 5.00) | 95.8 s
+ARM clutter joint_s1: A valid 47.90 px | B valid 4.60 px (fit val10 5.01) | 96.0 s
+ARM clutter bisim_s1: A valid 44.84 px | B valid 4.50 px (fit val10 5.00) | 95.0 s
+ARM clutter bisim_norho_s1: A valid 44.84 px | B valid 4.50 px (fit val10 5.01) | 93.4 s
+FIT_AB clutter 5055.5
+ARM texture frozen: A valid 6.70 px | B valid 3.32 px (fit val10 4.10) | 88.7 s
+ARM texture e2pred_rand_s0: A valid 8.52 px | B valid 3.31 px (fit val10 4.01) | 90.8 s
+ARM texture joint_s0: A valid 7.54 px | B valid 3.29 px (fit val10 3.99) | 88.6 s
+ARM texture bisim_s0: A valid 7.81 px | B valid 3.25 px (fit val10 4.00) | 94.8 s
+ARM texture bisim_norho_s0: A valid 7.81 px | B valid 3.25 px (fit val10 4.00) | 99.1 s
+ARM texture e2pred_rand_s1: A valid 8.13 px | B valid 3.32 px (fit val10 3.96) | 100.9 s
+ARM texture joint_s1: A valid 7.75 px | B valid 3.32 px (fit val10 3.99) | 95.2 s
+ARM texture bisim_s1: A valid 8.28 px | B valid 3.29 px (fit val10 4.01) | 100.3 s
+ARM texture bisim_norho_s1: A valid 8.28 px | B valid 3.29 px (fit val10 4.01) | 95.8 s
+FIT_AB texture 5563.4
+ARM blur frozen: A valid 8.12 px | B valid 2.97 px (fit val10 3.54) | 89.5 s
+ARM blur e2pred_rand_s0: A valid 8.76 px | B valid 3.08 px (fit val10 3.50) | 100.1 s
+ARM blur joint_s0: A valid 7.88 px | B valid 3.14 px (fit val10 3.54) | 104.8 s
+ARM blur bisim_s0: A valid 9.31 px | B valid 3.13 px (fit val10 3.53) | 102.2 s
+ARM blur bisim_norho_s0: A valid 9.31 px | B valid 3.13 px (fit val10 3.53) | 100.2 s
+ARM blur e2pred_rand_s1: A valid 8.54 px | B valid 3.03 px (fit val10 3.47) | 95.1 s
+ARM blur joint_s1: A valid 8.28 px | B valid 3.05 px (fit val10 3.54) | 95.0 s
+ARM blur bisim_s1: A valid 10.21 px | B valid 3.01 px (fit val10 3.51) | 89.5 s
+ARM blur bisim_norho_s1: A valid 10.21 px | B valid 3.01 px (fit val10 3.51) | 99.0 s
+FIT_AB blur 6686.0
+ARM composed frozen: A valid 27.47 px | B valid 7.05 px (fit val10 6.45) | 91.8 s
+ARM composed e2pred_rand_s0: A valid 27.62 px | B valid 6.88 px (fit val10 6.43) | 93.1 s
+ARM composed joint_s0: A valid 26.81 px | B valid 6.90 px (fit val10 6.42) | 97.2 s
+ARM composed bisim_s0: A valid 28.57 px | B valid 6.86 px (fit val10 6.41) | 96.0 s
+ARM composed bisim_norho_s0: A valid 28.57 px | B valid 6.88 px (fit val10 6.42) | 99.3 s
+ARM composed e2pred_rand_s1: A valid 27.72 px | B valid 6.81 px (fit val10 6.45) | 96.5 s
+ARM composed joint_s1: A valid 27.56 px | B valid 6.86 px (fit val10 6.44) | 93.3 s
+ARM composed bisim_s1: A valid 25.96 px | B valid 7.17 px (fit val10 6.50) | 97.2 s
+ARM composed bisim_norho_s1: A valid 25.96 px | B valid 7.16 px (fit val10 6.50) | 94.2 s
+FIT_AB composed 7146.9
+gpu=5 peak_mib=14064 n_samples=1427 rc=0

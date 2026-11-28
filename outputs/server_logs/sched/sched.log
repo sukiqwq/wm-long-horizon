@@ -353,3 +353,4 @@
 [2026-11-28 04:19:17 UTC] ASSIGN job=vbbisim_s1_summarize kind=other gpu=None attempt=1 pid=2956960 log=vbbisim_s1_summarize.1.log
 [2026-11-28 04:19:17 UTC] ASSIGN job=vbbisim_probe_ab kind=eval gpu=5 attempt=1 pid=2956961 log=vbbisim_probe_ab.1.log
 [2026-11-28 04:20:17 UTC] DONE   job=vbbisim_s1_summarize rc=0
+[2026-11-28 16:19:41 UTC] DONE   job=vbbisim_probe_ab rc=0

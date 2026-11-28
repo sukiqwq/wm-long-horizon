@@ -2628,21 +2628,25 @@
   "finished": "2026-11-28 04:20:17"
  },
  "vbbisim_probe_ab": {
-  "status": "running",
+  "status": "done",
   "attempts": 1,
-  "gpu": 5,
-  "pid": 2956961,
+  "gpu": null,
+  "pid": null,
   "model": "NVIDIA RTX A6000",
   "history": [
    {
     "attempt": 1,
     "gpu": 5,
     "started": "2026-11-28 04:19:17",
-    "pid": 2956961
+    "pid": 2956961,
+    "finished": "2026-11-28 16:19:41",
+    "rc": 0,
+    "ok": true
    }
   ],
   "started": "2026-11-28 04:19:17",
-  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbbisim_probe_ab.1.log"
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbbisim_probe_ab.1.log",
+  "finished": "2026-11-28 16:19:41"
  },
  "vbbisim_smoke2_init": {
   "status": "done",

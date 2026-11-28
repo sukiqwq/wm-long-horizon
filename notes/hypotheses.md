@@ -117,3 +117,6 @@ random_t 条件 e2pred − frozen（6 任务平均，百分点）：seed 0 **−
 - bisim 与 head 逐条件比较只记录不判定；探针 A / B 只记录：看协议 A 下 static_t / texture 的误差相对 frozen 的变化（bisim 是否收缩了静态干扰方向）。
 资源：GPU 2 不用，任何时刻最多两张卡（作业依赖链保证：两个 train 并行，shard 两两串行，探针作业排在最后），走 scripts/server/sched.py；冒烟（visual_bench_bisim_smoke：random_smoke 的任务、两条件、200 步）先通过。
 
+**判定（2026-11-28 16:30 UTC，控制 04:19 UTC 跑完、探针 16:19 UTC 跑完）**：bisim − frozen（百分点，seed 0 / seed 1）：static_t −33.53 / −55.62，texture −28.02 / −25.79，composed −25.91 / −29.21，三个条件两个 seed 都 ≤ −5 → **bisim "有害"**；bisim_norho 与 bisim 的 96 次 control 逐任务差 ≤ 0.1 点，同样的数 → **bisim_norho "有害"**。bisim − joint：static_t −20.24 / −38.63，texture −2.99 / +4.35，composed +2.97 / +0.41 → 不满足两 seed ≥ +5，**不能说 bisim 项是与 joint 的关键差异**（texture / composed 与 joint 在 ±5 内，static_t 更差）。干净条件 bisim − frozen −52.99 / −64.48 → **不满足"无退化"**。只记录：bisim − head 8 个条件两 seed 全为负（−3.5 ～ −68.4）；协议 A 下 static_t / texture 误差相对 frozen +0.62 / +0.85、+1.17 / +1.67 px（joint +0.57 / +0.63、+0.89 / +1.11），没有收缩；协议 B 全条件在 ±0.2 px 内。
+**附注（v1 的损失量级失配）**：本实现把 L_bisim 算在 196 × 384 的原特征空间上（d(z,z′) 对 384 维求和后 55–128，平方项 2×10³–1.2×10⁴），而预测损失 0.2–0.3；λ = 1 下 bisim 项是预测项的约 10⁴ 倍，训练实际上只在最小化 bisim 项，预测损失 0.29 → 3–4，干净验证预测损失 0.17 → 2.42 / 1.57（冻结 0.060）。参考代码在独立投影头（384 → 64 + LayerNorm）的潜变量上算距离，量级不可比。因此上面的"有害"判定只针对"λ = 1、原特征空间距离"这一实现，不构成对 bisim 信号本身的否定；修正版见下一节（exp/visual-bench-bisim-v2）。
+
