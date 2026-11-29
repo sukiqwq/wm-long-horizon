@@ -1,0 +1,51 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+ARM clean bisim_v2_s0: A valid 3.54 px | B valid 3.05 px (fit val10 3.58) | 406.8 s
+ARM clean bisim_norho_v2_s0: A valid 3.61 px | B valid 2.94 px (fit val10 3.56) | 126.7 s
+ARM clean bisim_v2_s1: A valid 3.58 px | B valid 3.04 px (fit val10 3.51) | 98.2 s
+ARM clean bisim_norho_v2_s1: A valid 3.62 px | B valid 3.00 px (fit val10 3.54) | 94.4 s
+FIT_AB clean 1898.2
+ARM static_t bisim_v2_s0: A valid 13.55 px | B valid 6.10 px (fit val10 5.75) | 93.9 s
+ARM static_t bisim_norho_v2_s0: A valid 13.60 px | B valid 6.11 px (fit val10 5.78) | 92.0 s
+ARM static_t bisim_v2_s1: A valid 13.45 px | B valid 6.16 px (fit val10 5.85) | 87.6 s
+ARM static_t bisim_norho_v2_s1: A valid 13.50 px | B valid 6.19 px (fit val10 5.87) | 94.8 s
+FIT_AB static_t 3345.0
+ARM moving_t bisim_v2_s0: A valid 13.65 px | B valid 6.02 px (fit val10 6.03) | 90.7 s
+ARM moving_t bisim_norho_v2_s0: A valid 13.69 px | B valid 6.05 px (fit val10 6.00) | 93.3 s
+ARM moving_t bisim_v2_s1: A valid 13.62 px | B valid 5.94 px (fit val10 5.98) | 91.4 s
+ARM moving_t bisim_norho_v2_s1: A valid 13.67 px | B valid 5.99 px (fit val10 5.95) | 94.4 s
+FIT_AB moving_t 7088.7
+ARM clutter bisim_v2_s0: A valid 43.31 px | B valid 4.57 px (fit val10 5.08) | 96.4 s
+ARM clutter bisim_norho_v2_s0: A valid 43.26 px | B valid 4.69 px (fit val10 5.07) | 92.1 s
+ARM clutter bisim_v2_s1: A valid 43.49 px | B valid 4.60 px (fit val10 5.04) | 94.3 s
+ARM clutter bisim_norho_v2_s1: A valid 43.61 px | B valid 4.55 px (fit val10 5.00) | 91.3 s
+FIT_AB clutter 10271.6
+ARM texture bisim_v2_s0: A valid 6.93 px | B valid 3.28 px (fit val10 3.99) | 91.8 s
+ARM texture bisim_norho_v2_s0: A valid 6.98 px | B valid 3.20 px (fit val10 3.95) | 91.2 s
+ARM texture bisim_v2_s1: A valid 7.08 px | B valid 3.33 px (fit val10 4.04) | 91.4 s
+ARM texture bisim_norho_v2_s1: A valid 7.14 px | B valid 3.27 px (fit val10 4.02) | 89.9 s
+FIT_AB texture 439.2
+ARM blur bisim_v2_s0: A valid 9.30 px | B valid 3.10 px (fit val10 3.52) | 94.8 s
+ARM blur bisim_norho_v2_s0: A valid 9.42 px | B valid 3.04 px (fit val10 3.56) | 97.6 s
+ARM blur bisim_v2_s1: A valid 8.63 px | B valid 3.17 px (fit val10 3.57) | 91.6 s
+ARM blur bisim_norho_v2_s1: A valid 8.69 px | B valid 3.17 px (fit val10 3.57) | 92.7 s
+FIT_AB blur 449.1
+ARM composed bisim_v2_s0: A valid 29.38 px | B valid 7.10 px (fit val10 6.43) | 92.3 s
+ARM composed bisim_norho_v2_s0: A valid 29.55 px | B valid 7.11 px (fit val10 6.41) | 91.7 s
+ARM composed bisim_v2_s1: A valid 28.15 px | B valid 6.93 px (fit val10 6.53) | 97.9 s
+ARM composed bisim_norho_v2_s1: A valid 28.25 px | B valid 6.97 px (fit val10 6.51) | 91.1 s
+FIT_AB composed 450.5
+gpu=7 peak_mib=13402 n_samples=794 rc=0

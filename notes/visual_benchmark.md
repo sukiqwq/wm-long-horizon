@@ -522,3 +522,23 @@ seed 1：
 | 只记录：bisim − head | 8 条件全负，−3.5 ～ −68.4 | 8 条件两 seed 全负（clean −5.8 / −5.9，static_t −30.1 / −16.2，texture −47.9 / −40.6，composed −36.2 / −39.3） |
 
 v2 相对 v1：干净 +48 / +63，static_t +13 / +42，moving_t +10 / +47，random_t +7 / +27 —— v1 的崩塌被修正消除；但 texture、blur、composed 上 v2 与 v1 一样停在 22–33，与 joint（22–41）同一水平。也就是说，量级失配解释了 v1 相对 joint 的额外损害（干净、遮挡类条件），不解释 bisim 臂相对 frozen 的损害：后者与 joint 共有，来自预测器 LoRA 在干扰混合上的训练本身（见 predft 节、predft_lowlr 节）。ρ 项现在有杠杆（bisim − bisim_norho 在 −5.9 ～ +5.4 之间）但方向不一致，两臂判读相同。
+
+**探针协议 A / B（重试 vbbisim2_probe_ab_r2，23:33 → 06:14 UTC，GPU 7，峰值 13.4 GB，rc 0）**：frozen 来自探针实验、joint / e2pred / v1 两臂来自 v1 的 fit_ab 作业、v2 四臂来自本作业，三次作业的 fit / heldout / valid 帧 sha256 逐位相同。每条件 439–10 272 s（4 臂拟合合计约 6–8 min；前 4 个条件的其余时间仍是 FUSE 帧读取，与机器争抢程度同步：texture / blur / composed 在负载下降后各 7.5 min）。
+
+协议 A（主线干净探针原样套用，valid，位置误差 px，− frozen；seed 0 / seed 1）：
+
+| 条件 | frozen | bisim v1 | bisim v2 | bisim_norho v2 | joint |
+|---|---|---|---|---|---|
+| clean | 3.15 | +0.76 / +0.86 | +0.38 / +0.41 | +0.45 / +0.46 | +0.82 / +0.66 |
+| static_t | 13.19 | +0.62 / +0.85 | +0.48 / +0.39 | +0.53 / +0.44 | +0.57 / +0.63 |
+| moving_t | 13.44 | +0.59 / +0.74 | +0.29 / +0.26 | +0.33 / +0.31 | +0.48 / +0.61 |
+| clutter | 44.67 | +0.55 / +0.07 | −1.49 / −1.27 | −1.54 / −1.15 | +3.27 / +3.03 |
+| texture | 6.72 | +1.17 / +1.67 | +0.26 / +0.42 | +0.32 / +0.48 | +0.89 / +1.11 |
+| blur | 8.06 | +1.22 / +2.10 | +1.20 / +0.56 | +1.32 / +0.63 | −0.20 / +0.19 |
+| composed | 27.29 | +1.11 / −1.39 | +1.87 / +0.70 | +2.04 / +0.79 | −0.65 / +0.09 |
+
+协议 B（逐臂 × 条件重拟）bisim v2 − frozen：clean +0.01 / +0.01，static_t −0.08 / −0.05，moving_t −0.03 / −0.12，clutter −0.06 / −0.03，texture −0.05 / −0.00，blur +0.13 / +0.19，composed +0.06 / −0.12；bisim_norho v2 在 ±0.2 px 内，v2 − v1 在 ±0.25 px 内。完整表（含 95 % CI、v2 − v1、v2 − joint 的 A / B 差）在 outputs/visual_bench_bisim_v2_probe_r2/table_AB.md。
+
+判读关心的量（协议 A 下 static_t / texture 相对 frozen 的误差变化）：v2 +0.48 / +0.39、+0.26 / +0.42，比 v1（+0.62 / +0.85、+1.17 / +1.67）和 joint（+0.57 / +0.63、+0.89 / +1.11）都小，但仍为正：v2 没有收缩静态干扰方向，只是对干净探针的偏离更小（clean 也只 +0.4，joint +0.7–0.8）。v2 是唯一在 clutter 上协议 A 低于 frozen 的适配臂（−1.3 ～ −1.5 px；joint +3.0 ～ +3.3）。协议 B 全部在 ±0.2 px 内，线性可读的位置信息两版都没有被破坏。与控制表对照：v2 探针上比 joint 更接近 frozen，控制上却与 joint 同水平，所以控制损失仍不在特征的线性可读性上。
+
+文件：outputs/visual_bench_bisim_v2_s{0,1}/{report_zh.txt, benchmark_table.csv, analysis.json, paired_bisim.json, comparison.png, ratio_trace.png, pusht/*/training.json}，outputs/visual_bench_bisim_v2_probe_r2/{table_AB.md, table_AB.csv, table_AB.json, <condition>.json}，outputs/visual_bench_bisim_v2_probe/clean.json（失败作业保留的单元），outputs/visual_bench_bisim_v2_smoke/。

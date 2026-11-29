@@ -3088,5 +3088,26 @@
   "started": "2026-11-28 18:19:04",
   "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbbisim2_probe_ab.1.log",
   "finished": "2026-11-28 22:33:22"
+ },
+ "vbbisim2_probe_ab_r2": {
+  "status": "done",
+  "attempts": 1,
+  "gpu": null,
+  "pid": null,
+  "model": "NVIDIA RTX A6000",
+  "history": [
+   {
+    "attempt": 1,
+    "gpu": 7,
+    "started": "2026-11-28 23:33:41",
+    "pid": 3087663,
+    "finished": "2026-11-29 06:13:00",
+    "rc": 0,
+    "ok": true
+   }
+  ],
+  "started": "2026-11-28 23:33:41",
+  "log": "/home/rl12687/wm-long-horizon/outputs/server_logs/sched/vbbisim2_probe_ab_r2.1.log",
+  "finished": "2026-11-29 06:13:00"
  }
 }

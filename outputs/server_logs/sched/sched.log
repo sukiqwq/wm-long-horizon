@@ -386,3 +386,5 @@
 [2026-11-28 18:19:04 UTC] ASSIGN job=vbbisim2_probe_ab kind=eval gpu=4 attempt=1 pid=3056163 log=vbbisim2_probe_ab.1.log
 [2026-11-28 18:20:04 UTC] DONE   job=vbbisim2_s1_summarize rc=0
 [2026-11-28 22:33:22 UTC] FAIL   job=vbbisim2_probe_ab rc=1 attempt=1 -> failed, left alone
+[2026-11-28 23:33:41 UTC] ASSIGN job=vbbisim2_probe_ab_r2 kind=eval gpu=7 attempt=1 pid=3087663 log=vbbisim2_probe_ab_r2.1.log
+[2026-11-29 06:13:00 UTC] DONE   job=vbbisim2_probe_ab_r2 rc=0
