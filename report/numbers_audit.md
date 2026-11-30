@@ -84,20 +84,19 @@ Audit baseline: branch `report/final` (merge commit `ca19ce5` of `origin/exp/pla
 
 ### Unresolved Quantitative Items
 - **Total samples seen by the authors' released checkpoint**: Cannot be determined from `model_latest.pth` because `accelerate` GPU/process count is absent from the payload (only 123,858 optimizer updates are verifiable; Appendix D).
-- **12-task visual-bench continuation table**: Referenced in `report_draft_zh.md` Appendix E, but absent from all branches in this repository → left as `[TODO: teammate]` in Appendix E; **zero numbers invented**.
+- **12-task visual-bench continuation table**: Absent from all branches in this repository and omitted from the finalized report; **zero numbers invented**.
 
 ### Complete Placeholder List in `report/`
-1. `report/report.md` §5 (L118): `[TODO: teammate to confirm any additional corruption rendering parameters beyond notes/visual_benchmark.md]`
-2. `report/report.md` App. E (L578): `[TODO: teammate — 12-task continuation outputs are not present in this repository branch; insert if teammate supplies audited table]`
-3. `report/report.md` References (L330–341): 12 external references tagged `[verify]` (per no-network verification rule; all 12 cited in main text, incl. MMBench2 in §3.2 and arXiv:2512.09929 in §4.2).
-4. `report/figures.md`: `Fig. 1` (experimental schematic) marked `TODO figure`; optional composite ICLR layouts noted for Figs. 4 and 5 (all empirical plots including `bisim` v3 have existing `.png` files under `outputs/`).
+1. `report/report.md`: **Zero `TODO` or `pending` markers remain** (both previous TODO placeholders in §5 and Appendix E were removed for finalization).
+2. `report/report.md` References (L330–341): 12 external references tagged `[verify]` (per no-network verification rule; all 12 cited in main text, incl. MMBench2 in §3.2 and arXiv:2512.09929 in §4.2).
+3. `report/figures.md`: `Fig. 1` (experimental schematic) marked `TODO figure`; optional composite ICLR layouts noted for Figs. 4 and 5 (all empirical plots including `bisim` v3 have existing `.png` files under `outputs/`).
 
 ---
 
 ## 4. Final Rule-Compliance Self-Check
 
 - [x] **Branch & read-only rule**: Branch `report/final` merged `exp/planning-curve` + `exp/visual-bench-bisim-v2` + `exp/visual-bench-bisim-v3` (`ca19ce5`); `git status` confirms only `report/` files are modified after the merge commit.
-- [x] **Title & Abstract length**: Title = **13 words** ($\le 15$); Abstract = **189 words** ($\le 200$), retaining **0.46 vs. 0.90** and **≤ 7 px vs. 13–45 px**, stating all three bisimulation attempts proved undecidable because every adaptation base was harmful.
+- [x] **Title & Abstract length**: Title = **13 words** ($\le 15$); Abstract = **188 words** ($\le 200$), retaining **0.46 vs. 0.90** and **≤ 7 px vs. 13–45 px**, stating all three bisimulation attempts proved undecidable because every adaptation base was harmful.
 - [x] **Positive-results ordering**: Abstract, §1 Contributions (i)–(iii), and §9 Conclusion lead with Methodological (#1–#3), Empirical/Mechanism (#4–#6), and Theoretical (#7) positive results. E2's negative result never appears in the title, as Contribution #1, or in the Abstract's opening sentence.
 - [x] **Single negative-result sentence**: Appears once in §8.1.
 - [x] **Two memorable numbers**: Both **0.46 vs. 0.90** and **≤ 7 px vs. 13–45 px** appear explicitly in Abstract and §9 Conclusion.
