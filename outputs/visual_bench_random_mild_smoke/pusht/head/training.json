@@ -1,0 +1,25 @@
+{
+  "initial": {
+    "clean_mild": 4.378662536719258e-11,
+    "random_t_mild_mild": 0.2991449559728305,
+    "clean_strong": 4.378662536719258e-11,
+    "random_t_mild_strong": 0.381236270070076
+  },
+  "final": {
+    "clean_mild": 0.005617743047575156,
+    "random_t_mild_mild": 0.2825744425257047,
+    "clean_strong": 0.005617743047575156,
+    "random_t_mild_strong": 0.3597976167996724
+  },
+  "trace": [
+    {
+      "step": 100,
+      "loss": 0.18156097829341888
+    }
+  ],
+  "steps": 100,
+  "parameters": 12288,
+  "batch_sha256": "6666966c72a8d3bbddc19dca4f392dea1170a68e140f36eeb37bf6223c8eee26",
+  "all_frozen_weights_unchanged": true,
+  "checkpoint_sha256": "359aa991c2e92795cd5f8b8025b99db6366bd69be5fe828d953dfa7b592363cc"
+}

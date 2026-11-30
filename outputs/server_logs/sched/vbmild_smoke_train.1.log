@@ -1,0 +1,38 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+/home/rl12687/wm-long-horizon/third_party/dino_wm/datasets/pusht_dset.py:36: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.states = torch.load(self.data_path / "states.pth")
+/home/rl12687/wm-long-horizon/third_party/dino_wm/datasets/pusht_dset.py:39: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.actions = torch.load(self.data_path / "rel_actions.pth")
+/home/rl12687/wm-long-horizon/third_party/dino_wm/datasets/pusht_dset.py:70: UserWarning: Environment variable TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD detected, since the`weights_only` argument was not explicitly passed to `torch.load`, forcing weights_only=False.
+  self.velocities = torch.load(self.data_path / "velocities.pth")
+Loaded 18685 rollouts
+Loaded 21 rollouts
+TRAIN pusht head {'step': 100, 'loss': 0.18156097829341888}
+TRAIN pusht lora {'step': 100, 'loss': 0.1709883213043213}
+Loaded 18685 rollouts
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+TRAIN pusht e2pred {'step': 100, 'loss': 0.2389165759086609, 'prediction_loss': 0.23755139112472534, 'residual_penalty': 0.0013651883928105235, 'relative_residual': 0.11684127897024155, 'prediction_loss_frozen_same_batch': 0.19893132150173187, 'validation_clean_target_mse_mean': 0.2562850887576739}
+Loaded 21 rollouts
+Loaded 21 rollouts
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+TRAIN pusht predft {'step': 100, 'loss': 0.15123185515403748, 'prediction_loss': 0.15123185515403748, 'prediction_loss_frozen_same_batch': 0.19893132150173187, 'val_clean_prediction_loss_frozen_predictor_frozen_features': 0.04787130281329155, 'val_clean_prediction_loss': 0.056972093880176544}
+TRAIN_DONE pusht 30.3
+gpu=0 peak_mib=3214 n_samples=2 rc=0

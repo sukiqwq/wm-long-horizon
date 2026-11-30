@@ -1,0 +1,33 @@
+# visual_bench_predft: predictor-side adaptation on the visual_bench_random protocol (same tasks, layouts, 8 conditions,
+# training mix incl. random_t, fp32 planning). Arms predft (predictor Q/V LoRA + LayerNorm, encoder frozen) and joint
+# (predft + e2pred encoder bypass). frozen / head / lora / e2pred rows are taken from visual_bench_random_s0 (baseline_reference).
+output: outputs/visual_bench_predft_s0
+envs: [pusht]
+pusht_data: data/pusht_noise
+wall_data: data/wall_pilot
+pusht_source: outputs/pusht_official_checkpoint
+wall_source: outputs/wall_lora_pilot/frozen
+wall_protocol: outputs/wall_lora_pilot/protocol.json
+task_seed: 14800000
+tasks_per_stratum: 2
+training_seed: 0
+batch_seed: 8361
+steps: 400
+batch: 8
+lr: 0.0003
+train_frames: 2
+pusht_train: 200
+pusht_val: 20
+wall_train: 128
+wall_val: 20
+wall_test: 30
+train_conditions: [clean, static_t, clutter, texture, blur, random_t]
+pusht_conditions: [clean, static_t, moving_t, clutter, texture, blur, composed, random_t]
+wall_conditions: [clean, static_t, clutter, texture, blur, composed]
+eval_severity: strong
+arms: [predft, joint]
+e2pred: {rho: 0.1, context: 3, stride: 5}
+planner: {samples: 64, iterations: 5, cycles: 10}
+memory_fraction: 0.25
+predft: {rank: 4}
+baseline_reference: outputs/visual_bench_random_s0

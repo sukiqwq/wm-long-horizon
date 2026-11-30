@@ -1,0 +1,22 @@
+# Probe experiment on the visual benchmark (branch exp/visual-bench-probe): protocol A (main-line clean probe applied
+# unchanged) and protocol B (probe re-fitted per arm x condition), PushT valid split, adapters from visual_bench_e2 s0/s1.
+output: outputs/visual_bench_probe_smoke
+pusht_data: data/pusht_noise
+pusht_source: outputs/pusht_official_checkpoint            # frozen tail.pt (official checkpoint, converted)
+mainline_checkpoint: data/checkpoints/dino_wm/outputs/pusht  # authors' checkpoint: main-line encode path for the token check
+probe_a: outputs/probes/pusht_e0_n1600/probe.pt            # main-line clean probe (n* = 1600, probe_setting.json)
+reported_mainline_floor_px: 3.02                            # eval_tables.md: E0 floor on valid with this probe (sliding-window frames)
+check_tolerance_px: 0.05                                    # our pipeline vs the main-line encode path on the same frames
+fit_setting: configs/eval_sets/probe_setting.json          # fit_ids (1600 trajectories, 165 scenes), check_ids (100, 20 held-out scenes)
+e2_runs: {s0: outputs/visual_bench_e2_s0, s1: outputs/visual_bench_e2_s1}
+adapters: [head, lora, e2pred]
+conditions: [clean, static_t, texture]
+frameskip: 5
+layout_seed: {train: 80000000, valid: 81000000}            # per frame: base + tid * 256 + grid index
+severity_seed: 83000000                                     # fitting frames: mild / strong sampled per frame
+eval_severity: strong                                       # held-out and valid frames (= visual_bench eval_severity)
+probe: {epochs: 5, batch_size: 256, lr: 0.001, hidden: 128, patch_dim: 128, seed: 0}
+bootstrap: {n: 300, seed: 0}
+memory_fraction: 0.35
+workers: 32
+smoke_fit_trajectories: 40

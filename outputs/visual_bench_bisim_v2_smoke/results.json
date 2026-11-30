@@ -1,0 +1,77 @@
+{
+  "pusht": {
+    "clean": {
+      "bisim": {
+        "mean_overlap": 73.9861036435318,
+        "pose_success": 2,
+        "held_success": 2,
+        "coverage95": 0,
+        "mean_gain_pp": -10.963833031828832,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "bisim_norho": {
+        "mean_overlap": 73.3752015173933,
+        "pose_success": 2,
+        "held_success": 2,
+        "coverage95": 0,
+        "mean_gain_pp": -11.574735157967348,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "baseline": {
+        "mean_overlap": 84.94993667536065,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0,
+        "from_reference": "outputs/visual_bench_random_smoke"
+      }
+    },
+    "random_t": {
+      "bisim": {
+        "mean_overlap": 44.52838482328688,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 11.790161173449176,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.12369585666748018
+      },
+      "bisim_norho": {
+        "mean_overlap": 47.235273020197525,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 14.497049370359823,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.12751002250094326
+      },
+      "baseline": {
+        "mean_overlap": 32.73822364983771,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.09618502609338703,
+        "from_reference": "outputs/visual_bench_random_smoke"
+      }
+    }
+  },
+  "baseline_reference": {
+    "path": "outputs/visual_bench_random_smoke",
+    "baseline_controls": 9,
+    "tasks_identical": true,
+    "tasks_equivalent": {
+      "exact": true,
+      "definition_fields_exact": true,
+      "derived_fields_atol": 1e-06,
+      "tolerated_tasks": []
+    },
+    "layouts_identical": true,
+    "summarize_script": "scripts/visual_bench_summarize_predft.py"
+  }
+}

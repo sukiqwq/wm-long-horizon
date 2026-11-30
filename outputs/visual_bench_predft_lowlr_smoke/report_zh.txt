@@ -1,0 +1,21 @@
+诊断臂 predft_lowlr（predft 的 lr 3e-4 → 3e-05、步数 400 → 100，其余相同；fp32 规划，训练 seed 0，训练混合 ['clean', 'static_t', 'random_t']）：PushT 3 任务、2 个视觉条件；['冻结基线', 'LoRA', 'e2pred'] 引用 outputs/visual_bench_random_smoke，predft（lr 0.0003、200 步）引用 outputs/visual_bench_predft_smoke（同任务、同 layout、同训练 seed、同精度，不重跑）
+本次 6 次 PushT 闭环规划完成，输入/权重哈希已核对；precision = fp32（RSWM_PLAN_FP32=1）。
+
+PushT平均最终块重合度%，越高越好：
+条件 | 冻结基线 | LoRA | e2pred | predft | predft_lowlr | LoRA改善任务 | e2pred改善任务 | predft改善任务 | predft_lowlr改善任务
+干净 | 84.95 | 82.40 | 80.22 | 82.11 | 90.37 | 1/3 | 0/3 | 0/3 | 3/3
+随机游走T遮挡 | 32.74 | 32.84 | 33.28 | 59.63 | 30.61 | 1/3 | 2/3 | 3/3 | 1/3
+
+逐任务差（百分点；正 = 前者更高）：
+条件 | predft_lowlr−frozen 均值 (任务数>0) | predft_lowlr−predft 均值 (任务数>0) | predft−frozen 均值 (任务数>0) | predft_lowlr−lora 均值 (任务数>0) | predft_lowlr−e2pred 均值 (任务数>0) | 逐任务 predft_lowlr−frozen | 逐任务 predft_lowlr−predft
+干净 | +5.42 (3/3) | +8.26 (3/3) | -2.84 (0/3) | +7.97 (3/3) | +10.15 (3/3) | +8.2 +1.3 +6.7 | +8.4 +5.8 +10.6
+随机游走T遮挡 | -2.12 (1/3) | -29.01 (0/3) | +26.89 (3/3) | -2.23 (2/3) | -2.66 (1/3) | -0.1 +0.5 -6.8 | -51.3 -5.2 -30.6
+
+predft_lowlr 训练（79048 可训参数：预测器 LoRA 68544 + LayerNorm 10504；100 步，lr 3e-05；predft 同列为 outputs/visual_bench_predft_smoke 的 trace）：
+step | 训练预测损失 lowlr / predft | 同 batch 冻结预测器 | 干净验证预测损失 lowlr / predft | 干净验证冻结预测器+冻结特征
+100 | 0.2234 / 0.1940 | 0.2358 | 0.0481 / 0.0581 | 0.0479
+
+batch 流与 predft 相同：False（step 100 同 batch 冻结预测器损失相同：True）。
+每次 control 平均用时（秒）：39.0。
+PushT表格是重合度，不是成功率。预测器在适应期间处于 eval 模式（dropout 关）；编码器特征与冻结基线逐位相同。
+仅一个训练种子（本文件）；PushT只有6个独立任务。seed 0 与 seed 1 分开看，不合并。

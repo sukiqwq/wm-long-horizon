@@ -1,0 +1,38 @@
+# visual_bench_bisim_v2 (exp/visual-bench-bisim-v2): the bisim / bisim_norho arms corrected after the v1 loss-scale mismatch (L_bisim on the raw
+# 196 x 384 features was 2e3-1.2e4 against a prediction loss of ~0.3): a separate projection head Linear(384,64)+LayerNorm trained with
+# the LoRA, distances only on its output, L_bisim = mean over batch and patches, lambda calibrated on the first batch (lambda*L_bisim /
+# prediction loss ~ 1), ratio written to the trace every 50 steps. Everything else identical to visual_bench_bisim (same tasks, layouts,
+# 8 conditions, training mix, batch stream, seeds, steps, lr, fp32 control evaluation). bisim_v1_reference: the v1 run for the side-by-side tables.
+output: outputs/visual_bench_bisim_v2_s1
+envs: [pusht]
+pusht_data: data/pusht_noise
+wall_data: data/wall_pilot
+pusht_source: outputs/pusht_official_checkpoint
+wall_source: outputs/wall_lora_pilot/frozen
+wall_protocol: outputs/wall_lora_pilot/protocol.json
+task_seed: 14800000
+tasks_per_stratum: 2
+training_seed: 1
+batch_seed: 8361
+steps: 400
+batch: 8
+lr: 0.0003
+train_frames: 2
+pusht_train: 200
+pusht_val: 20
+wall_train: 128
+wall_val: 20
+wall_test: 30
+train_conditions: [clean, static_t, clutter, texture, blur, random_t]
+pusht_conditions: [clean, static_t, moving_t, clutter, texture, blur, composed, random_t]
+wall_conditions: [clean, static_t, clutter, texture, blur, composed]
+eval_severity: strong
+arms: [bisim, bisim_norho]
+e2pred: {rho: 0.1, context: 3, stride: 5}
+planner: {samples: 64, iterations: 5, cycles: 10}
+memory_fraction: 0.35
+predft: {rank: 4}
+baseline_reference: outputs/visual_bench_random_s1
+bisim: {version: 2, proj_dim: 64, lambda: auto, gamma: 0.99, vc_target: 0.5, var_coef: 1.0, var_eps: 0.0001, cov_eps: 0.000001, memory: 1000, comparison: 200}
+joint_reference: outputs/visual_bench_predft_s1
+bisim_v1_reference: outputs/visual_bench_bisim_s1

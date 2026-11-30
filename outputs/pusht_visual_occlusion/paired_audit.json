@@ -1,0 +1,80 @@
+{
+  "clean": {
+    "baseline": {
+      "mean_gain_pp": 0.0,
+      "improved_tasks": 0,
+      "gain_min_pp": 0.0,
+      "gain_max_pp": 0.0,
+      "mean_gain_excluding_largest_gain_task_pp": 0.0,
+      "clean_to_condition_drop_pp": 0.0
+    },
+    "head": {
+      "mean_gain_pp": 2.681881096300545,
+      "improved_tasks": 2,
+      "gain_min_pp": -4.638819726900589,
+      "gain_max_pp": 27.402980529940475,
+      "mean_gain_excluding_largest_gain_task_pp": -2.262338790427441,
+      "clean_to_condition_drop_pp": 0.0
+    },
+    "lora": {
+      "mean_gain_pp": 1.4247023616718326,
+      "improved_tasks": 2,
+      "gain_min_pp": -18.344126759147084,
+      "gain_max_pp": 37.230063606243576,
+      "mean_gain_excluding_largest_gain_task_pp": -5.736369887242516,
+      "clean_to_condition_drop_pp": 0.0
+    }
+  },
+  "mild": {
+    "baseline": {
+      "mean_gain_pp": 0.0,
+      "improved_tasks": 0,
+      "gain_min_pp": 0.0,
+      "gain_max_pp": 0.0,
+      "mean_gain_excluding_largest_gain_task_pp": 0.0,
+      "clean_to_condition_drop_pp": 6.821713507032589
+    },
+    "head": {
+      "mean_gain_pp": 5.858876653634319,
+      "improved_tasks": 4,
+      "gain_min_pp": -5.101045734656317,
+      "gain_max_pp": 20.6829000825568,
+      "mean_gain_excluding_largest_gain_task_pp": 2.894071967849823,
+      "clean_to_condition_drop_pp": 3.644717949698828
+    },
+    "lora": {
+      "mean_gain_pp": 3.088084861722475,
+      "improved_tasks": 2,
+      "gain_min_pp": -20.30838892348592,
+      "gain_max_pp": 40.05715552931627,
+      "mean_gain_excluding_largest_gain_task_pp": -4.305729271796284,
+      "clean_to_condition_drop_pp": 5.1583310069819195
+    }
+  },
+  "strong": {
+    "baseline": {
+      "mean_gain_pp": 0.0,
+      "improved_tasks": 0,
+      "gain_min_pp": 0.0,
+      "gain_max_pp": 0.0,
+      "mean_gain_excluding_largest_gain_task_pp": 0.0,
+      "clean_to_condition_drop_pp": 25.448009144942098
+    },
+    "head": {
+      "mean_gain_pp": 11.188224534900693,
+      "improved_tasks": 4,
+      "gain_min_pp": -16.982449315333582,
+      "gain_max_pp": 48.51427847447447,
+      "mean_gain_excluding_largest_gain_task_pp": 3.723013746985939,
+      "clean_to_condition_drop_pp": 16.941665706341958
+    },
+    "lora": {
+      "mean_gain_pp": 3.5590046699356015,
+      "improved_tasks": 3,
+      "gain_min_pp": -9.462443851585528,
+      "gain_max_pp": 16.89208223923126,
+      "mean_gain_excluding_largest_gain_task_pp": 0.8923891560764698,
+      "clean_to_condition_drop_pp": 23.313706836678318
+    }
+  }
+}

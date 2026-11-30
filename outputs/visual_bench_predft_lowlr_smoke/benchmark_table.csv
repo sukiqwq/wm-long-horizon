@@ -1,0 +1,11 @@
+environment,condition,arm,mean,gain_vs_baseline,improved,n,precision,training_seed,source
+pusht,clean,baseline,84.94993667536065,0.0,0,3,fp32,0,outputs/visual_bench_random_smoke
+pusht,clean,lora,82.39832143772516,-2.551615237635493,1,3,fp32,0,outputs/visual_bench_random_smoke
+pusht,clean,e2pred,80.22211068088791,-4.727825994472738,0,3,fp32,0,outputs/visual_bench_random_smoke
+pusht,clean,predft,82.10854246626843,-2.8413942090922197,0,3,fp32,0,outputs/visual_bench_predft_smoke
+pusht,clean,predft_lowlr,90.37047343274357,5.420536757382919,3,3,fp32,0,this_run
+pusht,random_t,baseline,32.73822364983771,0.0,0,3,fp32,0,outputs/visual_bench_random_smoke
+pusht,random_t,lora,32.84315784516816,0.10493419533045174,1,3,fp32,0,outputs/visual_bench_random_smoke
+pusht,random_t,e2pred,33.27821282464158,0.5399891748038771,2,3,fp32,0,outputs/visual_bench_random_smoke
+pusht,random_t,predft,59.62704254851019,26.888818898672493,3,3,fp32,0,outputs/visual_bench_predft_smoke
+pusht,random_t,predft_lowlr,30.6136719824845,-2.1245516673532046,1,3,fp32,0,this_run

@@ -1047,3 +1047,97 @@ is part of the recipe.
 - 结果：iter 0/1/2 累计 0.92 / 0.94 / 0.94 [0.84, 0.98]（47/50）；L − A avg5 = +0.02 [+0.00, +0.06]（1 / 0 / 46），L − I 49420 = +0.28 [+0.14, +0.42]，L 与 B E0+T3 avg5 逐目标完全相同。plan_report 重跑为 12 臂（`outputs/figures/planning_2x2/plan_report.{md,json}`）；表与判读在 notes/eval_tables.md"规划臂 L"小节与 hypotheses.md。
 - 调度记录（state.json 条目、plan_L_e0t0_avgW1.1.log、gpu_peak.txt）从主树复制到 worktree 的 outputs/server_logs/sched/ 一并提交；mp4 / pkl / wandb 不提交。
 
+- 2026-11-22 21:50 UTC — **visual-bench e2pred 准备（分支 exp/visual-bench-e2，自 origin/exp/visual-bench-pilot ec469fc 新建）**。
+  **第 0 步，作者 checkpoint 的训练量**（CPU，`scripts/convert_official_pusht.py` 顺带写 `outputs/pusht_official_checkpoint/payload_keys.json`）：
+  `data/checkpoints/dino_wm/outputs/pusht/checkpoints/model_latest.pth` 顶层键 = action_encoder, decoder, decoder_optimizer, epoch,
+  predictor, predictor_optimizer, proprio_encoder（整个 nn.Module 和 accelerate 的 AcceleratedOptimizer 对象被 pickle，不是 state_dict；
+  没有 global_step、rng、encoder、hydra 配置）。标量字段只有 epoch = 2。两个 optimizer 的 Adam 状态里每个参数的 step 计数都是
+  **123 858**（predictor 69 个参数张量、decoder 44 个，全部相同；predictor lr 5e-4 wd 0.01，decoder lr 3e-4）。对照：我们的
+  `pusht/e0_dino/t0_onestep/0_full33k/model_avg5.pth`（键 action_encoder, averaged_from, decoder, epoch=2, global_step=61929,
+  predictor, proprio_encoder）和 `t3_perturb/0_full1ep/model_step61929.pth`（键多 3 个 optimizer 和 rng，epoch=1, global_step=61929，
+  predictor_optimizer 的 step 计数 61929）。pusht_noise/train 18 685 条轨迹、4 帧 × frameskip 5 的切片共 1 981 721 个，batch 32 →
+  每 epoch 61 929 次更新（与我们的 global_step 一致）。所以作者 checkpoint 的参数更新次数能从 payload 确定：123 858 次 =
+  2 × 61 929，即同一切片数据、每进程 batch 32 下恰好 2 个 epoch，是我们 61 929 次的 2 倍；看过的样本数不能确定（accelerate 的进程数
+  不在 payload 里，多卡时每次更新消耗 进程数 × 32 个切片）。epoch 字段 = 2 与 2 个完整 epoch 一致。只记录，表不改。
+  **第 1 步，重建固定 predictor 和 tail**：作者 payload 的 predictor / action_encoder / proprio_encoder 的 state_dict 分别 strict
+  加载到 `rswm.pilot.Dynamics` 的 f / a / p（ViTPredictor depth 6, heads 16, mlp 2048, dim 404, pos_embedding (1, 588, 404)；
+  Conv1d(10→10) / Conv1d(4→10)）。20 条 valid 轨迹（id 0–19，长度 ≥ 30）各取帧 10/15/20/25：上游 VWorldModel.encode →
+  predict 与 Dynamics.pack → forward 的一步输出最大绝对差 **0.0**（输入拼接差 0.0；冻结前 10 块 + DinoTail 与上游 DinoV2Encoder
+  的 patch 特征差 0.0；预测输出均值绝对值 1.90）。写入 `outputs/pusht_official_checkpoint/conversion.json`。
+  sha256：tail.pt = 1e5f808f28835c17d30b75fad76c1a55683474af1b82b26e61980c4932c16ef4，与队友报告的 1e5f808f…c16ef4 一致；
+  dynamics.pt = e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213，前 8 位与报告的 e329afe6…c5a5213 一致，
+  末 7 位不一致（我们 …25d0a5213，报告 …c5a5213）；队友的文件读不到，无法判断是抄录差异还是序列化差异，predictor 权重本身
+  已用上游模型逐元素核对。Wall：`rswm/visual_bench.py` 加 `envs` 配置键（默认 [pusht, wall]，行为不变；visual_bench_e2 设 [pusht]
+  后 init / checked / summarize 不再要求 Wall 的源文件、划分和评估），Wall 不跑。
+  **第 2 步，精度**：`rswm/pusht_control.plan` 的 fp16 autocast 加环境变量 RSWM_PLAN_FP32=1 → enabled=False（默认不变）；
+  `controls_*.json` 每行和 `verification_*.json` 记录 precision（fp32 / fp16_autocast）。
+  **第 3 步，e2pred 臂**：`rswm/visual_bench.py` train 增加 e2pred（DualDinoLoRA rank 4 blend 0.1，12 288 参数，与 lora 同构同初始化）；
+  训练数据 = 单帧缓存的每个 (轨迹, 锚帧, 条件) 例子对应的 4 帧窗口 [s, s+5, s+10, s+15]，s = min(锚帧, T−16)，4 帧都用该例子的
+  layout 和 severity 施加同一干扰；顺序与单帧缓存相同，batch 索引流相同（batch_sha256 必须与 head / lora 一致）；predictor =
+  `outputs/pusht_official_checkpoint/dynamics.pt` 冻结（训练前后 tensor_hash 核对）；损失 = `rswm.pilot.prediction_loss`（3 步
+  teacher-forced，目标 = 适配后的下一帧特征，detach）+ 0.1 · ‖z − z_frozen‖² / ‖z_frozen‖²；400 步、batch 8、lr 3e-4、AdamW wd 0.01；
+  每 100 步记录预测损失、残差惩罚、相对残差、同一 batch 下冻结特征的预测损失、验证集"干扰输入 → 干净特征" MSE；训练后在 20 条
+  验证轨迹（帧 0,5,…,45）上算适配特征帧间方差 / 冻结特征帧间方差，干净和 4 种训练干扰（strong）各一个，< 0.5 标红。
+  配置 `configs/experiment/visual_bench_e2_s{0,1}.yaml`（arms [baseline, head, lora, e2pred]，training_seed 0 / 1，其余同 pilot）。
+  队友提交的 results.json 没有每个 control 的 seconds（只有均值汇总），总时长改用我们自己 fp32 冒烟跑的单次 control 用时估计。
+- 2026-11-23 00:15 UTC — **visual-bench e2pred 两个 seed 跑完（分支 exp/visual-bench-e2）**。调度器排 10 个作业（每 seed init(CPU) → train →
+  pusht shard 0/1 → summarize(CPU)），全部 rc 0、无重试：s0 init 22:11:54–22:12:54，train GPU 0 22:12:54–22:15:55（145 s，峰值 3.2 GB），
+  shard 0 GPU 5 22:15:55–23:06:10，shard 1 GPU 0 22:16:55–23:18:13，summarize 23:18–23:19；s1 init 22:12–22:13，train GPU 4 22:13:55–22:16:55，
+  shard 0 GPU 4 23:06:10–00:03:27，shard 1 GPU 5 23:18:14–00:08:28，summarize 00:08–00:09。每次 control 35–39 s（fp32；冒烟 35.7 s），每 shard
+  84 次。我们的进程显存 0.9 GB（15 % 上限）；gpu_peak 采样显示 GPU 0 和 GPU 4 在我们运行期间被他人占到 44.8 / 45.0 GB，作业未受影响。
+  代码冒烟（3 任务、2 条件、3 臂、200 步，`configs/experiment/visual_bench_e2_smoke.yaml`，直接在 GPU 0 跑，未提交输出）通过后才排正式作业；
+  init 把代码哈希锁进 protocol.json，之后代码未改。结果（6 任务平均最终重合度 %，seed 0 / seed 1）：frozen 78.1 / 66.6 / 69.0 / 20.1 / 54.8 / 74.7 /
+  51.6（两个 seed 相同；条件顺序 clean, static_t, moving_t, clutter, texture, blur, composed）；head 80.5, 69.9, 65.6, 18.5, 73.9, 74.3, 64.1 /
+  84.5, 76.2, 66.3, 18.4, 73.5, 74.6, 62.7；lora 81.8, 82.2, 66.1, 10.9, 61.8, 78.7, 52.5 / 79.3, 78.5, 58.4, 18.1, 61.6, 75.2, 51.5；
+  e2pred 72.2, 71.7, 55.7, 29.2, 49.4, 66.2, 39.9 / 71.3, 61.5, 58.7, 37.0, 45.2, 56.7, 40.4。完整表、逐任务差和与 pilot fp16 的并排在
+  notes/visual_benchmark.md 末节和 outputs/visual_bench_e2_s{0,1}/report_zh.txt。预注册判定（hypotheses.md）：六格里五格"被预测损失带偏"，
+  seed 0 static_t 介于 frozen 与 lora 之间。任务 id 与 pilot 一致、两 seed 的 tasks/layouts 相同、重生成一致（analysis.json）。
+  提交：json / csv / png / txt（无 frames npz、无权重、无 cache）。队友的一个既有测试 `test_wall_proprio_inverse_recovers_coordinates_and_rejects_rank_loss`
+  在本分支基线上就失败（与本次改动无关，未动）。
+
+## 2026-11-23 05:00 UTC — 探针实验（exp/visual-bench-probe）
+- 代码 `rswm/visual_bench_probe.py`（prepare / condition / analyze），主线 `rswm/eval/probe.py`（fit_probe / probe_error）和 `configs/eval_sets/probe_{setting,sets}.json` 取自 main-e0-vs-e2；预注册规则 03:52 UTC 写入 hypotheses.md 后才排作业。
+- 适配器权重六个都在本地（sha256 与 training.json 一致，无重训）。token 核对：frozen clean valid 512 帧 → pusht_e0_n1600 3.167 px，主线 encode_obs 路径同帧 3.167 px（差 9e-6）。
+- 结果（valid 21 场景，px）：协议 B frozen 底线 clean 3.04 / static_t 6.21 / moving_t 6.03 / clutter 4.55 / texture 3.31 / blur 2.95 / composed 7.03，各条件七臂差 < 0.3；协议 A frozen 3.15 / 13.19 / 13.44 / 44.67 / 6.72 / 8.06 / 27.29，head 在 clutter −24 / −17 %、composed −19 / −19 %，lora −9 … −14 %，e2pred 在 static_t/moving_t/texture/blur 升高 7–31 %，clean 下 5.3 px。Spearman（探针误差 vs e2 重合度，49 点）：A −0.758 [−0.882, −0.560]，B −0.399 [−0.618, −0.115]。判定见 hypotheses.md。
+- 运行：GPU 0/1/4，prepare 4 min，每条件 11–12 min，峰值 13.3 GB，04:00 → 04:52 UTC，rc 0；冒烟 analyze 失败一次（配置无 clutter），修后以新 id 重跑通过。
+
+## 2026-11-23 09:10 UTC — random_t 条件与重训（exp/visual-bench-random）
+- 代码：`rswm/visual_bench_corruptions.py`（random_t：walk_sigma / walk_positions / t_mask(random=True)，make_layout 加 walk_seed），`rswm/visual_bench.py`（init 写 walk_seed 和两 episode 预览图，sequence cache 按帧序号取游走位置），`scripts/analyze_visual_bench_random.py`（e2 并排列），配置 `configs/experiment/visual_bench_random_{s0,s1,smoke}.yaml`，作业 `scripts/server/jobs_visual_bench_random.json`。σ = strong 遮挡物尺寸 / 2 / √5，六任务 8.97–12.63 px/步。
+- 冒烟（三条件三臂，05:09–05:37）通过；正式两 seed 05:37 → 08:58 UTC，GPU 0 / 4 与规划臂 I / K 同卡（训练 256 s；shard 每次 control 114–117 s，四 shard 并行）；192 次 control / seed 全部完成，哈希核对通过，无失败无重试。08:18 调度器重启（MAX_GPUS 2 → 4，GPU 6 给规划臂 J），shard 按 pid 接管。
+- 结果（6 任务平均重合度）：random_t frozen 46.21，e2pred 44.10 / 41.28（−2.11 / −4.92），head 48.82 / 41.66，lora 42.27 / 44.25。预先规则：两 seed 都为负但一个在 ≥ −3、一个在 (−5, −3)，不归类；前提（静态条件 e2pred 低于 frozen）在 seed 0 的 static_t 上不成立（+0.04）。细节见 notes/visual_benchmark.md 末节与 hypotheses.md。
+
+## 2026-11-24 04:28 UTC — 预测器侧适应 predft / joint（exp/visual-bench-predft）
+- 代码：`rswm/models/predictor_lora.py`（PredictorQVLoRA / adapt_predictor，实例级 monkey-patch，dino_wm_patches.md §10），`rswm/visual_bench.py`（predft / joint 训练、每臂加载预测器、引用臂 summarize），`rswm/visual_bench_probe.py apply_a`，配置 `configs/experiment/visual_bench_predft_{s0,s1,smoke}.yaml`，作业 `scripts/server/jobs_visual_bench_predft.json`，分析 `scripts/analyze_visual_bench_predft.py`、`scripts/analyze_predft_probe_a.py`。预注册规则 2026-11-23 19:48 UTC 写入 hypotheses.md 后才排作业。
+- 冒烟 19:49–19:58 通过；正式 19:58 → 20:40 UTC：训练 GPU 0 / 4（峰值 4.6 GB，predft 79 048 可训参数、joint 91 336），四个 shard GPU 5 / 6 / 7 / 0（39 s 每次 control，1.3 GB），协议 A GPU 4。192 次 fp32 control 每 seed，哈希核对通过。
+- **失败一次**：summarize（vbpred_s{0,1}_summarize，20:36）断言本次 tasks.json == 引用 run 的 tasks.json 失败，只因任务 14800008 的派生浮点指标末位不同；日志与 FAILED 文件保留，停下报告。用户决定后新增 `rswm/visual_bench_compare.py`（定义字段精确、派生浮点 atol 1e-6）和 `scripts/visual_bench_summarize_predft.py`（锁定文件不动），以新 id vbpred_s{0,1}_summarize_r2 重跑一次通过（2026-11-24 04:24 UTC）。
+- 结果（6 任务平均重合度，seed 0 / 1）：predft clean 75.83 / 74.72，static_t 54.79 / 50.28，moving_t 43.57 / 44.11，clutter 24.65 / 20.02，texture 29.50 / 21.82，blur 39.31 / 40.35，composed 21.26 / 20.69，random_t 37.97 / 43.52；joint 76.74 / 71.33，53.34 / 49.64，51.91 / 46.73，26.67 / 32.05，29.72 / 24.60，38.88 / 40.56，22.69 / 21.94，45.17 / 47.76；frozen 同 random。判定（hypotheses.md）：predft "有害"（static_t / texture / composed 两 seed 都 ≤ −5），clean 不满足"无退化"（seed 1 −3.37），joint − predft 三条件都在 ±5 内 → "编码器旁路在联合训练下无增益"。协议 A：joint 比 frozen 高 0.5–1.1 px（clutter +3.0 / +3.3），比 random 的 e2pred 低 0.1–1.2 px。完整表见 notes/visual_benchmark.md 末节、outputs/visual_bench_predft_s{0,1}/report_zh.txt、outputs/visual_bench_predft_probe/table_A.md。
+- 提交：json / csv / png / md / txt（无 predictor.pt / tail.pt / cache / frames）。
+
+## 2026-11-24 05:46 UTC — 第三部分：random_t_mild 重训 + 诊断臂 predft_lowlr（exp/visual-bench-predft）
+- 代码（第二部分全部阶段含分析的哈希检查完成后才改）：`rswm/visual_bench_corruptions.py`（WALK_SIGMA_SCALE，walk_sigma / walk_positions / t_mask 加 scale）、`rswm/visual_bench.py`（prespec 说明、预览与 walk.json 按条件取 scale）；配置 `visual_bench_random_mild_{s0,s1,smoke}.yaml`、`visual_bench_predft_lowlr_{s0,s1,smoke}.yaml`；作业 `jobs_visual_bench_random_mild.json`、`jobs_visual_bench_predft_lowlr.json`；分析 `scripts/analyze_visual_bench_random_mild.py`、`scripts/analyze_visual_bench_predft_lowlr.py`。predft_lowlr 的预注册 04:29 UTC 写入 hypotheses.md 后才排作业（31ff6aa）。
+- 两条链并行（GPU 0/4/5/6/7，配额 4，无 GPU 2），各自冒烟先通过：random_mild 04:30 → 05:45 UTC（训练 373 s / seed，峰值 3.7 GB；60 次 control / seed，35–40 s 每次），predft_lowlr 04:30 → 05:19 UTC（训练 100 步 2 min，0.5 GB；96 次 control / seed，39 s 每次，1.2 GB）。30 个作业全部 rc 0，无失败，无重试。
+- random_t_mild 结果（6 任务平均重合度，seed 0 / 1）：frozen 56.76，head 62.19 / 66.10，lora 59.61 / 55.91，e2pred 51.51 / 47.17，predft 60.37 / 57.97；clean frozen 78.08，head 81.67 / 80.53，lora 79.24 / 77.91，e2pred 48.82 / 59.82，predft 80.64 / 85.42。判定：head − frozen +5.43 / +9.34 → "条件可区分"；e2pred − frozen −5.25 / −9.59 → "正面预测否定"；predft 只记录。
+- predft_lowlr 结果（predft_lowlr − frozen，seed 0 / 1）：clean +4.40 / +5.82，static_t +1.72 / +2.93，moving_t −12.66 / −14.60，clutter −1.34 / +0.58，texture +1.80 / +1.05，blur −1.92 / −1.09，composed −9.04 / −6.57，random_t −3.80 / −9.63；判定：static_t / texture 的损害来自更新幅度过大，composed 在小更新下仍 ≤ −5（两条整体规则都不满足，逐格写明）。干净验证预测损失 step 100：0.0600（冻结 0.0603，predft 3e-4 为 0.0723）。这两次 run 的 tasks.json 与引用 run 逐位相同（第二部分的末位差异未再出现）。
+- 完整表见 notes/visual_benchmark.md 末两节、outputs/visual_bench_random_mild_s{0,1}/report_zh.txt、outputs/visual_bench_predft_lowlr_s{0,1}/report_zh.txt。提交：json / csv / png / md / txt（无权重、cache、frames）。
+
+## 2026-11-28 02:17 UTC — bisimulation 臂 bisim / bisim_norho（exp/visual-bench-bisim，自 4b90e16）
+- 读论文（arXiv 2602.18639 HTML，代理）与参考代码（dino_bsmpc@b5ba1a0 克隆到 outputs/external/dino_bsmpc，只读）；损失、γ、λ、配对、VC-Reg 的来源与行号写在 notes/visual_benchmark.md 新小节。
+- 代码：`rswm/bisim_loss.py`（新；记忆缓冲区 + bisim 项 + VC-Reg，CPU 单元测试：batch 内配对时常数平移梯度为 0、记忆配对后编码器有梯度、预测器无 detach）；`rswm/visual_bench.py`（PREDICTOR_ARMS / ENCODER_ARMS / BISIM_ARMS 常量、new_adapter / train / load_tails / load_predictors 接受 bisim 臂、train_predft 扩展 bisim 分支与每 100 步诊断、CODE 锁加入 bisim_loss.py、prespec 加 bisim 说明；第二、三部分全部 run 已 DONE，锁定不受影响）；`rswm/visual_bench_probe.py` 加 `fit_ab`（协议 A + B 同跑，复用 visual_bench_probe 的缓存帧）；配置 `visual_bench_bisim_{s0,s1,smoke}.yaml`；作业 `scripts/server/jobs_visual_bench_bisim.json`（16 个：冒烟链 → s0/s1 train 并行 → shard 两两串行 → summarize（宽容）→ probe_ab；依赖链保证任何时刻 ≤ 2 张卡，无 GPU 2）；分析 `scripts/analyze_visual_bench_bisim.py`、`scripts/analyze_bisim_probe.py`。
+- 预注册 2026-11-28 02:17 UTC 写入 hypotheses.md 后才排作业。
+
+- 02:19 UTC 冒烟训练 vbbisim_smoke_train 失败（rc 1，日志与 outputs/visual_bench_bisim_smoke/FAILED_train_pusht_None.txt 保留）：对 192 条记忆配对样本整批跑预测器时 CUDA OOM（上游 ViT 逐样本物化 16 × 588 × 588 注意力矩阵，约 4 GB，超过 memory_fraction 0.35 的 16.6 GB 上限）。修复：rswm/bisim_loss.py 对记忆配对的 no_grad 预测器前向按 16 条分块（数值不变）。因 bisim_loss.py 已被冒烟 run 的 protocol.json 哈希锁定，冒烟改用新目录 outputs/visual_bench_bisim_smoke_r2 与新 id vbbisim_smoke2_*（`jobs_visual_bench_bisim_smoke_r2.json`），s0/s1 的 init 改为依赖 vbbisim_smoke2_summarize；旧冒烟目录与作业记录保留。正式 run 的 init 尚未执行，锁定的是修复后的文件。
+- 02:23–02:30 UTC 冒烟 r2 训练通过（GPU 3，峰值 5.7 GB，两臂 200 步共 359 s 含缓存与方差检查）。冒烟事实（random_smoke 任务、3 训练条件、36 条窗口）：记忆缓冲区第 24 步后配对数固定 192；L_bisim（平方项）162 → 189，d(z,z') 34.8 → 38.5，γ·d_T 26.4 → 30.7，VC 方差项 0.10、协方差项 1.04；预测损失 1.34 → 2.03（同 batch 冻结 0.24 → 0.27），干净验证预测损失 0.475 → 0.985（冻结 0.048），其中"适配预测器 + 冻结特征"0.42 → 0.89 而"冻结预测器 + 适配特征"0.062 → 0.066：bisim 梯度主要改动了预测器；相对残差 0.062 → 0.067，帧间方差比 0.86 → 0.84（未标红）。bisim 与 bisim_norho 的全部数只差 1e-4 量级（ρ 项 4e-4 对比 bisim 项 ~160）。按预注册继续正式 run，不改配置。
+- 02:39–04:19 UTC 正式 run 全部 rc 0，无重试：s0 / s1 训练并行（GPU 3 / 4，各 400 步 × 两臂，峰值 6.4 GB，约 33 min 含缓存与诊断），shard 两两串行（s0 03:13–03:47，s1 03:47–04:19，各 2 卡，每次 control 39 s），summarize 宽容比较通过。探针 vbbisim_probe_ab 04:19 UTC 起在 GPU 5 单卡运行：每个条件约 1.7 h（frozen 臂一步含帧准备约 6000 s，其余 8 臂各约 90 s），7 条件预计 16:30 UTC 左右完成；clean、static_t 已写出。
+- 08:30 UTC 控制结果分析（`scripts/analyze_visual_bench_bisim.py`，两 seed 各自对另一 seed 交叉引用）已出，写入 outputs/visual_bench_bisim_s{0,1}/report_zh.txt；完整表与判读待探针结束后一并写入 visual_benchmark.md。要点：两臂两 seed 在全部 8 个条件都远低于 frozen（干净 25.1 / 13.6 对 78.1；static_t −33.5 / −55.6，texture −28.0 / −25.8，composed −25.9 / −29.2），bisim 与 bisim_norho 的 48 次 control 逐任务差 ≤ 0.1 点；L_bisim 平方项在 196×384 原特征空间量级 2×10³–1.2×10⁴（参考代码在 384→64 投影 + LayerNorm 后的潜变量上算，见 visual_benchmark.md 来源表），把预测损失从 0.29 推到 3–4（joint 0.27，冻结同 batch 0.48），帧间方差比 0.82–0.84 未标红。
+- 16:19 UTC 探针 vbbisim_probe_ab 结束（rc 0；04:19 → 16:19，GPU 5，峰值 13.4 GB）。每条件 5 055–7 147 s，其中 9 个臂的拟合合计只有 843–857 s；其余是 np.load(mmap_mode='r') 对 6.2 GB 帧缓存随机访问经 FUSE 的缺页开销（进程内核态 37 193 s 对用户态 6 077 s），不是 GPU 计算，探针实验当年 12 min / 条件是页缓存热时的数（磁盘顺序读 579–721 MB/s；v2 的 fit_ab 改为整文件读入）。帧 sha256 与探针实验逐位相同，重算的 frozen 行与 visual_bench_probe 完全一致。
+- 16:30 UTC `scripts/analyze_bisim_probe.py` 写出 outputs/visual_bench_bisim_probe/table_AB.{md,csv,json}；visual_benchmark.md 小节补全（运行事实、两 seed 全表、逐条件差、判读、协议 A / B、训练诊断），hypotheses.md 写入判定：bisim、bisim_norho 都"有害"（static_t / texture / composed 两 seed ≤ −5），bisim − joint 不满足关键差异，干净不满足"无退化"；附注 v1 的损失量级失配（原特征空间 L_bisim 10³–10⁴ 对预测损失 0.3），修正版转 exp/visual-bench-bisim-v2。
+- 提交：json / csv / md / txt / png 与 sched 日志（无 probes_b/*.pt、权重、frames、external）。
+
+## 2026-11-28 16:23 UTC — bisimulation 臂 v2：投影头 + λ 校准（exp/visual-bench-bisim-v2，自 e254cf8）
+- 代码（v1 全部 run DONE 后改，哈希锁不受影响）：`rswm/bisim_loss.py` 追加 BisimProjection（Linear(384,64)+LayerNorm，正交初始化）、逐 token 距离、bisim_terms_v2（L_bisim 对 batch / t / patch 取均值，VC 项作用于投影输出、不乘 λ，记忆存原特征、用时 no_grad 投影）；`rswm/visual_bench.py` train_predft 的 v2 分支（投影头与 LoRA 同一 AdamW；更新前对首个 batch 做一次 no_grad 前向求 λ = 预测损失 / L_bisim，两位有效数字；每 50 步 ratio_trace；保存 bisim_proj.pt，tail.pt 不变）；`rswm/visual_bench_probe.py` load_split 改为整文件读入（mmap=False）；配置 `visual_bench_bisim_v2_{s0,s1,smoke}.yaml`（除 bisim 块与引用外与 v1 逐项相同）；作业 `jobs_visual_bench_bisim_v2.json`（16 个，≤ 2 卡，探针只跑 4 个 v2 臂）；分析 `scripts/analyze_visual_bench_bisim_v2.py`、`scripts/analyze_bisim_probe_v2.py`。预注册 16:23 UTC 写入 hypotheses.md（d963b6e）后才排作业。
+- 16:24–16:32 UTC 冒烟训练通过（GPU 3，峰值 5.5 GB，两臂 200 步）。λ 校准：第 0 步预测损失 0.386、L_bisim 24.85 → λ = 0.016（两臂相同）。λ·L_bisim / 预测损失 每 50 步：0.28 → 0.72 → 1.07 → 0.83（停在 1 附近）；VC / 预测损失 3.6 → 1.4（VC 项按设计不乘 λ）。预测损失 0.16–0.22（v1 冒烟 1.34 → 2.03；同 batch 冻结 0.24–0.27），干净验证预测损失 0.061 → 0.078（冻结 0.048；v1 冒烟 0.475 → 0.985），d(z,z′) 5.4 → 7.7，γ·d_T 3.8 → 5.6，帧间方差未标红，记忆配对 192。bisim 与 bisim_norho 现在在第 3 位有效数字上有差别（ρ 项 3e-4–8e-4 对 λ·L_bisim 0.18）。
+- 16:41–18:19 UTC 正式 run 全部 rc 0、无重试：s0 / s1 训练并行（GPU 3 / 4，1 708 / 1 684 s，峰值 6.4 GB），shard 两两串行（39 s / control，1.3 GB），summarize 宽容比较通过。λ = 0.0056（s0）/ 0.0067（s1）；λ·L_bisim / 预测损失 每 50 步 0.18–1.06；预测损失与干净验证预测损失回到 joint 水平（step 400：0.265 / 0.270、0.087 / 0.091；v1 3.97 / 3.01、2.42 / 1.57）。
+- 控制结果（6 任务平均重合度，seed 0 / 1）：bisim v2 clean 73.13 / 76.11，static_t 46.28 / 52.96，moving_t 40.29 / 49.67，clutter 18.62 / 22.41，texture 24.63 / 32.35，blur 28.09 / 30.92，composed 22.90 / 22.22，random_t 39.54 / 40.72；bisim_norho v2 72.78 / 79.50，52.15 / 54.09，45.50 / 47.15，17.48 / 17.62，28.67 / 27.00，25.67 / 32.87，19.36 / 21.21，42.01 / 36.95。判定（hypotheses.md）：两臂仍"有害"（static_t / texture / composed 两 seed ≤ −5），bisim − joint 不满足关键差异（三格 ±8 内），干净不满足"无退化"（seed 0 −4.95）；v2 − v1 在 clean / static_t / moving_t / random_t 上 +7 ～ +63，texture / blur / composed 上 ±3。
+- **探针失败一次**：vbbisim2_probe_ab（18:19 UTC 起，GPU 4）clean 条件 9 767 s 写出后，22:33 UTC 在 static_t 第一臂的 DINO 前向 CUDA OOM：同卡另一用户的进程把显存从 0.5 GB 占到 45.7–48.2 GB（gpu_peak 采样），本进程 3.37 GB、剩余 27 MB。clean 条件仍慢（三 split 整文件读入 + sha256 约 6 060 s，第一臂 3 432 s）：主机 1 007 GB 内存被占 806 GB、负载 10，FUSE 读退化到约 1 MB/s，整文件读入在这种争抢下没有改善。日志与 clean.json 保留。按规则重试一次：23:33 UTC 新 id vbbisim2_probe_ab_r2、新目录 outputs/visual_bench_bisim_v2_probe_r2（`jobs_visual_bench_bisim_v2_probe_r2.json`，配置与命令不变）；当时只有 GPU 7 空（GPU 0 / 1 各有 7.8 GB 他人占用，3–6 各 44–45 GB）。
+- 2026-11-29 06:14 UTC 探针重试 vbbisim2_probe_ab_r2 rc 0（GPU 7，峰值 13.4 GB，23:33 → 06:14；每条件 439–10 272 s，4 臂拟合合计 6–8 min，其余为 FUSE 帧读取，随机器负载变化）。`scripts/analyze_bisim_probe_v2.py --cells outputs/visual_bench_bisim_v2_probe_r2` 写出 table_AB.{md,csv,json}；帧 sha256 与探针实验、v1 作业逐位相同。协议 A static_t / texture bisim v2 − frozen +0.48 / +0.39、+0.26 / +0.42 px（v1 +0.62 / +0.85、+1.17 / +1.67），协议 B 全在 ±0.2 px 内。visual_benchmark.md v2 小节与 hypotheses.md 补探针段。
+- 提交：json / csv / png / md / txt 与 sched 日志（无 probes_b/*.pt、bisim_proj.pt、tail.pt、frames）。

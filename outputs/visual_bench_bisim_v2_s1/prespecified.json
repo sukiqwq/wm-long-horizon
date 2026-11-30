@@ -1,0 +1,113 @@
+{
+  "settings": {
+    "output": "outputs/visual_bench_bisim_v2_s1",
+    "envs": [
+      "pusht"
+    ],
+    "pusht_data": "data/pusht_noise",
+    "wall_data": "data/wall_pilot",
+    "pusht_source": "outputs/pusht_official_checkpoint",
+    "wall_source": "outputs/wall_lora_pilot/frozen",
+    "wall_protocol": "outputs/wall_lora_pilot/protocol.json",
+    "task_seed": 14800000,
+    "tasks_per_stratum": 2,
+    "training_seed": 1,
+    "batch_seed": 8361,
+    "steps": 400,
+    "batch": 8,
+    "lr": 0.0003,
+    "train_frames": 2,
+    "pusht_train": 200,
+    "pusht_val": 20,
+    "wall_train": 128,
+    "wall_val": 20,
+    "wall_test": 30,
+    "train_conditions": [
+      "clean",
+      "static_t",
+      "clutter",
+      "texture",
+      "blur",
+      "random_t"
+    ],
+    "pusht_conditions": [
+      "clean",
+      "static_t",
+      "moving_t",
+      "clutter",
+      "texture",
+      "blur",
+      "composed",
+      "random_t"
+    ],
+    "wall_conditions": [
+      "clean",
+      "static_t",
+      "clutter",
+      "texture",
+      "blur",
+      "composed"
+    ],
+    "eval_severity": "strong",
+    "arms": [
+      "bisim",
+      "bisim_norho"
+    ],
+    "e2pred": {
+      "rho": 0.1,
+      "context": 3,
+      "stride": 5
+    },
+    "planner": {
+      "samples": 64,
+      "iterations": 5,
+      "cycles": 10
+    },
+    "memory_fraction": 0.35,
+    "predft": {
+      "rank": 4
+    },
+    "baseline_reference": "outputs/visual_bench_random_s1",
+    "bisim": {
+      "version": 2,
+      "proj_dim": 64,
+      "lambda": "auto",
+      "gamma": 0.99,
+      "vc_target": 0.5,
+      "var_coef": 1.0,
+      "var_eps": 0.0001,
+      "cov_eps": 1e-06,
+      "memory": 1000,
+      "comparison": 200
+    },
+    "joint_reference": "outputs/visual_bench_predft_s1",
+    "bisim_v1_reference": "outputs/visual_bench_bisim_s1"
+  },
+  "experiment": "Visual challenge suite v1: two environments, frozen predictors",
+  "question": "Can fixed-clean-feature recovery by a small readout or internal LoRA improve visual robustness?",
+  "training": "Per environment: same train split, sample order,400 updates,12288 parameters; final checkpoint only; one seed.",
+  "train_visual": "Clean/static T/distractors/background texture/blur, balanced mild and strong examples.",
+  "test_visual": "Strong severity; fresh layouts. Moving T and composed texture+T+blur absent from training.",
+  "occlusion": "T covers20%/40% of initial image-derived foreground; static image plane or prespecified sinusoidal motion. No collision.",
+  "foreground": "PushT gray block pixels; Wall central black wall geometry plus red agent. Masks used by renderer only.",
+  "background": "Texture and distractors affect only original near-white pixels, keeping original objects and wall geometry visible.",
+  "push_test": "First2 per physical stratum at new seed; no score-based filtering; same clean goal encoder and original dynamics.",
+  "wall_test": "First30 existing test IDs; train/val/test disjoint. This is a reused dataset split with NEW corruptions, not fresh unseen study data.",
+  "wall_metric": "Euclidean position error from exact left-inverse of frozen linear proprio embedding; h1/3/5/9. Also fixed clean-target latent MSE and teacher-forced one-step error.",
+  "wall_proprio": "Current real xy supplied as in original model; future proprio predicted recursively. Visual perturbations test scene context robustness, not visual-only localization.",
+  "wall_moving_t": "Excluded: H=1 open-loop context has only one initial observation, so moving T would duplicate static T.",
+  "random_t": "Occluder T of static/moving T whose centre follows a Gaussian random walk (one step per env step, border reflection, sigma = half the strong occluder size over one frameskip); one RNG per episode derived from (task id, task seed), and from the layout seed for dataset frames; the walk continues across the frames of a training window; goal frames stay clean as for moving_t. Included in the adaptation training mix when listed in train_conditions.",
+  "random_t_mild": "random_t with the walk sigma halved (WALK_SIGMA_SCALE 0.5); everything else identical (true random per episode, walk continues across frames).",
+  "bisim": "bisim / bisim_norho arms: joint structure (encoder DualDinoLoRA + predictor Q/V LoRA + LayerNorm); loss = prediction loss + lambda * JEPA-Bisim bisimulation term + VC regulariser (rswm.bisim_loss, reference code dino_bsmpc@b5ba1a0) [+ rho residual penalty, bisim only]; next state = one-step output of the current adapted predictor.",
+  "bisim_v2": "bisim version 2 (config bisim.version 2): a separate projection head h = Linear(384, d) + LayerNorm(d) per patch token trained with the LoRA; the bisimulation distances and the VC terms are computed on h(.) only (no distance in the raw feature space); L_bisim = mean over (batch, t, 196 patches) of the per-token squared term, weighted by lambda calibrated on the first batch before any update (lambda * L_bisim / prediction loss ~ 1); the ratio is written to the trace every 50 steps.",
+  "budget": "Two GPUs maximum (0/1), no GPU2;15% memory cap; each job timeout2100s; PushT126 controls, Wall540 rollouts.",
+  "interpretation": "Report each environment and corruption separately; no overall cross-environment score or checkpoint selection from test.",
+  "limitations": [
+    "Six PushT tasks and one adapter seed; pilot only",
+    "Artificial rendered visual changes, not extra physical objects",
+    "Clean goals only",
+    "Predictor checkpoints differ across environments; compare methods within environment",
+    "Matching parameters and update count does not match FLOPs or function classes",
+    "No visual-state probe used for Wall position scores; source dynamics trained only on small pilot data"
+  ]
+}

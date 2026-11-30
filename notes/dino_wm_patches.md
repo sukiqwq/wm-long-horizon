@@ -58,3 +58,11 @@ weights are bit-identical between E0 and E2 for the same seed. Upstream `run()` 
   has drawn its worker base seed). With this, dropout masks and the T3 input noise (`torch.randn_like`, CUDA RNG) continue
   bitwise-identically after a resume; verified by "200 straight vs 100 + 100" with bitwise-equal predictor weights (experiments.md
   2026-11-19). Checkpoints written before this change (the T0 pair) have no `rng` key and resume with fresh RNG streams.
+
+## 10b. Predictor-side LoRA by instance patching (2026-11-23, exp/visual-bench-predft)
+`rswm/models/predictor_lora.py` adapts the frozen official PushT predictor (`rswm.pilot.Dynamics.f`, upstream
+`models.vit.ViTPredictor`) without editing `third_party/dino_wm`: on the model INSTANCE every attention block's fused
+`to_qkv` linear is replaced by `PredictorQVLoRA` (frozen copy of the linear + rank-4 LoRA on the Q and V thirds, K unchanged,
+B initialised to zero so the output is identical at initialisation) and the affine parameters of every `nn.LayerNorm` in
+`f` are unfrozen; all other parameters stay frozen. `rswm.eval.fast_attention.install` (SDPA inference path) calls
+`self.to_qkv`, so it works unchanged on the patched instance. Used by the predft / joint arms of visual_bench.

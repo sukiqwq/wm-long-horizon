@@ -1,0 +1,28 @@
+{
+  "ids": {
+    "train": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "val": [
+      0,
+      1,
+      2
+    ]
+  },
+  "clean_frame_sha256": {
+    "train": "047f2378815955e5dd89d59b0058800cffec23794e69ae46c56ed663d0045683",
+    "val": "136f5bf6e351787594911b472d3856fe013ff69d9b63f28aeff13891b0bc5abe"
+  },
+  "conditions": [
+    "clean",
+    "static_t",
+    "random_t"
+  ],
+  "no_state_labels_in_loss": true,
+  "seconds": 2.8880201634019613
+}

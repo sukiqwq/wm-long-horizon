@@ -1,0 +1,12 @@
+{
+  "count": 48,
+  "frozen_predictor_unchanged": true,
+  "precision": "fp32",
+  "adapted_predictors_unchanged": true,
+  "predictor_arms": [
+    "bisim",
+    "bisim_norho"
+  ],
+  "seconds": 1899.530240682885,
+  "peak_reserved_bytes": 1023410176
+}

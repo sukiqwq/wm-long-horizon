@@ -1,0 +1,11 @@
+[
+ {
+  "id": "vbbisim2_probe_ab_r2",
+  "kind": "eval",
+  "mem_gib": 16,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbbisim2_probe_ab_r2.gpu_peak.txt python -m rswm.visual_bench_probe fit_ab --config configs/experiment/visual_bench_probe.yaml --out outputs/visual_bench_bisim_v2_probe_r2 --arms bisim_v2_s0:bisim:outputs/visual_bench_bisim_v2_s0/pusht/bisim/tail.pt bisim_norho_v2_s0:bisim_norho:outputs/visual_bench_bisim_v2_s0/pusht/bisim_norho/tail.pt bisim_v2_s1:bisim:outputs/visual_bench_bisim_v2_s1/pusht/bisim/tail.pt bisim_norho_v2_s1:bisim_norho:outputs/visual_bench_bisim_v2_s1/pusht/bisim_norho/tail.pt",
+  "success_file": "outputs/visual_bench_bisim_v2_probe_r2/DONE"
+ }
+]

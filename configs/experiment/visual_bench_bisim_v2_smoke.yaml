@@ -1,0 +1,34 @@
+# visual_bench_bisim_v2 smoke: tasks of visual_bench_random_smoke (frozen rows), two conditions, 200 steps, both v2 bisim arms; v1 smoke r2 as the v1 reference.
+output: outputs/visual_bench_bisim_v2_smoke
+envs: [pusht]
+pusht_data: data/pusht_noise
+wall_data: data/wall_pilot
+pusht_source: outputs/pusht_official_checkpoint
+wall_source: outputs/wall_lora_pilot/frozen
+wall_protocol: outputs/wall_lora_pilot/protocol.json
+task_seed: 14900000
+tasks_per_stratum: 1
+training_seed: 0
+batch_seed: 8361
+steps: 200
+batch: 8
+lr: 0.0003
+train_frames: 2
+pusht_train: 6
+pusht_val: 3
+wall_train: 128
+wall_val: 20
+wall_test: 30
+train_conditions: [clean, static_t, random_t]
+pusht_conditions: [clean, random_t]
+wall_conditions: [clean, static_t, clutter, texture, blur, composed]
+eval_severity: strong
+arms: [bisim, bisim_norho]
+e2pred: {rho: 0.1, context: 3, stride: 5}
+planner: {samples: 64, iterations: 5, cycles: 10}
+memory_fraction: 0.35
+predft: {rank: 4}
+baseline_reference: outputs/visual_bench_random_smoke
+bisim: {version: 2, proj_dim: 64, lambda: auto, gamma: 0.99, vc_target: 0.5, var_coef: 1.0, var_eps: 0.0001, cov_eps: 0.000001, memory: 1000, comparison: 200}
+joint_reference: outputs/visual_bench_predft_smoke
+bisim_v1_reference: outputs/visual_bench_bisim_smoke_r2

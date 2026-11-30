@@ -1,0 +1,23 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+APPLY_A clean {'frozen': 3.17, 'joint_s0': 3.94, 'joint_s1': 3.8, 'e2pred_rand_s0': 5.12, 'e2pred_rand_s1': 5.04} 8.3
+APPLY_A static_t {'frozen': 13.07, 'joint_s0': 13.63, 'joint_s1': 13.69, 'e2pred_rand_s0': 13.93, 'e2pred_rand_s1': 13.81} 5.6
+APPLY_A moving_t {'frozen': 13.37, 'joint_s0': 13.83, 'joint_s1': 13.97, 'e2pred_rand_s0': 14.13, 'e2pred_rand_s1': 14.1} 6.3
+APPLY_A clutter {'frozen': 44.81, 'joint_s0': 48.12, 'joint_s1': 47.9, 'e2pred_rand_s0': 41.44, 'e2pred_rand_s1': 41.96} 7.8
+APPLY_A texture {'frozen': 6.7, 'joint_s0': 7.54, 'joint_s1': 7.75, 'e2pred_rand_s0': 8.52, 'e2pred_rand_s1': 8.13} 6.2
+APPLY_A blur {'frozen': 8.12, 'joint_s0': 7.88, 'joint_s1': 8.28, 'e2pred_rand_s0': 8.76, 'e2pred_rand_s1': 8.54} 3.8
+APPLY_A composed {'frozen': 27.47, 'joint_s0': 26.81, 'joint_s1': 27.56, 'e2pred_rand_s0': 27.62, 'e2pred_rand_s1': 27.72} 4.4
+gpu=4 peak_mib=1338 n_samples=2 rc=0

@@ -1,0 +1,548 @@
+{
+  "bisim": {
+    "initial": {
+      "clean_mild": 3.879593637086861e-11,
+      "static_t_mild": 0.15340182185173035,
+      "random_t_mild": 0.36140114317337674,
+      "clean_strong": 3.8589267776593474e-11,
+      "static_t_strong": 0.2703363473216693,
+      "random_t_strong": 0.4856378883123398
+    },
+    "final": {
+      "clean_mild": 0.043056052178144455,
+      "static_t_mild": 0.2019130860765775,
+      "random_t_mild": 0.4072105685869853,
+      "clean_strong": 0.04305605900784334,
+      "static_t_strong": 0.3198249662915866,
+      "random_t_strong": 0.526767909526825
+    },
+    "trace": [
+      {
+        "step": 100,
+        "loss": 0.7607017159461975,
+        "prediction_loss": 0.19758224487304688,
+        "prediction_loss_frozen_same_batch": 0.23583382368087769,
+        "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+        "val_clean_prediction_loss": 0.06116282567381859,
+        "val_clean_prediction_loss_frozen_predictor_adapted_features": 0.06014343351125717,
+        "val_clean_prediction_loss_adapted_predictor_frozen_features": 0.06554767489433289,
+        "residual_penalty": 0.00028938002651557326,
+        "relative_residual": 0.053794052451848984,
+        "validation_clean_target_mse": {
+          "clean_mild": 0.017671349613616865,
+          "static_t_mild": 0.17362206305066744,
+          "random_t_mild": 0.3776690512895584,
+          "clean_strong": 0.017671361410369475,
+          "static_t_strong": 0.2881742976605892,
+          "random_t_strong": 0.49966074526309967
+        },
+        "validation_clean_target_mse_mean": 0.22907814471465016,
+        "bisim_loss": 8.904197692871094,
+        "bisim_z_dist": 5.44515323638916,
+        "bisim_transition_dist": 3.819709062576294,
+        "bisim_target": 3.7815120220184326,
+        "vc_var_loss": 0.24030017852783203,
+        "vc_cov_reg": 0.18006275594234467,
+        "bisim_total_weighted": 0.5628300905227661,
+        "pairs_from_memory": 192,
+        "memory_available": 792,
+        "frame_variance_ratio_mean": {
+          "clean": 0.9651732842127482,
+          "static_t": 0.9630870819091797,
+          "random_t": 0.959561288356781
+        },
+        "frame_variance_flag_red": false,
+        "lambda_bisim_loss": 0.1424671709537506,
+        "ratio_lambda_bisim_to_prediction": 0.7210524966212954,
+        "vc_loss": 0.4203629493713379,
+        "ratio_vc_to_prediction": 2.1275340283811177
+      },
+      {
+        "step": 200,
+        "loss": 0.7110087871551514,
+        "prediction_loss": 0.22051280736923218,
+        "prediction_loss_frozen_same_batch": 0.26928606629371643,
+        "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+        "val_clean_prediction_loss": 0.0781804695725441,
+        "val_clean_prediction_loss_frozen_predictor_adapted_features": 0.08544641733169556,
+        "val_clean_prediction_loss_adapted_predictor_frozen_features": 0.08561722189188004,
+        "residual_penalty": 0.0007619436946697533,
+        "relative_residual": 0.08728938549757004,
+        "validation_clean_target_mse": {
+          "clean_mild": 0.043056052178144455,
+          "static_t_mild": 0.2019130860765775,
+          "random_t_mild": 0.4072105685869853,
+          "clean_strong": 0.04305605900784334,
+          "static_t_strong": 0.3198249662915866,
+          "random_t_strong": 0.526767909526825
+        },
+        "validation_clean_target_mse_mean": 0.2569714402779937,
+        "bisim_loss": 11.447562217712402,
+        "bisim_z_dist": 7.6916046142578125,
+        "bisim_transition_dist": 5.616941452026367,
+        "bisim_target": 5.560771942138672,
+        "vc_var_loss": 0.1644650399684906,
+        "vc_cov_reg": 0.1421080380678177,
+        "bisim_total_weighted": 0.48973405361175537,
+        "pairs_from_memory": 192,
+        "memory_available": 1000,
+        "frame_variance_ratio_mean": {
+          "clean": 0.9579488039016724,
+          "static_t": 0.9614489277203878,
+          "random_t": 0.9532109300295512
+        },
+        "frame_variance_flag_red": false,
+        "lambda_bisim_loss": 0.18316100537776947,
+        "ratio_lambda_bisim_to_prediction": 0.8306139111053087,
+        "vc_loss": 0.3065730929374695,
+        "ratio_vc_to_prediction": 1.3902734113041144
+      }
+    ],
+    "steps": 200,
+    "parameters": {
+      "predictor": {
+        "lora": 68544,
+        "layernorm": 10504,
+        "trainable": 79048,
+        "total": 20191304
+      },
+      "encoder": 12288,
+      "bisim_projection": 24768,
+      "trainable_total": 116104
+    },
+    "batch_sha256": "3616d6f963b728ec4e5e26ccd29bfc9b9ad113be09cc4e8e790a8ccab909db33",
+    "all_frozen_weights_unchanged": true,
+    "predictor_frozen_part_unchanged": true,
+    "predictor_sha256": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+    "checkpoint_sha256": "372fe23edfcb9b33683011a69df26fec94f71daada59470bc5f1adb328997489",
+    "objective": {
+      "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + lambda * mean_(b,t,patch)[(d(h(z), h(z')) - gamma d_T(h(T(z,a)), h(T(z',a'))))^2] + VC var hinge + VC cov reg on h(.)  (h = Linear(384,d) + LayerNorm trained with the LoRA; lambda calibrated on the first batch) + rho * ||z - z_frozen||^2 / ||z_frozen||^2",
+      "rho": 0.1,
+      "predictor_lora": {
+        "rank": 4,
+        "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+        "layernorm_affine_trainable": true
+      },
+      "encoder": "DualDinoLoRA rank 4 blend 0.1 (as e2pred)",
+      "bisim": {
+        "version": 2,
+        "gamma": 0.99,
+        "lambda": 0.016,
+        "vc_target": 0.5,
+        "var_coef": 1.0,
+        "var_eps": 0.0001,
+        "cov_eps": 1e-06,
+        "memory": 1000,
+        "comparison": 200,
+        "proj_dim": 64,
+        "source": "rswm.bisim_loss (JEPA-Bisim reference code dino_bsmpc@b5ba1a0; see module docstring)",
+        "next_state": "one-step output of the current adapted predictor on (z, a), feature channels, projected by h, no detach",
+        "pairing": "batch + (comparison - batch) detached memory entries, one random permutation, loss on the batch rows",
+        "distance": "per patch token on the projected features: smooth-L1 summed over d (z) / sqrt(mean_t sum_d delta^2) (transition); squared term mean over (batch rows, t, 196 patches)",
+        "vc_reg": "VICReg-style variance hinge + per-patch (d x d) covariance regulariser on the projected cat(z_src, z_tgt), coefficient var_coef, outside lambda",
+        "lambda_calibration": {
+          "rule": "lambda = prediction_loss / L_bisim on the first batch (ids of training step 1, peeked) before any update, in-batch pairing (memory empty), rounded to 2 significant digits ('auto'); a numeric config lambda is used as given",
+          "configured": "auto",
+          "prediction_loss_step0": 0.386036217212677,
+          "bisim_loss_step0": 24.853357315063477,
+          "raw_ratio": 0.01553255812962954,
+          "lambda": 0.016,
+          "ratio_lambda_bisim_to_prediction_step0": 1.0300943261547355,
+          "z_dist_step0": 3.007711172103882,
+          "transition_step0": 1.2085384130477905,
+          "vc_var_step0": 0.25676828622817993,
+          "vc_cov_step0": 0.1861296445131302,
+          "ratio_vc_to_prediction_step0": 1.1472962797066923
+        },
+        "projection": {
+          "form": "Linear(384, d) + LayerNorm(d) per patch token, orthogonal weight init, zero bias (reference models/bisim.py:105-110); trained with the LoRA (same AdamW, lr, wd)",
+          "dim": 64,
+          "parameters": 24768
+        },
+        "memory_partners": "raw detached states from the memory, projected with the current head under no_grad",
+        "raw_feature_space_distance": "none"
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch": 8,
+        "steps": 200
+      },
+      "predictor_dropout": "off (eval mode) during adaptation",
+      "context_frames": 3,
+      "stride": 5,
+      "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+      "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+      "clean_target_used_in_loss": false,
+      "sequences": 36,
+      "clean_validation_windows": 6
+    },
+    "tail_sha256": "ffffbed48f2c802c67c50f4f767cfb32e03e73210497ba78df4565afa5e8dd3a",
+    "collapse_check": {
+      "ratios": {
+        "clean": {
+          "mean_ratio": 0.9579488039016724,
+          "min_ratio": 0.9182724356651306,
+          "per_trajectory": [
+            0.9748842716217041,
+            0.9806897044181824,
+            0.9182724356651306
+          ]
+        },
+        "static_t": {
+          "mean_ratio": 0.9614489277203878,
+          "min_ratio": 0.9174783825874329,
+          "per_trajectory": [
+            0.9815636873245239,
+            0.9853047132492065,
+            0.9174783825874329
+          ]
+        },
+        "random_t": {
+          "mean_ratio": 0.9532109300295512,
+          "min_ratio": 0.9436591267585754,
+          "per_trajectory": [
+            0.956758439540863,
+            0.9592152237892151,
+            0.9436591267585754
+          ]
+        }
+      },
+      "threshold": 0.5,
+      "flag_red": false,
+      "flagged_conditions": [],
+      "trajectories": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ratio_trace": [
+      {
+        "step": 50,
+        "prediction_loss": 0.1573944389820099,
+        "bisim_loss": 2.7624778747558594,
+        "lambda_bisim_loss": 0.04419964924454689,
+        "ratio_lambda_bisim_to_prediction": 0.28082090784413855,
+        "vc_loss": 0.5636031627655029,
+        "ratio_vc_to_prediction": 3.5808327562953
+      },
+      {
+        "step": 100,
+        "prediction_loss": 0.19758224487304688,
+        "bisim_loss": 8.904197692871094,
+        "lambda_bisim_loss": 0.1424671709537506,
+        "ratio_lambda_bisim_to_prediction": 0.7210524966212954,
+        "vc_loss": 0.4203629493713379,
+        "ratio_vc_to_prediction": 2.1275340283811177
+      },
+      {
+        "step": 150,
+        "prediction_loss": 0.1737505942583084,
+        "bisim_loss": 11.589981079101562,
+        "lambda_bisim_loss": 0.18543970584869385,
+        "ratio_lambda_bisim_to_prediction": 1.0672752322965162,
+        "vc_loss": 0.3721644878387451,
+        "ratio_vc_to_prediction": 2.1419465609738424
+      },
+      {
+        "step": 200,
+        "prediction_loss": 0.22051280736923218,
+        "bisim_loss": 11.447562217712402,
+        "lambda_bisim_loss": 0.18316100537776947,
+        "ratio_lambda_bisim_to_prediction": 0.8306139111053087,
+        "vc_loss": 0.3065730929374695,
+        "ratio_vc_to_prediction": 1.3902734113041144
+      }
+    ],
+    "lambda_calibration": {
+      "rule": "lambda = prediction_loss / L_bisim on the first batch (ids of training step 1, peeked) before any update, in-batch pairing (memory empty), rounded to 2 significant digits ('auto'); a numeric config lambda is used as given",
+      "configured": "auto",
+      "prediction_loss_step0": 0.386036217212677,
+      "bisim_loss_step0": 24.853357315063477,
+      "raw_ratio": 0.01553255812962954,
+      "lambda": 0.016,
+      "ratio_lambda_bisim_to_prediction_step0": 1.0300943261547355,
+      "z_dist_step0": 3.007711172103882,
+      "transition_step0": 1.2085384130477905,
+      "vc_var_step0": 0.25676828622817993,
+      "vc_cov_step0": 0.1861296445131302,
+      "ratio_vc_to_prediction_step0": 1.1472962797066923
+    },
+    "bisim_proj_sha256": "15b59efff94d83668b112578824bff3e49214971384dcafc4494ecfd31d3ab83"
+  },
+  "bisim_norho": {
+    "initial": {
+      "clean_mild": 3.879593637086861e-11,
+      "static_t_mild": 0.15340182185173035,
+      "random_t_mild": 0.36140114317337674,
+      "clean_strong": 3.8589267776593474e-11,
+      "static_t_strong": 0.2703363473216693,
+      "random_t_strong": 0.4856378883123398
+    },
+    "final": {
+      "clean_mild": 0.04655048499504725,
+      "static_t_mild": 0.20585141330957413,
+      "random_t_mild": 0.4102275197704633,
+      "clean_strong": 0.046550494929154716,
+      "static_t_strong": 0.32339104016621906,
+      "random_t_strong": 0.5300347208976746
+    },
+    "trace": [
+      {
+        "step": 100,
+        "loss": 0.7607535123825073,
+        "prediction_loss": 0.19711969792842865,
+        "prediction_loss_frozen_same_batch": 0.23583382368087769,
+        "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+        "val_clean_prediction_loss": 0.061318498104810715,
+        "val_clean_prediction_loss_frozen_predictor_adapted_features": 0.06178964674472809,
+        "val_clean_prediction_loss_adapted_predictor_frozen_features": 0.06654467433691025,
+        "residual_penalty": 0.0,
+        "relative_residual": 0.057185593992471695,
+        "validation_clean_target_mse": {
+          "clean_mild": 0.02005035150796175,
+          "static_t_mild": 0.17607619489232698,
+          "random_t_mild": 0.38001634428898495,
+          "clean_strong": 0.020050364546477795,
+          "static_t_strong": 0.29019834846258163,
+          "random_t_strong": 0.5018807649612427
+        },
+        "validation_clean_target_mse_mean": 0.23137872810992932,
+        "bisim_loss": 8.923097610473633,
+        "bisim_z_dist": 5.430227756500244,
+        "bisim_transition_dist": 3.8088631629943848,
+        "bisim_target": 3.7707746028900146,
+        "vc_var_loss": 0.240637868642807,
+        "vc_cov_reg": 0.1802263706922531,
+        "bisim_total_weighted": 0.5636337995529175,
+        "pairs_from_memory": 192,
+        "memory_available": 792,
+        "frame_variance_ratio_mean": {
+          "clean": 0.9615680376688639,
+          "static_t": 0.9594509402910868,
+          "random_t": 0.9558402299880981
+        },
+        "frame_variance_flag_red": false,
+        "lambda_bisim_loss": 0.14276957511901855,
+        "ratio_lambda_bisim_to_prediction": 0.7242785810825265,
+        "vc_loss": 0.4208642244338989,
+        "ratio_vc_to_prediction": 2.1350693454629215
+      },
+      {
+        "step": 200,
+        "loss": 0.7057064771652222,
+        "prediction_loss": 0.2208387553691864,
+        "prediction_loss_frozen_same_batch": 0.26928606629371643,
+        "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+        "val_clean_prediction_loss": 0.07881265878677368,
+        "val_clean_prediction_loss_frozen_predictor_adapted_features": 0.08860649168491364,
+        "val_clean_prediction_loss_adapted_predictor_frozen_features": 0.08706827461719513,
+        "residual_penalty": 0.0,
+        "relative_residual": 0.09038806706666946,
+        "validation_clean_target_mse": {
+          "clean_mild": 0.04655048499504725,
+          "static_t_mild": 0.20585141330957413,
+          "random_t_mild": 0.4102275197704633,
+          "clean_strong": 0.046550494929154716,
+          "static_t_strong": 0.32339104016621906,
+          "random_t_strong": 0.5300347208976746
+        },
+        "validation_clean_target_mse_mean": 0.2604342790113555,
+        "bisim_loss": 11.098284721374512,
+        "bisim_z_dist": 7.624989986419678,
+        "bisim_transition_dist": 5.5964484214782715,
+        "bisim_target": 5.5404839515686035,
+        "vc_var_loss": 0.1650058478116989,
+        "vc_cov_reg": 0.14228926599025726,
+        "bisim_total_weighted": 0.4848676919937134,
+        "pairs_from_memory": 192,
+        "memory_available": 1000,
+        "frame_variance_ratio_mean": {
+          "clean": 0.9567208091417948,
+          "static_t": 0.9610636234283447,
+          "random_t": 0.9523471792538961
+        },
+        "frame_variance_flag_red": false,
+        "lambda_bisim_loss": 0.177572563290596,
+        "ratio_lambda_bisim_to_prediction": 0.8040824310648722,
+        "vc_loss": 0.3072951138019562,
+        "ratio_vc_to_prediction": 1.3914908788914186
+      }
+    ],
+    "steps": 200,
+    "parameters": {
+      "predictor": {
+        "lora": 68544,
+        "layernorm": 10504,
+        "trainable": 79048,
+        "total": 20191304
+      },
+      "encoder": 12288,
+      "bisim_projection": 24768,
+      "trainable_total": 116104
+    },
+    "batch_sha256": "3616d6f963b728ec4e5e26ccd29bfc9b9ad113be09cc4e8e790a8ccab909db33",
+    "all_frozen_weights_unchanged": true,
+    "predictor_frozen_part_unchanged": true,
+    "predictor_sha256": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+    "checkpoint_sha256": "ea971cacca477a5a708e61b06cfedac30065003d58cf111cd4ae02c8a66a370e",
+    "objective": {
+      "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + lambda * mean_(b,t,patch)[(d(h(z), h(z')) - gamma d_T(h(T(z,a)), h(T(z',a'))))^2] + VC var hinge + VC cov reg on h(.)  (h = Linear(384,d) + LayerNorm trained with the LoRA; lambda calibrated on the first batch) (no residual penalty)",
+      "rho": null,
+      "predictor_lora": {
+        "rank": 4,
+        "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+        "layernorm_affine_trainable": true
+      },
+      "encoder": "DualDinoLoRA rank 4 blend 0.1 (as e2pred)",
+      "bisim": {
+        "version": 2,
+        "gamma": 0.99,
+        "lambda": 0.016,
+        "vc_target": 0.5,
+        "var_coef": 1.0,
+        "var_eps": 0.0001,
+        "cov_eps": 1e-06,
+        "memory": 1000,
+        "comparison": 200,
+        "proj_dim": 64,
+        "source": "rswm.bisim_loss (JEPA-Bisim reference code dino_bsmpc@b5ba1a0; see module docstring)",
+        "next_state": "one-step output of the current adapted predictor on (z, a), feature channels, projected by h, no detach",
+        "pairing": "batch + (comparison - batch) detached memory entries, one random permutation, loss on the batch rows",
+        "distance": "per patch token on the projected features: smooth-L1 summed over d (z) / sqrt(mean_t sum_d delta^2) (transition); squared term mean over (batch rows, t, 196 patches)",
+        "vc_reg": "VICReg-style variance hinge + per-patch (d x d) covariance regulariser on the projected cat(z_src, z_tgt), coefficient var_coef, outside lambda",
+        "lambda_calibration": {
+          "rule": "lambda = prediction_loss / L_bisim on the first batch (ids of training step 1, peeked) before any update, in-batch pairing (memory empty), rounded to 2 significant digits ('auto'); a numeric config lambda is used as given",
+          "configured": "auto",
+          "prediction_loss_step0": 0.386036217212677,
+          "bisim_loss_step0": 24.853357315063477,
+          "raw_ratio": 0.01553255812962954,
+          "lambda": 0.016,
+          "ratio_lambda_bisim_to_prediction_step0": 1.0300943261547355,
+          "z_dist_step0": 3.007711172103882,
+          "transition_step0": 1.2085384130477905,
+          "vc_var_step0": 0.25676828622817993,
+          "vc_cov_step0": 0.1861296445131302,
+          "ratio_vc_to_prediction_step0": 1.1472962797066923
+        },
+        "projection": {
+          "form": "Linear(384, d) + LayerNorm(d) per patch token, orthogonal weight init, zero bias (reference models/bisim.py:105-110); trained with the LoRA (same AdamW, lr, wd)",
+          "dim": 64,
+          "parameters": 24768
+        },
+        "memory_partners": "raw detached states from the memory, projected with the current head under no_grad",
+        "raw_feature_space_distance": "none"
+      },
+      "optimizer": {
+        "name": "AdamW",
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch": 8,
+        "steps": 200
+      },
+      "predictor_dropout": "off (eval mode) during adaptation",
+      "context_frames": 3,
+      "stride": 5,
+      "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+      "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+      "clean_target_used_in_loss": false,
+      "sequences": 36,
+      "clean_validation_windows": 6
+    },
+    "tail_sha256": "5e70f45b105933062e7cf863ad9018bf1cbc17992e1fc03ed2e4c1d6fc2c5185",
+    "collapse_check": {
+      "ratios": {
+        "clean": {
+          "mean_ratio": 0.9567208091417948,
+          "min_ratio": 0.915186882019043,
+          "per_trajectory": [
+            0.9755668044090271,
+            0.9794087409973145,
+            0.915186882019043
+          ]
+        },
+        "static_t": {
+          "mean_ratio": 0.9610636234283447,
+          "min_ratio": 0.9144670367240906,
+          "per_trajectory": [
+            0.9836026430130005,
+            0.9851211905479431,
+            0.9144670367240906
+          ]
+        },
+        "random_t": {
+          "mean_ratio": 0.9523471792538961,
+          "min_ratio": 0.9419626593589783,
+          "per_trajectory": [
+            0.9566167593002319,
+            0.958462119102478,
+            0.9419626593589783
+          ]
+        }
+      },
+      "threshold": 0.5,
+      "flag_red": false,
+      "flagged_conditions": [],
+      "trajectories": [
+        0,
+        1,
+        2
+      ]
+    },
+    "ratio_trace": [
+      {
+        "step": 50,
+        "prediction_loss": 0.15714168548583984,
+        "bisim_loss": 2.7531795501708984,
+        "lambda_bisim_loss": 0.044050876051187515,
+        "ratio_lambda_bisim_to_prediction": 0.28032584679866485,
+        "vc_loss": 0.5638234615325928,
+        "ratio_vc_to_prediction": 3.5879942345622817
+      },
+      {
+        "step": 100,
+        "prediction_loss": 0.19711969792842865,
+        "bisim_loss": 8.923097610473633,
+        "lambda_bisim_loss": 0.14276957511901855,
+        "ratio_lambda_bisim_to_prediction": 0.7242785810825265,
+        "vc_loss": 0.4208642244338989,
+        "ratio_vc_to_prediction": 2.1350693454629215
+      },
+      {
+        "step": 150,
+        "prediction_loss": 0.1742919683456421,
+        "bisim_loss": 11.698589324951172,
+        "lambda_bisim_loss": 0.18717743456363678,
+        "ratio_lambda_bisim_to_prediction": 1.0739303499771213,
+        "vc_loss": 0.3729095458984375,
+        "ratio_vc_to_prediction": 2.13956815932512
+      },
+      {
+        "step": 200,
+        "prediction_loss": 0.2208387553691864,
+        "bisim_loss": 11.098284721374512,
+        "lambda_bisim_loss": 0.177572563290596,
+        "ratio_lambda_bisim_to_prediction": 0.8040824310648722,
+        "vc_loss": 0.3072951138019562,
+        "ratio_vc_to_prediction": 1.3914908788914186
+      }
+    ],
+    "lambda_calibration": {
+      "rule": "lambda = prediction_loss / L_bisim on the first batch (ids of training step 1, peeked) before any update, in-batch pairing (memory empty), rounded to 2 significant digits ('auto'); a numeric config lambda is used as given",
+      "configured": "auto",
+      "prediction_loss_step0": 0.386036217212677,
+      "bisim_loss_step0": 24.853357315063477,
+      "raw_ratio": 0.01553255812962954,
+      "lambda": 0.016,
+      "ratio_lambda_bisim_to_prediction_step0": 1.0300943261547355,
+      "z_dist_step0": 3.007711172103882,
+      "transition_step0": 1.2085384130477905,
+      "vc_var_step0": 0.25676828622817993,
+      "vc_cov_step0": 0.1861296445131302,
+      "ratio_vc_to_prediction_step0": 1.1472962797066923
+    },
+    "bisim_proj_sha256": "92ec77b1ef7b8cbd65252a9ed54d06646043a7814fa8677627f8693300c78966"
+  }
+}

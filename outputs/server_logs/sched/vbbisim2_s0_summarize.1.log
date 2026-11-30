@@ -1,0 +1,18 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Visual challenge suite v1 completed.
+PushT: mean final overlap (%); Wall: mean h1/3/5/9 position error (lower is better).
+pusht clean: bisim=73.128, bisim_norho=72.776, baseline=78.082
+pusht static_t: bisim=46.277, bisim_norho=52.152, baseline=66.635
+pusht moving_t: bisim=40.287, bisim_norho=45.497, baseline=69.028
+pusht clutter: bisim=18.619, bisim_norho=17.480, baseline=20.120
+pusht texture: bisim=24.626, bisim_norho=28.673, baseline=54.749
+pusht blur: bisim=28.094, bisim_norho=25.666, baseline=74.720
+pusht composed: bisim=22.904, bisim_norho=19.363, baseline=51.566
+pusht random_t: bisim=39.540, bisim_norho=42.014, baseline=46.209

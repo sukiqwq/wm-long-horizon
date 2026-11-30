@@ -1,0 +1,265 @@
+{
+  "pusht": {
+    "clean": {
+      "predft": {
+        "mean_overlap": 74.71672621135082,
+        "pose_success": 4,
+        "held_success": 4,
+        "coverage95": 1,
+        "mean_gain_pp": -3.3656696609016366,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.0
+      },
+      "joint": {
+        "mean_overlap": 71.33469559929513,
+        "pose_success": 4,
+        "held_success": 4,
+        "coverage95": 0,
+        "mean_gain_pp": -6.747700272957334,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.0
+      },
+      "baseline": {
+        "mean_overlap": 78.08239587225245,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0,
+        "from_reference": "outputs/visual_bench_random_s1"
+      }
+    },
+    "static_t": {
+      "predft": {
+        "mean_overlap": 50.27929829902232,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": -16.355635670390942,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.2216127231269003
+      },
+      "joint": {
+        "mean_overlap": 49.63851995354684,
+        "pose_success": 2,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": -16.99641401586643,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.2189667187681865
+      },
+      "baseline": {
+        "mean_overlap": 66.63493396941327,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.2515889315108564,
+        "from_reference": "outputs/visual_bench_random_s1"
+      }
+    },
+    "moving_t": {
+      "predft": {
+        "mean_overlap": 44.10565833804349,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": -24.921934522510256,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.20173188459186764
+      },
+      "joint": {
+        "mean_overlap": 46.72828013882127,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": -22.29931272173248,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.19853793839435607
+      },
+      "baseline": {
+        "mean_overlap": 69.02759286055375,
+        "pose_success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.20554228156158494,
+        "from_reference": "outputs/visual_bench_random_s1"
+      }
+    },
+    "clutter": {
+      "predft": {
+        "mean_overlap": 20.01725614506812,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": -0.10260247037653751,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.0
+      },
+      "joint": {
+        "mean_overlap": 32.048821981506386,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 11.928963366061728,
+        "improved_tasks": 5,
+        "mean_realized_occlusion": 0.0
+      },
+      "baseline": {
+        "mean_overlap": 20.119858615444656,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0,
+        "from_reference": "outputs/visual_bench_random_s1"
+      }
+    },
+    "texture": {
+      "predft": {
+        "mean_overlap": 21.82153638955954,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -32.92731180873459,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.0
+      },
+      "joint": {
+        "mean_overlap": 24.604243279239217,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -30.144604919054917,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.0
+      },
+      "baseline": {
+        "mean_overlap": 54.748848198294134,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0,
+        "from_reference": "outputs/visual_bench_random_s1"
+      }
+    },
+    "blur": {
+      "predft": {
+        "mean_overlap": 40.35396115768562,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -34.365949180108316,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "joint": {
+        "mean_overlap": 40.56351473428352,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -34.156395603510425,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "baseline": {
+        "mean_overlap": 74.71991033779393,
+        "pose_success": 4,
+        "held_success": 4,
+        "coverage95": 1,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0,
+        "from_reference": "outputs/visual_bench_random_s1"
+      }
+    },
+    "composed": {
+      "predft": {
+        "mean_overlap": 20.685325790457828,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -30.881118326829238,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.329786769587976
+      },
+      "joint": {
+        "mean_overlap": 21.943586303113804,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -29.62285781417327,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.33440629049656523
+      },
+      "baseline": {
+        "mean_overlap": 51.56644411728706,
+        "pose_success": 1,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.24804608355329807,
+        "from_reference": "outputs/visual_bench_random_s1"
+      }
+    },
+    "random_t": {
+      "predft": {
+        "mean_overlap": 43.51522392984927,
+        "pose_success": 2,
+        "held_success": 2,
+        "coverage95": 0,
+        "mean_gain_pp": -2.6938441564500137,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.05387438712266356
+      },
+      "joint": {
+        "mean_overlap": 47.756597082052785,
+        "pose_success": 2,
+        "held_success": 2,
+        "coverage95": 0,
+        "mean_gain_pp": 1.5475289957535037,
+        "improved_tasks": 3,
+        "mean_realized_occlusion": 0.049861240282148916
+      },
+      "baseline": {
+        "mean_overlap": 46.20906808629928,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.05443282875330305,
+        "from_reference": "outputs/visual_bench_random_s1"
+      }
+    }
+  },
+  "baseline_reference": {
+    "path": "outputs/visual_bench_random_s1",
+    "baseline_controls": 48,
+    "tasks_identical": false,
+    "tasks_equivalent": {
+      "exact": false,
+      "definition_fields_exact": true,
+      "derived_fields_atol": 1e-06,
+      "tolerated_tasks": [
+        {
+          "id": 14800008,
+          "keys": [
+            "initial_metrics",
+            "physical"
+          ]
+        }
+      ]
+    },
+    "layouts_identical": true,
+    "summarize_script": "scripts/visual_bench_summarize_predft.py"
+  }
+}

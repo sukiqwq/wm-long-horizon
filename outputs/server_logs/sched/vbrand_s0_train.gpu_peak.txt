@@ -1,0 +1,1 @@
+gpu=0 peak_mib=32101 n_samples=9 rc=0

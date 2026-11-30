@@ -1,0 +1,12 @@
+{
+  "completed_controls": 54,
+  "fresh_tasks": 6,
+  "code_input_checkpoint_hashes_verified": true,
+  "paired_physics_render_invariance": true,
+  "equal_trainable_parameters": 12288,
+  "identical_training_batches": true,
+  "frozen_predictor_unchanged": true,
+  "frozen_reference_and_nontrainable_weights_unchanged": true,
+  "frame_archives_checked": 54,
+  "training_seed_count": 1
+}

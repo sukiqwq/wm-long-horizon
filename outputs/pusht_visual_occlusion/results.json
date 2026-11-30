@@ -1,0 +1,245 @@
+{
+  "groups": {
+    "clean": {
+      "baseline": {
+        "overlap": 0.7637257395864774,
+        "success": 5,
+        "held_success": 5,
+        "coverage95": 1,
+        "mean_realized_occlusion": 0.0
+      },
+      "head": {
+        "overlap": 0.7905445505494829,
+        "success": 5,
+        "held_success": 5,
+        "coverage95": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "lora": {
+        "overlap": 0.7779727632031955,
+        "success": 5,
+        "held_success": 5,
+        "coverage95": 1,
+        "mean_realized_occlusion": 0.0
+      }
+    },
+    "mild": {
+      "baseline": {
+        "overlap": 0.6955086045161515,
+        "success": 4,
+        "held_success": 4,
+        "coverage95": 0,
+        "mean_realized_occlusion": 0.08416825981196646
+      },
+      "head": {
+        "overlap": 0.7540973710524946,
+        "success": 6,
+        "held_success": 6,
+        "coverage95": 0,
+        "mean_realized_occlusion": 0.09189926692764346
+      },
+      "lora": {
+        "overlap": 0.7263894531333763,
+        "success": 6,
+        "held_success": 6,
+        "coverage95": 0,
+        "mean_realized_occlusion": 0.09936285588321465
+      }
+    },
+    "strong": {
+      "baseline": {
+        "overlap": 0.5092456481370564,
+        "success": 2,
+        "held_success": 2,
+        "coverage95": 0,
+        "mean_realized_occlusion": 0.19530603858393905
+      },
+      "head": {
+        "overlap": 0.6211278934860633,
+        "success": 4,
+        "held_success": 4,
+        "coverage95": 0,
+        "mean_realized_occlusion": 0.18998048389536748
+      },
+      "lora": {
+        "overlap": 0.5448356948364124,
+        "success": 2,
+        "held_success": 2,
+        "coverage95": 0,
+        "mean_realized_occlusion": 0.18464016746984876
+      }
+    }
+  },
+  "paired_vs_baseline": {
+    "clean": {
+      "head": {
+        "mean_gain_pp": 2.6818810963005455,
+        "per_task_gain_pp": {
+          "12800002": 1.3182890488370513,
+          "12800005": 27.402980529940475,
+          "12800016": -0.7522341378386921,
+          "12800032": -4.638819726900589,
+          "12800033": -4.606698140619503,
+          "12800092": -2.63223099561547
+        }
+      },
+      "lora": {
+        "mean_gain_pp": 1.4247023616718326,
+        "per_task_gain_pp": {
+          "12800002": -18.344126759147084,
+          "12800005": 37.230063606243576,
+          "12800016": -2.2768136072405354,
+          "12800032": -9.158633952922013,
+          "12800033": 1.794610451108225,
+          "12800092": -0.6968855680111741
+        }
+      }
+    },
+    "mild": {
+      "head": {
+        "mean_gain_pp": 5.8588766536343195,
+        "per_task_gain_pp": {
+          "12800002": 20.6829000825568,
+          "12800005": 11.519621310079131,
+          "12800016": 3.6351328616461176,
+          "12800032": -5.101045734656317,
+          "12800033": 5.2429734033968,
+          "12800092": -0.8263220012166173
+        }
+      },
+      "lora": {
+        "mean_gain_pp": 3.088084861722475,
+        "per_task_gain_pp": {
+          "12800002": 13.595782205122287,
+          "12800005": 40.05715552931627,
+          "12800016": -1.0733930250627854,
+          "12800032": -20.30838892348592,
+          "12800033": -10.00724137045028,
+          "12800092": -3.735405245104717
+        }
+      }
+    },
+    "strong": {
+      "head": {
+        "mean_gain_pp": 11.188224534900696,
+        "per_task_gain_pp": {
+          "12800002": -16.982449315333582,
+          "12800005": 48.51427847447447,
+          "12800016": 11.602682982700962,
+          "12800032": 13.249154863527252,
+          "12800033": 11.436105373025113,
+          "12800092": -0.6904251689900498
+        }
+      },
+      "lora": {
+        "mean_gain_pp": 3.5590046699356015,
+        "per_task_gain_pp": {
+          "12800002": -9.462443851585528,
+          "12800005": 10.296759917023868,
+          "12800016": -4.247355332664881,
+          "12800032": 16.89208223923126,
+          "12800033": 10.818123819001851,
+          "12800092": -2.9431387713929613
+        }
+      }
+    }
+  },
+  "promising_screen": {
+    "head": true,
+    "lora": true
+  },
+  "training": {
+    "head": {
+      "parameters": 12288,
+      "steps": 400,
+      "lr": 0.0003,
+      "initial": {
+        "clean": 1.3801741867436323e-13,
+        "mild": 0.24101871652528645,
+        "strong": 0.4507702883332968
+      },
+      "final": {
+        "clean": 0.01664572013542056,
+        "mild": 0.19073577355593443,
+        "strong": 0.3629779078066349
+      },
+      "trace": [
+        {
+          "step": 100,
+          "loss": 0.20166908204555511,
+          "seconds": 0.7497106371447444
+        },
+        {
+          "step": 200,
+          "loss": 0.22520528733730316,
+          "seconds": 1.3697728207334876
+        },
+        {
+          "step": 300,
+          "loss": 0.18859663605690002,
+          "seconds": 1.9719881070777774
+        },
+        {
+          "step": 400,
+          "loss": 0.08861758559942245,
+          "seconds": 2.600941315293312
+        }
+      ],
+      "batch_hash": "f980939918cd82cf7c448a22626aea4fb22f1dc3a1efb535161d644e07c94e1f",
+      "reference_unchanged": true,
+      "all_nontrainable_weights_unchanged": true,
+      "seconds": 2.7884038342162967,
+      "checkpoint_sha256": "1b32a1db17d3f8376d192a58e726c57fde84bb74c10917a81b4ef2ca271095d1"
+    },
+    "lora": {
+      "parameters": 12288,
+      "steps": 400,
+      "lr": 0.0003,
+      "initial": {
+        "clean": 1.3801741867436323e-13,
+        "mild": 0.24101871652528645,
+        "strong": 0.4507702883332968
+      },
+      "final": {
+        "clean": 0.015351372282020747,
+        "mild": 0.18231702232733368,
+        "strong": 0.3564082503318787
+      },
+      "trace": [
+        {
+          "step": 100,
+          "loss": 0.1902073472738266,
+          "seconds": 1.1851965207606554
+        },
+        {
+          "step": 200,
+          "loss": 0.21148203313350677,
+          "seconds": 2.3611983889713883
+        },
+        {
+          "step": 300,
+          "loss": 0.17951196432113647,
+          "seconds": 3.5227388963103294
+        },
+        {
+          "step": 400,
+          "loss": 0.08655714988708496,
+          "seconds": 4.7483096942305565
+        }
+      ],
+      "batch_hash": "f980939918cd82cf7c448a22626aea4fb22f1dc3a1efb535161d644e07c94e1f",
+      "reference_unchanged": true,
+      "all_nontrainable_weights_unchanged": true,
+      "seconds": 5.004109965637326,
+      "checkpoint_sha256": "94d860dd44e2433e90ac4b1b0a2fefd5738ff13008038f76ffc70027507ba6fc"
+    }
+  },
+  "limits": [
+    "Artificial opaque image-plane occluder; not a second physical T",
+    "Clean target image; noisy-goal setting not tested",
+    "Single adapter training seed and six tasks; repeated levels are paired observations",
+    "Nominal occlusion calibrated at initial state; realized fractions vary with motion and are logged",
+    "Parameter/update matching does not equalize FLOPs or model function classes",
+    "Frozen-feature recovery objective, not prior joint dynamics fine-tuning"
+  ]
+}

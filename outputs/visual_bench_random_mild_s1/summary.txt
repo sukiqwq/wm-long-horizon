@@ -1,0 +1,4 @@
+Visual challenge suite v1 completed.
+PushT: mean final overlap (%); Wall: mean h1/3/5/9 position error (lower is better).
+pusht clean: baseline=78.082, head=80.534, lora=77.911, e2pred=59.817, predft=85.425
+pusht random_t_mild: baseline=56.763, head=66.099, lora=55.905, e2pred=47.170, predft=57.968

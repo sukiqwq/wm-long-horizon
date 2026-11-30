@@ -1,0 +1,161 @@
+{
+ "training_seed": 0,
+ "precision": "fp32",
+ "controls": 6,
+ "mean_seconds_per_control": 39.034839498034366,
+ "tasks": {
+  "task_ids": [
+   14900005,
+   14900012,
+   14900026
+  ],
+  "task_seed": 14900000,
+  "reference": "outputs/visual_bench_random_smoke",
+  "predft_run": "outputs/visual_bench_predft_smoke",
+  "tasks_equivalent_to_reference": {
+   "exact": true,
+   "definition_fields_exact": true,
+   "derived_fields_atol": 1e-06,
+   "tolerated_tasks": []
+  },
+  "tasks_equivalent_to_predft_run": {
+   "exact": true,
+   "definition_fields_exact": true,
+   "derived_fields_atol": 1e-06,
+   "tolerated_tasks": []
+  },
+  "layouts_identical_to_reference": true,
+  "layouts_identical_to_predft_run": true,
+  "same_training_seed": true,
+  "train_conditions_identical": true,
+  "predft_run_hyper": {
+   "lr": 0.0003,
+   "steps": 200
+  },
+  "this_run_hyper": {
+   "lr": 3e-05,
+   "steps": 100
+  },
+  "same_batch_seed": true,
+  "reference_arms": [
+   "baseline",
+   "lora",
+   "e2pred"
+  ]
+ },
+ "training": {
+  "predft_lowlr": {
+   "trace": [
+    {
+     "step": 100,
+     "loss": 0.2233700007200241,
+     "prediction_loss": 0.2233700007200241,
+     "prediction_loss_frozen_same_batch": 0.23583382368087769,
+     "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+     "val_clean_prediction_loss": 0.048088438808918
+    }
+   ],
+   "steps": 100,
+   "parameters": {
+    "predictor": {
+     "lora": 68544,
+     "layernorm": 10504,
+     "trainable": 79048,
+     "total": 20191304
+    },
+    "encoder": 0,
+    "trainable_total": 79048
+   },
+   "batch_sha256": "f589f32e4ce2033c298c758865160dc25f5c96e1e238f376ef890cdf05fd5fcf",
+   "objective": {
+    "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)",
+    "rho": null,
+    "predictor_lora": {
+     "rank": 4,
+     "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+     "layernorm_affine_trainable": true
+    },
+    "encoder": "frozen official tail, features unchanged",
+    "optimizer": {
+     "name": "AdamW",
+     "lr": 3e-05,
+     "weight_decay": 0.01,
+     "batch": 8,
+     "steps": 100
+    },
+    "predictor_dropout": "off (eval mode) during adaptation",
+    "context_frames": 3,
+    "stride": 5,
+    "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+    "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+    "clean_target_used_in_loss": false,
+    "sequences": 36,
+    "clean_validation_windows": 6
+   },
+   "checkpoint_sha256": "8b831f00e7762a86721b7cd9855ce2acf23a56f3e48e379b87aec4d64476f8e0"
+  },
+  "predft": {
+   "trace": [
+    {
+     "step": 100,
+     "loss": 0.19397993385791779,
+     "prediction_loss": 0.19397993385791779,
+     "prediction_loss_frozen_same_batch": 0.23583382368087769,
+     "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+     "val_clean_prediction_loss": 0.05805610120296478
+    },
+    {
+     "step": 200,
+     "loss": 0.19289804995059967,
+     "prediction_loss": 0.19289804995059967,
+     "prediction_loss_frozen_same_batch": 0.26928606629371643,
+     "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+     "val_clean_prediction_loss": 0.0606897696852684
+    }
+   ],
+   "steps": 200,
+   "parameters": {
+    "predictor": {
+     "lora": 68544,
+     "layernorm": 10504,
+     "trainable": 79048,
+     "total": 20191304
+    },
+    "encoder": 0,
+    "trainable_total": 79048
+   },
+   "batch_sha256": "3616d6f963b728ec4e5e26ccd29bfc9b9ad113be09cc4e8e790a8ccab909db33",
+   "checkpoint_sha256": "cff16fd99fc055c0ab093f243ad8dc6754f6aecda20d64ef417687fc4c1caf22"
+  }
+ },
+ "grid": {
+  "clean": {
+   "baseline": 84.94993667536065,
+   "lora": 82.39832143772516,
+   "e2pred": 80.22211068088791,
+   "predft": 82.10854246626843,
+   "predft_lowlr": 90.37047343274357
+  },
+  "random_t": {
+   "baseline": 32.73822364983771,
+   "lora": 32.84315784516816,
+   "e2pred": 33.27821282464158,
+   "predft": 59.62704254851019,
+   "predft_lowlr": 30.6136719824845
+  }
+ },
+ "arms_this_run": [
+  "predft_lowlr"
+ ],
+ "reference_arms": [
+  "baseline",
+  "lora",
+  "e2pred"
+ ],
+ "train_conditions": [
+  "clean",
+  "static_t",
+  "random_t"
+ ],
+ "same_batch_stream_as_predft": false
+}

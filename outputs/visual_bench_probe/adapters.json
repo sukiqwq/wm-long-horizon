@@ -1,0 +1,67 @@
+{
+  "frozen": {
+    "kind": "baseline",
+    "training_seed": null,
+    "path": "outputs/pusht_official_checkpoint/tail.pt",
+    "sha256": "1e5f808f28835c17d30b75fad76c1a55683474af1b82b26e61980c4932c16ef4",
+    "retrained_here": false
+  },
+  "head_s0": {
+    "kind": "head",
+    "training_seed": "s0",
+    "path": "outputs/visual_bench_e2_s0/pusht/head/tail.pt",
+    "sha256": "f268e4dba3f92efe23383820671acd7009e18d640aafe0642d18d42196eec351",
+    "retrained_here": false,
+    "training_record_sha256": "f268e4dba3f92efe23383820671acd7009e18d640aafe0642d18d42196eec351",
+    "matches_training_record": true
+  },
+  "lora_s0": {
+    "kind": "lora",
+    "training_seed": "s0",
+    "path": "outputs/visual_bench_e2_s0/pusht/lora/tail.pt",
+    "sha256": "61c1c0d151ee10f7fd056ea8337b45a0f44b5b0624944378a8e955591b76ee89",
+    "retrained_here": false,
+    "training_record_sha256": "61c1c0d151ee10f7fd056ea8337b45a0f44b5b0624944378a8e955591b76ee89",
+    "matches_training_record": true
+  },
+  "e2pred_s0": {
+    "kind": "e2pred",
+    "training_seed": "s0",
+    "path": "outputs/visual_bench_e2_s0/pusht/e2pred/tail.pt",
+    "sha256": "603bbf4771110fd93a020c76f6bc808817dcc5ebe118615cbec5bc64abc0ca8a",
+    "retrained_here": false,
+    "training_record_sha256": "603bbf4771110fd93a020c76f6bc808817dcc5ebe118615cbec5bc64abc0ca8a",
+    "matches_training_record": true
+  },
+  "head_s1": {
+    "kind": "head",
+    "training_seed": "s1",
+    "path": "outputs/visual_bench_e2_s1/pusht/head/tail.pt",
+    "sha256": "0de792f023cdfccac392b6ab3972a7c98b3c2f610e5f3c59e5be24f121bad84d",
+    "retrained_here": false,
+    "training_record_sha256": "0de792f023cdfccac392b6ab3972a7c98b3c2f610e5f3c59e5be24f121bad84d",
+    "matches_training_record": true
+  },
+  "lora_s1": {
+    "kind": "lora",
+    "training_seed": "s1",
+    "path": "outputs/visual_bench_e2_s1/pusht/lora/tail.pt",
+    "sha256": "779102f80f657581eab779fb6cce0dbbe91b6e2f6e0f0e3769a06b1f707e2072",
+    "retrained_here": false,
+    "training_record_sha256": "779102f80f657581eab779fb6cce0dbbe91b6e2f6e0f0e3769a06b1f707e2072",
+    "matches_training_record": true
+  },
+  "e2pred_s1": {
+    "kind": "e2pred",
+    "training_seed": "s1",
+    "path": "outputs/visual_bench_e2_s1/pusht/e2pred/tail.pt",
+    "sha256": "bdbc9d5ace91509e3771c7eb91f0d8fcd729d6098f1e092cde06914e00cc20f8",
+    "retrained_here": false,
+    "training_record_sha256": "bdbc9d5ace91509e3771c7eb91f0d8fcd729d6098f1e092cde06914e00cc20f8",
+    "matches_training_record": true
+  },
+  "probe_a": {
+    "path": "outputs/probes/pusht_e0_n1600/probe.pt",
+    "sha256": "d4354645d350a78c0857c308d7adf2236f1adedbf4862dacdd77e86258b32fe8"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "pusht": {
+    "clean": {
+      "baseline": {
+        "mean_overlap": 84.94993667536065,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      },
+      "lora": {
+        "mean_overlap": 82.39832143772516,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": -2.551615237635493,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.0
+      },
+      "e2pred": {
+        "mean_overlap": 80.22211068088791,
+        "pose_success": 3,
+        "held_success": 3,
+        "coverage95": 0,
+        "mean_gain_pp": -4.727825994472738,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.0
+      }
+    },
+    "moving_t": {
+      "baseline": {
+        "mean_overlap": 47.242313149540955,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.20705366494093205
+      },
+      "lora": {
+        "mean_overlap": 36.52753094970361,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": -10.714782199837344,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.18858990082063545
+      },
+      "e2pred": {
+        "mean_overlap": 48.7003686381976,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 1.4580554886566521,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.21300728382183087
+      }
+    },
+    "random_t": {
+      "baseline": {
+        "mean_overlap": 32.73822364983771,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.0,
+        "improved_tasks": 0,
+        "mean_realized_occlusion": 0.09618502609338703
+      },
+      "lora": {
+        "mean_overlap": 32.84315784516816,
+        "pose_success": 1,
+        "held_success": 1,
+        "coverage95": 0,
+        "mean_gain_pp": 0.10493419533045174,
+        "improved_tasks": 1,
+        "mean_realized_occlusion": 0.09744348155830512
+      },
+      "e2pred": {
+        "mean_overlap": 33.27821282464158,
+        "pose_success": 0,
+        "held_success": 0,
+        "coverage95": 0,
+        "mean_gain_pp": 0.5399891748038771,
+        "improved_tasks": 2,
+        "mean_realized_occlusion": 0.09822861443963572
+      }
+    }
+  }
+}

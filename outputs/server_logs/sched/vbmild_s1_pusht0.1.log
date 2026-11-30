@@ -1,0 +1,50 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+CONTROL 0 1 /30 14800002 clean baseline 0.7993 True 34.9
+CONTROL 0 2 /30 14800002 clean head 0.8106 True 34.8
+CONTROL 0 3 /30 14800002 clean lora 0.8299 True 35.0
+CONTROL 0 4 /30 14800002 clean e2pred 0.4873 False 35.0
+CONTROL 0 5 /30 14800002 clean predft 0.8733 True 39.0
+CONTROL 0 6 /30 14800002 random_t_mild baseline 0.475 True 35.3
+CONTROL 0 7 /30 14800002 random_t_mild head 0.4981 True 35.3
+CONTROL 0 8 /30 14800002 random_t_mild lora 0.3731 False 35.3
+CONTROL 0 9 /30 14800002 random_t_mild e2pred 0.2631 False 35.3
+CONTROL 0 10 /30 14800002 random_t_mild predft 0.51 True 39.1
+CONTROL 0 11 /30 14800013 clean baseline 0.6399 False 35.2
+CONTROL 0 12 /30 14800013 clean head 0.8847 True 35.2
+CONTROL 0 13 /30 14800013 clean lora 0.793 True 35.2
+CONTROL 0 14 /30 14800013 clean e2pred 0.5492 False 35.2
+CONTROL 0 15 /30 14800013 clean predft 0.855 True 39.1
+CONTROL 0 16 /30 14800013 random_t_mild baseline 0.1784 False 35.3
+CONTROL 0 17 /30 14800013 random_t_mild head 0.3357 False 35.3
+CONTROL 0 18 /30 14800013 random_t_mild lora 0.2298 False 35.3
+CONTROL 0 19 /30 14800013 random_t_mild e2pred 0.3562 False 35.3
+CONTROL 0 20 /30 14800013 random_t_mild predft 0.2904 False 39.1
+CONTROL 0 21 /30 14800053 clean baseline 0.8737 True 35.2
+CONTROL 0 22 /30 14800053 clean head 0.8676 True 35.2
+CONTROL 0 23 /30 14800053 clean lora 0.8985 True 35.2
+CONTROL 0 24 /30 14800053 clean e2pred 0.7383 True 35.2
+CONTROL 0 25 /30 14800053 clean predft 0.903 True 39.1
+CONTROL 0 26 /30 14800053 random_t_mild baseline 0.8955 True 35.3
+CONTROL 0 27 /30 14800053 random_t_mild head 0.926 True 35.3
+CONTROL 0 28 /30 14800053 random_t_mild lora 0.7524 True 35.3
+CONTROL 0 29 /30 14800053 random_t_mild e2pred 0.7203 True 35.3
+CONTROL 0 30 /30 14800053 random_t_mild predft 0.8338 True 39.2
+gpu=5 peak_mib=1222 n_samples=37 rc=0

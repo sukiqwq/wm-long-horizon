@@ -10,7 +10,7 @@ Rules (user, 2026-11-17):
   * candidate GPUs: every GPU except index 2 (faulty VRAM); all must be the same model (checked at start, A6000).
   * a GPU is free when nvidia-smi reports < 1 GiB used and no process of another user on it, at TWO consecutive polls one minute
     apart (other users' processes are invisible inside their containers, so memory is the effective test).
-  * at most MAX_GPUS (2) GPUs occupied by our jobs at any time; training jobs first; eval / probe jobs prefer the GPU of the
+  * at most MAX_GPUS GPUs occupied (2 until 2026-11-23, then 4 by user request: GPUs 6/7 idle) by our jobs at any time; training jobs first; eval / probe jobs prefer the GPU of the
     training job they belong to (`affinity`) when the free memory there allows, otherwise they queue for a slot.
   * when no GPU is available, re-check (a "waiting" line is logged at most every 5 min); never touch a GPU someone else uses.
   * a failed job with `resume: true` is re-queued (the training resumes from its latest checkpoint, on any free GPU of the same
@@ -39,7 +39,7 @@ from typing import Dict, List, Optional
 REPO = Path(__file__).resolve().parents[2]
 STATE_DIR = REPO / "outputs" / "server_logs" / "sched"
 EXCLUDED_GPUS = {2}
-MAX_GPUS = 2
+MAX_GPUS = 4  # 2026-11-23 user: GPUs 6 and 7 are idle, use them too (was 2)
 FREE_MIB = 1024
 CONFIRM_POLLS = 2          # consecutive free polls (1 min apart) before a GPU is assignable
 POLL_S = 60

@@ -1,0 +1,11 @@
+environment,condition,arm,mean,gain_vs_baseline,improved,n,precision,training_seed
+pusht,clean,baseline,78.08239587225245,0.0,0,6,fp32,1
+pusht,clean,head,80.53363023744319,2.451234365190738,3,6,fp32,1
+pusht,clean,lora,77.91117800629836,-0.17121786595409225,3,6,fp32,1
+pusht,clean,e2pred,59.81717081044476,-18.2652250618077,1,6,fp32,1
+pusht,clean,predft,85.42475815752046,7.342362285267998,5,6,fp32,1
+pusht,random_t_mild,baseline,56.763361424261944,0.0,0,6,fp32,1
+pusht,random_t_mild,head,66.09865685447153,9.335295430209586,5,6,fp32,1
+pusht,random_t_mild,lora,55.90510624473914,-0.8582551795228017,3,6,fp32,1
+pusht,random_t_mild,e2pred,47.16983205431308,-9.593529369948856,2,6,fp32,1
+pusht,random_t_mild,predft,57.96769817381951,1.2043367495575705,3,6,fp32,1

@@ -1,0 +1,56 @@
+[
+ {
+  "id": "vbe2_s0_init",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench init --config configs/experiment/visual_bench_e2_s0.yaml",
+  "success_file": "outputs/visual_bench_e2_s0/protocol.json"
+ },
+ {
+  "id": "vbe2_s0_train",
+  "kind": "train",
+  "mem_gib": 8,
+  "resume": false,
+  "after": [
+   "vbe2_s0_init"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbe2_s0_train.gpu_peak.txt python -m rswm.visual_bench train --env pusht --config configs/experiment/visual_bench_e2_s0.yaml",
+  "success_file": "outputs/visual_bench_e2_s0/pusht/TRAIN_DONE"
+ },
+ {
+  "id": "vbe2_s0_pusht0",
+  "kind": "eval",
+  "mem_gib": 8,
+  "resume": false,
+  "after": [
+   "vbe2_s0_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbe2_s0_pusht0.gpu_peak.txt python -m rswm.visual_bench pusht --shard 0 --config configs/experiment/visual_bench_e2_s0.yaml",
+  "success_file": "outputs/visual_bench_e2_s0/pusht/DONE_0"
+ },
+ {
+  "id": "vbe2_s0_pusht1",
+  "kind": "eval",
+  "mem_gib": 8,
+  "resume": false,
+  "after": [
+   "vbe2_s0_train"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && scripts/server/gpu_peak.sh outputs/server_logs/sched/vbe2_s0_pusht1.gpu_peak.txt python -m rswm.visual_bench pusht --shard 1 --config configs/experiment/visual_bench_e2_s0.yaml",
+  "success_file": "outputs/visual_bench_e2_s0/pusht/DONE_1"
+ },
+ {
+  "id": "vbe2_s0_summarize",
+  "kind": "other",
+  "cpu": true,
+  "resume": false,
+  "after": [
+   "vbe2_s0_pusht0",
+   "vbe2_s0_pusht1"
+  ],
+  "cmd": "source scripts/mujoco_env.sh && export PYTHONPATH=third_party/dino_wm:. RSWM_PLAN_FP32=1 WANDB_MODE=offline && python -m rswm.visual_bench summarize --config configs/experiment/visual_bench_e2_s0.yaml",
+  "success_file": "outputs/visual_bench_e2_s0/DONE"
+ }
+]

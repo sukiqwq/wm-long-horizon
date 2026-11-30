@@ -1,0 +1,226 @@
+{
+ "training_seed": 0,
+ "precision": "fp32",
+ "controls": 12,
+ "mean_seconds_per_control": {
+  "predft": 38.90685263555497,
+  "joint": 38.992610041517764
+ },
+ "tasks": {
+  "task_ids": [
+   14900005,
+   14900012,
+   14900026
+  ],
+  "task_seed": 14900000,
+  "reference": "outputs/visual_bench_random_smoke",
+  "reference_training_seed": 0,
+  "tasks_identical_to_reference": true,
+  "layouts_identical_to_reference": true,
+  "train_conditions_identical_to_reference": true,
+  "same_training_seed_as_reference": true,
+  "reference_arms": [
+   "baseline",
+   "lora",
+   "e2pred"
+  ]
+ },
+ "training": {
+  "predft": {
+   "trace": [
+    {
+     "step": 100,
+     "loss": 0.19397993385791779,
+     "prediction_loss": 0.19397993385791779,
+     "prediction_loss_frozen_same_batch": 0.23583382368087769,
+     "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+     "val_clean_prediction_loss": 0.05805610120296478
+    },
+    {
+     "step": 200,
+     "loss": 0.19289804995059967,
+     "prediction_loss": 0.19289804995059967,
+     "prediction_loss_frozen_same_batch": 0.26928606629371643,
+     "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+     "val_clean_prediction_loss": 0.0606897696852684
+    }
+   ],
+   "steps": 200,
+   "parameters": {
+    "predictor": {
+     "lora": 68544,
+     "layernorm": 10504,
+     "trainable": 79048,
+     "total": 20191304
+    },
+    "encoder": 0,
+    "trainable_total": 79048
+   },
+   "batch_sha256": "3616d6f963b728ec4e5e26ccd29bfc9b9ad113be09cc4e8e790a8ccab909db33",
+   "objective": {
+    "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = frozen next-frame features)",
+    "rho": null,
+    "predictor_lora": {
+     "rank": 4,
+     "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+     "layernorm_affine_trainable": true
+    },
+    "encoder": "frozen official tail, features unchanged",
+    "optimizer": {
+     "name": "AdamW",
+     "lr": 0.0003,
+     "weight_decay": 0.01,
+     "batch": 8,
+     "steps": 200
+    },
+    "predictor_dropout": "off (eval mode) during adaptation",
+    "context_frames": 3,
+    "stride": 5,
+    "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+    "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+    "clean_target_used_in_loss": false,
+    "sequences": 36,
+    "clean_validation_windows": 6
+   },
+   "checkpoint_sha256": "cff16fd99fc055c0ab093f243ad8dc6754f6aecda20d64ef417687fc4c1caf22",
+   "validation_clean_target_mse_initial_mean": 0.21179620012275022,
+   "validation_clean_target_mse_final_mean": 0.21179620012275022
+  },
+  "joint": {
+   "trace": [
+    {
+     "step": 100,
+     "loss": 0.19776245951652527,
+     "prediction_loss": 0.19682744145393372,
+     "prediction_loss_frozen_same_batch": 0.23583382368087769,
+     "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+     "val_clean_prediction_loss": 0.06875273585319519,
+     "val_clean_prediction_loss_frozen_predictor_adapted_features": 0.0911247730255127,
+     "val_clean_prediction_loss_adapted_predictor_frozen_features": 0.07680258899927139,
+     "residual_penalty": 0.0009350234759040177,
+     "relative_residual": 0.09669660776853561,
+     "validation_clean_target_mse": {
+      "clean_mild": 0.055198020612200104,
+      "static_t_mild": 0.20365735391775766,
+      "random_t_mild": 0.40311795721451443,
+      "clean_strong": 0.05519801191985607,
+      "static_t_strong": 0.3244266336162885,
+      "random_t_strong": 0.521489883462588
+     },
+     "validation_clean_target_mse_mean": 0.26051464345720077
+    },
+    {
+     "step": 200,
+     "loss": 0.19575071334838867,
+     "prediction_loss": 0.19491207599639893,
+     "prediction_loss_frozen_same_batch": 0.26928606629371643,
+     "val_clean_prediction_loss_frozen_predictor_frozen_features": 0.04787130281329155,
+     "val_clean_prediction_loss": 0.0676313117146492,
+     "val_clean_prediction_loss_frozen_predictor_adapted_features": 0.08219461888074875,
+     "val_clean_prediction_loss_adapted_predictor_frozen_features": 0.07992865890264511,
+     "residual_penalty": 0.0008386364206671715,
+     "relative_residual": 0.09157709777355194,
+     "validation_clean_target_mse": {
+      "clean_mild": 0.048923734575510025,
+      "static_t_mild": 0.19379707425832748,
+      "random_t_mild": 0.4031079635024071,
+      "clean_strong": 0.04892373395462831,
+      "static_t_strong": 0.3102715127170086,
+      "random_t_strong": 0.5173648148775101
+     },
+     "validation_clean_target_mse_mean": 0.25373147231423193
+    }
+   ],
+   "steps": 200,
+   "parameters": {
+    "predictor": {
+     "lora": 68544,
+     "layernorm": 10504,
+     "trainable": 79048,
+     "total": 20191304
+    },
+    "encoder": 12288,
+    "trainable_total": 91336
+   },
+   "batch_sha256": "3616d6f963b728ec4e5e26ccd29bfc9b9ad113be09cc4e8e790a8ccab909db33",
+   "objective": {
+    "loss": "rswm.pilot.prediction_loss (teacher-forced, targets = adapted next-frame features, detached) + rho * ||z - z_frozen||^2 / ||z_frozen||^2",
+    "rho": 0.1,
+    "predictor_lora": {
+     "rank": 4,
+     "where": "Q and V of to_qkv in every attention block of Dynamics.f",
+     "layernorm_affine_trainable": true
+    },
+    "encoder": "DualDinoLoRA rank 4 blend 0.1 (as e2pred)",
+    "optimizer": {
+     "name": "AdamW",
+     "lr": 0.0003,
+     "weight_decay": 0.01,
+     "batch": 8,
+     "steps": 200
+    },
+    "predictor_dropout": "off (eval mode) during adaptation",
+    "context_frames": 3,
+    "stride": 5,
+    "window_rule": "frames [s, s+5, s+10, s+15], s = min(anchor, T-16); anchor = single-frame example frame",
+    "corruption": "all frames of a window share the single-frame example layout and severity; conditions = train_conditions",
+    "clean_target_used_in_loss": false,
+    "sequences": 36,
+    "clean_validation_windows": 6
+   },
+   "checkpoint_sha256": "e1f3156d1a769cbeaed3876f8f30aabfbac72d6c95b44cb7e7f81d745800b27a",
+   "validation_clean_target_mse_initial_mean": 0.21179620012275022,
+   "validation_clean_target_mse_final_mean": 0.25373147231423193,
+   "collapse_check": {
+    "threshold": 0.5,
+    "flag_red": false,
+    "flagged_conditions": [],
+    "trajectories": [
+     0,
+     1,
+     2
+    ],
+    "mean_ratio": {
+     "clean": 0.9522377053896586,
+     "static_t": 0.9519921938578287,
+     "random_t": 0.9396511117617289
+    },
+    "min_ratio": {
+     "clean": 0.9438665509223938,
+     "static_t": 0.9438490867614746,
+     "random_t": 0.9369140267372131
+    }
+   }
+  }
+ },
+ "grid": {
+  "clean": {
+   "baseline": 84.94993667536065,
+   "lora": 82.39832143772516,
+   "e2pred": 80.22211068088791,
+   "predft": 82.10854246626843,
+   "joint": 75.67076478269735
+  },
+  "random_t": {
+   "baseline": 32.73822364983771,
+   "lora": 32.84315784516816,
+   "e2pred": 33.27821282464158,
+   "predft": 59.62704254851019,
+   "joint": 38.76617805938664
+  }
+ },
+ "arms_this_run": [
+  "predft",
+  "joint"
+ ],
+ "reference_arms": [
+  "baseline",
+  "lora",
+  "e2pred"
+ ],
+ "train_conditions": [
+  "clean",
+  "static_t",
+  "random_t"
+ ]
+}

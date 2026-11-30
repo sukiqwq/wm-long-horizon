@@ -1,0 +1,10 @@
+{
+  "controls_checked": 54,
+  "unique_tasks": 6,
+  "initial_physics_and_goal_match": true,
+  "final_pose_success_recomputed": true,
+  "summaries_recomputed": true,
+  "training_batches_parameter_counts_checkpoint_hashes_verified": true,
+  "saved_frame_arrays_verified": true,
+  "locked_experiment_code_hashes_verified": true
+}

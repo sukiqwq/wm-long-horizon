@@ -1,0 +1,9 @@
+Visual challenge suite v1 completed.
+PushT: mean final overlap (%); Wall: mean h1/3/5/9 position error (lower is better).
+pusht clean: baseline=78.082, head=84.541, lora=79.283, e2pred=71.329
+pusht static_t: baseline=66.635, head=76.225, lora=78.458, e2pred=61.497
+pusht moving_t: baseline=69.028, head=66.337, lora=58.399, e2pred=58.684
+pusht clutter: baseline=20.120, head=18.436, lora=18.129, e2pred=36.994
+pusht texture: baseline=54.749, head=73.511, lora=61.634, e2pred=45.190
+pusht blur: baseline=74.720, head=74.589, lora=75.239, e2pred=56.713
+pusht composed: baseline=51.566, head=62.730, lora=51.495, e2pred=40.364

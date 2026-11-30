@@ -1,0 +1,7 @@
+{
+  "count": 18,
+  "frozen_predictor_unchanged": true,
+  "precision": "fp32",
+  "seconds": 1428.2901912406087,
+  "peak_reserved_bytes": 595591168
+}

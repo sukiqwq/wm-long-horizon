@@ -1,0 +1,114 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+CONTROL 0 1 /96 14800002 clean baseline 0.7993 True 88.4
+CONTROL 0 2 /96 14800002 clean head 0.8237 True 119.7
+CONTROL 0 3 /96 14800002 clean lora 0.8324 True 118.8
+CONTROL 0 4 /96 14800002 clean e2pred 0.8052 True 117.3
+CONTROL 0 5 /96 14800002 static_t baseline 0.7127 True 117.4
+CONTROL 0 6 /96 14800002 static_t head 0.8239 True 117.8
+CONTROL 0 7 /96 14800002 static_t lora 0.6042 True 116.7
+CONTROL 0 8 /96 14800002 static_t e2pred 0.5812 True 118.1
+CONTROL 0 9 /96 14800002 moving_t baseline 0.8468 True 117.7
+CONTROL 0 10 /96 14800002 moving_t head 0.3283 False 117.6
+CONTROL 0 11 /96 14800002 moving_t lora 0.7715 True 118.1
+CONTROL 0 12 /96 14800002 moving_t e2pred 0.5454 False 118.2
+CONTROL 0 13 /96 14800002 clutter baseline 0.3357 False 117.7
+CONTROL 0 14 /96 14800002 clutter head 0.347 False 117.9
+CONTROL 0 15 /96 14800002 clutter lora 0.0 False 116.2
+CONTROL 0 16 /96 14800002 clutter e2pred 0.0422 False 118.1
+CONTROL 0 17 /96 14800002 texture baseline 0.5714 False 117.9
+CONTROL 0 18 /96 14800002 texture head 0.8505 True 117.9
+CONTROL 0 19 /96 14800002 texture lora 0.7469 False 117.8
+CONTROL 0 20 /96 14800002 texture e2pred 0.6666 False 117.8
+CONTROL 0 21 /96 14800002 blur baseline 0.8194 True 117.7
+CONTROL 0 22 /96 14800002 blur head 0.8974 True 117.6
+CONTROL 0 23 /96 14800002 blur lora 0.9023 True 116.0
+CONTROL 0 24 /96 14800002 blur e2pred 0.6128 False 117.9
+CONTROL 0 25 /96 14800002 composed baseline 0.6828 True 118.1
+CONTROL 0 26 /96 14800002 composed head 0.5246 False 117.9
+CONTROL 0 27 /96 14800002 composed lora 0.4939 False 117.8
+CONTROL 0 28 /96 14800002 composed e2pred 0.3311 False 118.0
+CONTROL 0 29 /96 14800002 random_t baseline 0.223 False 117.5
+CONTROL 0 30 /96 14800002 random_t head 0.1796 False 116.3
+CONTROL 0 31 /96 14800002 random_t lora 0.137 False 117.9
+CONTROL 0 32 /96 14800002 random_t e2pred 0.1984 False 118.0
+CONTROL 0 33 /96 14800013 clean baseline 0.6399 False 117.8
+CONTROL 0 34 /96 14800013 clean head 0.8731 True 117.6
+CONTROL 0 35 /96 14800013 clean lora 0.8835 True 118.0
+CONTROL 0 36 /96 14800013 clean e2pred 0.6731 False 118.0
+CONTROL 0 37 /96 14800013 static_t baseline 0.7579 True 118.0
+CONTROL 0 38 /96 14800013 static_t head 0.7266 True 114.8
+CONTROL 0 39 /96 14800013 static_t lora 0.8966 True 118.2
+CONTROL 0 40 /96 14800013 static_t e2pred 0.4862 False 118.1
+CONTROL 0 41 /96 14800013 moving_t baseline 0.7076 True 117.9
+CONTROL 0 42 /96 14800013 moving_t head 0.8038 True 118.2
+CONTROL 0 43 /96 14800013 moving_t lora 0.6091 False 118.0
+CONTROL 0 44 /96 14800013 moving_t e2pred 0.5034 False 117.8
+CONTROL 0 45 /96 14800013 clutter baseline 0.0 False 118.0
+CONTROL 0 46 /96 14800013 clutter head 0.0 False 116.5
+CONTROL 0 47 /96 14800013 clutter lora 0.0 False 118.0
+CONTROL 0 48 /96 14800013 clutter e2pred 0.1437 False 117.9
+CONTROL 0 49 /96 14800013 texture baseline 0.5421 False 117.6
+CONTROL 0 50 /96 14800013 texture head 0.6355 True 117.8
+CONTROL 0 51 /96 14800013 texture lora 0.724 True 117.8
+CONTROL 0 52 /96 14800013 texture e2pred 0.6325 False 118.0
+CONTROL 0 53 /96 14800013 blur baseline 0.7123 False 116.3
+CONTROL 0 54 /96 14800013 blur head 0.6591 False 117.8
+CONTROL 0 55 /96 14800013 blur lora 0.7496 True 117.8
+CONTROL 0 56 /96 14800013 blur e2pred 0.4409 False 118.1
+CONTROL 0 57 /96 14800013 composed baseline 0.5362 False 117.8
+CONTROL 0 58 /96 14800013 composed head 0.5667 True 118.0
+CONTROL 0 59 /96 14800013 composed lora 0.6504 False 118.2
+CONTROL 0 60 /96 14800013 composed e2pred 0.8406 False 118.1
+CONTROL 0 61 /96 14800013 random_t baseline 0.0 False 116.7
+CONTROL 0 62 /96 14800013 random_t head 0.234 False 118.1
+CONTROL 0 63 /96 14800013 random_t lora 0.1553 False 118.0
+CONTROL 0 64 /96 14800013 random_t e2pred 0.3274 False 118.4
+CONTROL 0 65 /96 14800053 clean baseline 0.8737 True 119.4
+CONTROL 0 66 /96 14800053 clean head 0.8767 True 119.7
+CONTROL 0 67 /96 14800053 clean lora 0.8984 True 119.9
+CONTROL 0 68 /96 14800053 clean e2pred 0.7121 True 119.3
+CONTROL 0 69 /96 14800053 static_t baseline 0.7012 True 118.1
+CONTROL 0 70 /96 14800053 static_t head 0.6931 True 119.4
+CONTROL 0 71 /96 14800053 static_t lora 0.7198 True 119.7
+CONTROL 0 72 /96 14800053 static_t e2pred 0.7403 True 119.6
+CONTROL 0 73 /96 14800053 moving_t baseline 0.621 True 119.7
+CONTROL 0 74 /96 14800053 moving_t head 0.6785 True 119.6
+CONTROL 0 75 /96 14800053 moving_t lora 0.6436 True 119.3
+CONTROL 0 76 /96 14800053 moving_t e2pred 0.6343 True 117.5
+CONTROL 0 77 /96 14800053 clutter baseline 0.4549 False 119.5
+CONTROL 0 78 /96 14800053 clutter head 0.4762 False 119.7
+CONTROL 0 79 /96 14800053 clutter lora 0.3128 False 119.7
+CONTROL 0 80 /96 14800053 clutter e2pred 0.4804 False 119.4
+CONTROL 0 81 /96 14800053 texture baseline 0.4573 False 119.4
+CONTROL 0 82 /96 14800053 texture head 0.878 True 119.5
+CONTROL 0 83 /96 14800053 texture lora 0.452 False 118.8
+CONTROL 0 84 /96 14800053 texture e2pred 0.2842 False 116.6
+CONTROL 0 85 /96 14800053 blur baseline 0.7751 True 119.1
+CONTROL 0 86 /96 14800053 blur head 0.8258 True 118.8
+CONTROL 0 87 /96 14800053 blur lora 0.665 True 119.1
+CONTROL 0 88 /96 14800053 blur e2pred 0.5821 False 119.1
+CONTROL 0 89 /96 14800053 composed baseline 0.6706 False 119.1
+CONTROL 0 90 /96 14800053 composed head 0.6601 True 119.4
+CONTROL 0 91 /96 14800053 composed lora 0.8599 False 119.2
+CONTROL 0 92 /96 14800053 composed e2pred 0.3928 False 117.5
+CONTROL 0 93 /96 14800053 random_t baseline 0.7471 True 119.4
+CONTROL 0 94 /96 14800053 random_t head 0.7666 True 119.3
+CONTROL 0 95 /96 14800053 random_t lora 0.6432 True 119.5
+CONTROL 0 96 /96 14800053 random_t e2pred 0.3532 False 119.0
+gpu=0 peak_mib=30678 n_samples=378 rc=0

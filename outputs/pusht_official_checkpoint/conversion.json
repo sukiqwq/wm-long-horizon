@@ -1,0 +1,54 @@
+{
+  "source_checkpoint": "data/checkpoints/dino_wm/outputs/pusht/checkpoints/model_latest.pth",
+  "source_sha256": "e909f0cec958fc0b49a79f2e85730ae6b5f83dee61a224705f91883eb3bb74c5",
+  "payload_epoch": 2,
+  "payload_optimizer_steps": [
+    123858
+  ],
+  "strict_load": true,
+  "n_trajectories": 20,
+  "trajectory_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "frames": [
+    10,
+    15,
+    20,
+    25
+  ],
+  "max_abs_diff_one_step_prediction": 0.0,
+  "max_abs_diff_packed_input": 0.0,
+  "max_abs_diff_encoder_split_vs_upstream": 0.0,
+  "predictor_output_scale": 1.896148443222046,
+  "files": {
+    "tail.pt": {
+      "sha256": "1e5f808f28835c17d30b75fad76c1a55683474af1b82b26e61980c4932c16ef4",
+      "teammate_reported": "1e5f808f...c16ef4",
+      "matches_reported_prefix_suffix": true
+    },
+    "dynamics.pt": {
+      "sha256": "e329afe635705be4f8858557d49607d0995ba72c182dca6b340fdb525d0a5213",
+      "teammate_reported": "e329afe6...c5a5213",
+      "matches_reported_prefix_suffix": false
+    }
+  }
+}

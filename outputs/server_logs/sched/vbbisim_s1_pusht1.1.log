@@ -1,0 +1,70 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+CONTROL 1 1 /48 14800008 clean bisim 0.0 False 38.4
+CONTROL 1 2 /48 14800008 clean bisim_norho 0.0 False 38.5
+CONTROL 1 3 /48 14800008 static_t bisim 0.3856 False 38.9
+CONTROL 1 4 /48 14800008 static_t bisim_norho 0.3856 False 38.9
+CONTROL 1 5 /48 14800008 moving_t bisim 0.0 False 39.0
+CONTROL 1 6 /48 14800008 moving_t bisim_norho 0.0 False 38.9
+CONTROL 1 7 /48 14800008 clutter bisim 0.0 False 38.9
+CONTROL 1 8 /48 14800008 clutter bisim_norho 0.0 False 38.9
+CONTROL 1 9 /48 14800008 texture bisim 0.4001 False 38.9
+CONTROL 1 10 /48 14800008 texture bisim_norho 0.4001 False 38.8
+CONTROL 1 11 /48 14800008 blur bisim 0.4001 False 39.2
+CONTROL 1 12 /48 14800008 blur bisim_norho 0.4001 False 38.9
+CONTROL 1 13 /48 14800008 composed bisim 0.4001 False 39.1
+CONTROL 1 14 /48 14800008 composed bisim_norho 0.4001 False 39.0
+CONTROL 1 15 /48 14800008 random_t bisim 0.481 False 39.1
+CONTROL 1 16 /48 14800008 random_t bisim_norho 0.481 False 39.0
+CONTROL 1 17 /48 14800005 clean bisim 0.0 False 39.0
+CONTROL 1 18 /48 14800005 clean bisim_norho 0.0 False 38.9
+CONTROL 1 19 /48 14800005 static_t bisim 0.2449 False 39.1
+CONTROL 1 20 /48 14800005 static_t bisim_norho 0.2449 False 39.0
+CONTROL 1 21 /48 14800005 moving_t bisim 0.0 False 39.1
+CONTROL 1 22 /48 14800005 moving_t bisim_norho 0.0 False 39.0
+CONTROL 1 23 /48 14800005 clutter bisim 0.1748 False 39.0
+CONTROL 1 24 /48 14800005 clutter bisim_norho 0.1748 False 38.9
+CONTROL 1 25 /48 14800005 texture bisim 0.1748 False 39.0
+CONTROL 1 26 /48 14800005 texture bisim_norho 0.1748 False 38.9
+CONTROL 1 27 /48 14800005 blur bisim 0.3663 False 39.0
+CONTROL 1 28 /48 14800005 blur bisim_norho 0.3663 False 38.9
+CONTROL 1 29 /48 14800005 composed bisim 0.1748 False 39.1
+CONTROL 1 30 /48 14800005 composed bisim_norho 0.1748 False 39.0
+CONTROL 1 31 /48 14800005 random_t bisim 0.0 False 39.1
+CONTROL 1 32 /48 14800005 random_t bisim_norho 0.0 False 39.0
+CONTROL 1 33 /48 14800026 clean bisim 0.0 False 39.0
+CONTROL 1 34 /48 14800026 clean bisim_norho 0.0 False 38.9
+CONTROL 1 35 /48 14800026 static_t bisim 0.0 False 39.0
+CONTROL 1 36 /48 14800026 static_t bisim_norho 0.0 False 39.0
+CONTROL 1 37 /48 14800026 moving_t bisim 0.0 False 39.1
+CONTROL 1 38 /48 14800026 moving_t bisim_norho 0.0 False 39.0
+CONTROL 1 39 /48 14800026 clutter bisim 0.3174 False 39.0
+CONTROL 1 40 /48 14800026 clutter bisim_norho 0.3174 False 38.9
+CONTROL 1 41 /48 14800026 texture bisim 0.4646 False 39.0
+CONTROL 1 42 /48 14800026 texture bisim_norho 0.4646 False 38.9
+CONTROL 1 43 /48 14800026 blur bisim 0.3888 False 39.0
+CONTROL 1 44 /48 14800026 blur bisim_norho 0.3888 False 38.9
+CONTROL 1 45 /48 14800026 composed bisim 0.1759 False 39.1
+CONTROL 1 46 /48 14800026 composed bisim_norho 0.1759 False 39.0
+CONTROL 1 47 /48 14800026 random_t bisim 0.0 False 39.1
+CONTROL 1 48 /48 14800026 random_t bisim_norho 0.0 False 39.0
+gpu=4 peak_mib=1304 n_samples=64 rc=0

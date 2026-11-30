@@ -1,0 +1,89 @@
+{
+  "settings": {
+    "output": "outputs/visual_bench_random_mild_smoke",
+    "envs": [
+      "pusht"
+    ],
+    "pusht_data": "data/pusht_noise",
+    "wall_data": "data/wall_pilot",
+    "pusht_source": "outputs/pusht_official_checkpoint",
+    "wall_source": "outputs/wall_lora_pilot/frozen",
+    "wall_protocol": "outputs/wall_lora_pilot/protocol.json",
+    "task_seed": 14900000,
+    "tasks_per_stratum": 1,
+    "training_seed": 0,
+    "batch_seed": 8361,
+    "steps": 100,
+    "batch": 8,
+    "lr": 0.0003,
+    "train_frames": 2,
+    "pusht_train": 6,
+    "pusht_val": 3,
+    "wall_train": 128,
+    "wall_val": 20,
+    "wall_test": 30,
+    "train_conditions": [
+      "clean",
+      "random_t_mild"
+    ],
+    "pusht_conditions": [
+      "clean",
+      "random_t_mild"
+    ],
+    "wall_conditions": [
+      "clean",
+      "static_t",
+      "clutter",
+      "texture",
+      "blur",
+      "composed"
+    ],
+    "eval_severity": "strong",
+    "arms": [
+      "baseline",
+      "head",
+      "lora",
+      "e2pred",
+      "predft"
+    ],
+    "e2pred": {
+      "rho": 0.1,
+      "context": 3,
+      "stride": 5
+    },
+    "planner": {
+      "samples": 64,
+      "iterations": 5,
+      "cycles": 10
+    },
+    "memory_fraction": 0.25,
+    "predft": {
+      "rank": 4
+    }
+  },
+  "experiment": "Visual challenge suite v1: two environments, frozen predictors",
+  "question": "Can fixed-clean-feature recovery by a small readout or internal LoRA improve visual robustness?",
+  "training": "Per environment: same train split, sample order,400 updates,12288 parameters; final checkpoint only; one seed.",
+  "train_visual": "Clean/static T/distractors/background texture/blur, balanced mild and strong examples.",
+  "test_visual": "Strong severity; fresh layouts. Moving T and composed texture+T+blur absent from training.",
+  "occlusion": "T covers20%/40% of initial image-derived foreground; static image plane or prespecified sinusoidal motion. No collision.",
+  "foreground": "PushT gray block pixels; Wall central black wall geometry plus red agent. Masks used by renderer only.",
+  "background": "Texture and distractors affect only original near-white pixels, keeping original objects and wall geometry visible.",
+  "push_test": "First2 per physical stratum at new seed; no score-based filtering; same clean goal encoder and original dynamics.",
+  "wall_test": "First30 existing test IDs; train/val/test disjoint. This is a reused dataset split with NEW corruptions, not fresh unseen study data.",
+  "wall_metric": "Euclidean position error from exact left-inverse of frozen linear proprio embedding; h1/3/5/9. Also fixed clean-target latent MSE and teacher-forced one-step error.",
+  "wall_proprio": "Current real xy supplied as in original model; future proprio predicted recursively. Visual perturbations test scene context robustness, not visual-only localization.",
+  "wall_moving_t": "Excluded: H=1 open-loop context has only one initial observation, so moving T would duplicate static T.",
+  "random_t": "Occluder T of static/moving T whose centre follows a Gaussian random walk (one step per env step, border reflection, sigma = half the strong occluder size over one frameskip); one RNG per episode derived from (task id, task seed), and from the layout seed for dataset frames; the walk continues across the frames of a training window; goal frames stay clean as for moving_t. Included in the adaptation training mix when listed in train_conditions.",
+  "random_t_mild": "random_t with the walk sigma halved (WALK_SIGMA_SCALE 0.5); everything else identical (true random per episode, walk continues across frames).",
+  "budget": "Two GPUs maximum (0/1), no GPU2;15% memory cap; each job timeout2100s; PushT126 controls, Wall540 rollouts.",
+  "interpretation": "Report each environment and corruption separately; no overall cross-environment score or checkpoint selection from test.",
+  "limitations": [
+    "Six PushT tasks and one adapter seed; pilot only",
+    "Artificial rendered visual changes, not extra physical objects",
+    "Clean goals only",
+    "Predictor checkpoints differ across environments; compare methods within environment",
+    "Matching parameters and update count does not match FLOPs or function classes",
+    "No visual-state probe used for Wall position scores; source dynamics trained only on small pilot data"
+  ]
+}
