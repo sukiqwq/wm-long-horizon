@@ -139,3 +139,17 @@ random_t 条件 e2pred − frozen（6 任务平均，百分点）：seed 0 **−
 **对 v1 量级失配的结论**：修正后 v1 相对 joint 的额外损害（干净 −52 / −58，static_t −20 / −39）消失，v2 与 joint 在 8 个条件上都在 ±12 内、三个判读条件在 ±8 内；剩下的相对 frozen 的损害与 joint 共有，不随 bisim 项的量级变化。
 **探针（只记录，2026-11-29 06:30 UTC）**：协议 A 下 static_t / texture 相对 frozen：bisim v2 +0.48 / +0.39、+0.26 / +0.42 px（v1 +0.62 / +0.85、+1.17 / +1.67；joint +0.57 / +0.63、+0.89 / +1.11），仍为正，没有收缩静态干扰方向；clutter −1.49 / −1.27（joint +3.27 / +3.03）；协议 B 7 个条件两臂两 seed 全在 ±0.2 px 内。帧 sha256 与探针实验、v1 作业逐位相同。
 
+
+## bisimulation 臂 v3（拆分学习率；预先判读，写于 2026-11-30 02:31 UTC，跑之前）
+分支 `exp/visual-bench-bisim-v3`（自 exp/visual-bench-bisim-v2 af642c5）。动机：joint / bisim v2 相对 frozen 的损害与 predft 共有，来自预测器 LoRA 在 lr 3e-4 下被推离盆地（predft_lowlr：lr 3e-5、100 步消除了 static_t / texture / blur 上的损害，composed 仍 −9 / −7）；v2 的 bisim 项叠在这个有害底座上，无法判断自身效果。
+配置 `configs/experiment/visual_bench_bisim_v3_s{0,1}.yaml`（冒烟 `_smoke`）：结构、步数（400）、batch 流（8361）、λ 校准方式、VC-Reg、训练混合、任务 / layout / 8 条件、seed 0 / 1、fp32 规划都与 visual_bench_bisim_v2 相同；只改优化器分组（两个 AdamW 参数组，wd 0.01）：预测器 Q/V LoRA + LayerNorm（79 048 参数）lr 3e-5（predictor_lr），编码器 DualDinoLoRA（12 288）+ 投影头（24 768，bisim 臂）lr 3e-4。三条臂：
+- joint_split：无 bisim 项，损失 = 预测损失 + ρ 残差项（ρ 0.1）；底座对照。
+- bisim_split：v2 的 bisim 项（投影头、token 均值、λ 第 0 步校准）+ VC + ρ 残差项（ρ 0.1）。
+- bisim_split_norho：同上，无残差惩罚。
+引用（宽容任务比较，不重跑）：frozen / head / lora / e2pred ← outputs/visual_bench_random_s{seed}；predft_lowlr ← outputs/visual_bench_predft_lowlr_s{seed}；joint ← outputs/visual_bench_predft_s{seed}；bisim / bisim_norho v2 ← outputs/visual_bench_bisim_v2_s{seed}。评估：三臂 × 两 seed × 48 次 fp32 控制（8 条件 × 6 任务）；探针只跑协议 A（`visual_bench_probe apply_a`，valid，7 个原条件，帧整文件读入，sha256 核对），frozen 复用 outputs/visual_bench_probe，v2 两臂复用 outputs/visual_bench_bisim_v2_probe_r2 的协议 A 部分。
+判读（PushT 6 任务平均最终重合度，百分点，两个 seed 分别看）：
+- joint_split − frozen 在 static_t / texture 两个 seed 都 ≥ −5 → "底座无害"；否则本次测试仍不成立，照实写（并逐格列出 composed、clean 等）。
+- 底座无害的前提下：bisim_split − joint_split 在 static_t / texture / composed 两个 seed 都 ≥ +5 → "bisim 信号有增益"；都在 ±5 内 → "无增益"；都 ≤ −5 → "有害"；其余逐格写明。bisim_split_norho 同判。底座不成立时这两条只记录，不判定。
+- 协议 A 下 bisim_split 在 static_t / texture 相对 joint_split 的误差下降 ≥ 10 %（两个条件、两个 seed 都满足）→ "收缩了静态方向"；bisim_split_norho 同判。
+- 只记录：joint_split − predft_lowlr、joint_split − joint、bisim_split − bisim v2、bisim_split − bisim_split_norho、各臂 − head；训练期 λ·L_bisim / 预测损失 每 50 步的轨迹与 v2 并排；干净验证预测损失与 joint、predft_lowlr、冻结并排。
+资源：GPU 2 不用，任何时刻最多两张卡（作业依赖链：冒烟 → s0 / s1 train 并行 → shard 两两串行 → 探针单卡），走 scripts/server/sched.py；冒烟（visual_bench_bisim_v3_smoke：random_smoke 的任务、两条件、200 步、三臂）先通过。任何一步失败：保留日志、停下报告，最多重试一次（新 id），不改配置。
