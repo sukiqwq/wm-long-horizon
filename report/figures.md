@@ -1,0 +1,28 @@
+# Figure Inventory (`report/figures.md`)
+
+Policy: Prefer existing `.png` assets under `outputs/`; list missing composite or schematic figures as `TODO figure` with exact source data files (no new experiments or plotting scripts run).
+
+## 1. Main-Text Figures
+
+| Report Fig | Role / Report Section | Status | Path or TODO Specification | Underlying Data / Script |
+|---|---|---|---|---|
+| **Fig. 1** | Experimental design schematic: E/T 2×2 axes, visual benchmark adaptation arms (`head`, `LoRA`, `e2pred`, `predft`, `joint`, `bisim`), and three-tier evaluation metrics (§3 / §6) | **TODO figure** | `TODO figure`: vector diagram (TikZ / Inkscape) showing frozen vs. adapted encoder $f_\theta$, predictor $g_\phi$, supervision signals (clean-frame MSE vs. prediction loss vs. bisimulation), and metrics | Design specs in `notes/e2_design.md`, `notes/visual_benchmark.md`, `configs/experiment/visual_bench_*.yaml` |
+| **Fig. 2** | Clean Push-T onset & contact error growth (§7.1, Step 1) | **Existing PNG** | `outputs/figures/e0_vs_e2/step61929/fig_onset_contact.png` (also `outputs/figures/e0_vs_e2/step61929/fig_curves.png`) | `outputs/figures/e0_vs_e2/step61929/motion_tables.md`, `outputs/figures/e0_vs_e2/step61929/e0e2_tables.md` |
+| **Fig. 3** | 2×2 h10 training trajectories and paired contrasts across 12 checkpoints (§7.2, Step 2) | **Existing PNG** | `outputs/figures/2x2/fig_2x2_h10.png` and `outputs/figures/2x2/fig_2x2_contrasts.png` | `outputs/figures/2x2/tables_2x2.md` |
+| **Fig. 4** | Checkpoint lottery & weight averaging: E0+T0 planning success vs. step and vs. h10 error (§7.3, Step 3) | **Existing PNG** | `outputs/figures/planning_curve/fig_success_vs_step.png` and `outputs/figures/planning_curve/fig_success_vs_h10.png` (optional composite `TODO figure`: dual-axis step vs. h10 & planning with both `avg5` and `avgW1` horizontal bands) | `outputs/figures/planning_curve/planning_curve.md`, `outputs/figures/avg_windows/avg_windows.csv`, `outputs/figures/planning_2x2/plan_report.json` |
+| **Fig. 5** | Visual corruption benchmark preview & per-condition arm comparison for `frozen`, `head`, `LoRA`, `e2pred` (§7.4–§7.5, Steps 4–5) | **Existing PNG** | `outputs/visual_bench_e2_s0/pusht/visual_preview.png`; `outputs/visual_bench_e2_s0/comparison.png` and `outputs/visual_bench_e2_s1/comparison.png` (optional side-by-side seed-0/seed-1 bar chart `TODO figure` for ICLR layout) | `outputs/visual_bench_e2_s{0,1}/benchmark_table.csv`, `outputs/visual_bench_e2_s{0,1}/results.json` |
+| **Fig. 6** | State probe error vs. closed-loop planning overlap: Protocol A (clean probe applied) and Protocol B (re-fitted probe) side by side (§7.6, Step 6) | **Existing PNG** | `outputs/visual_bench_probe/scatter_A.png` and `outputs/visual_bench_probe/scatter_B.png` | `outputs/visual_bench_probe/report.md`, `outputs/visual_bench_probe/table_{A,B}_valid.csv`, `outputs/visual_bench_probe/results.json` |
+| **Fig. 7** | `random_t` & `random_t_mild` arm comparisons (§7.8, Step 8) | **Existing PNG** | `outputs/visual_bench_random_s0/pusht/random_t_preview/random_t_preview.png`, `outputs/visual_bench_random_mild_s0/comparison.png`, `outputs/visual_bench_random_mild_s1/comparison.png` | `outputs/visual_bench_random_s{0,1}/benchmark_table.csv`, `outputs/visual_bench_random_mild_s{0,1}/benchmark_table.csv` |
+| **Fig. 8** | Predictor-side adaptation (`predft`, `predft_lowlr`, `joint`) comparison (§7.9, Step 9) | **Existing PNG** | `outputs/visual_bench_predft_s0/comparison.png`, `outputs/visual_bench_predft_s1/comparison.png`, `outputs/visual_bench_predft_lowlr_s0/comparison.png`, `outputs/visual_bench_predft_lowlr_s1/comparison.png` | `outputs/visual_bench_predft_s{0,1}/benchmark_table.csv`, `outputs/visual_bench_predft_lowlr_s{0,1}/benchmark_table.csv` |
+| **Fig. 9** | Bisimulation v2 training loss-ratio trace & control comparison (§7.10, Step 10) | **Existing PNG** | `outputs/visual_bench_bisim_v2_s0/ratio_trace.png`, `outputs/visual_bench_bisim_v2_s1/ratio_trace.png`, `outputs/visual_bench_bisim_v2_s0/comparison.png`, `outputs/visual_bench_bisim_v2_s1/comparison.png` | `outputs/visual_bench_bisim_v2_s{0,1}/benchmark_table.csv`, `outputs/visual_bench_bisim_v2_probe_r2/table_AB.csv` |
+
+## 2. Appendix Figures (Existing PNGs)
+
+| Appendix | Description | Existing PNG Path(s) |
+|---|---|---|
+| App. C | 2×2 validation loss & E2 monitor trajectories (residual norm, latent variance, loss spikes) | `outputs/figures/2x2/fig_2x2_valloss_monitor.png`, `outputs/figures/e0_vs_e2/steps/fig_e2_monitor.png`, `outputs/figures/e0_vs_e2/steps/fig_loss.png`, `outputs/figures/e0_vs_e2/steps/fig_steps.png`, `outputs/figures/e0_vs_e2/steps/fig_delta_steps.png` |
+| App. C | Teammate FP16 pilot comparison | `outputs/visual_bench_pilot_v1/comparison_audited.png`, `outputs/pusht_visual_occlusion/comparison_audited.png` |
+| App. C | `bisim` v1 control comparison | `outputs/visual_bench_bisim_s0/comparison.png`, `outputs/visual_bench_bisim_s1/comparison.png` |
+| App. E | Object-mask segmentation verification (`diag_mask`) | `outputs/figures/diag_mask/mask_check.png` |
+| App. E | RQ1 single-scene-29 jump diagnosis & 108-scene / cross-env curves | `outputs/figures/rq1/diag1_per_trajectory.png`, `outputs/figures/rq1/diag2_true_motion.png`, `outputs/figures/rq1/diag3_alignment.png`, `outputs/figures/rq1/fig_curves_h20.png`, `outputs/figures/rq1/fig_forest.png`, `outputs/figures/rq1/fig_cross_env.png` |
+| App. E | T1/T2/T2-v2 multi-step unroll collapse diagnostic | `outputs/figures/presentation/diag_unroll.png`, `outputs/figures/presentation/fig4_e2_t1_and_t2v2.png`, `outputs/figures/presentation/fig6_action_sens_horizon.png` |
