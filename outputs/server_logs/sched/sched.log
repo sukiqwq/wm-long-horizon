@@ -388,3 +388,36 @@
 [2026-11-28 22:33:22 UTC] FAIL   job=vbbisim2_probe_ab rc=1 attempt=1 -> failed, left alone
 [2026-11-28 23:33:41 UTC] ASSIGN job=vbbisim2_probe_ab_r2 kind=eval gpu=7 attempt=1 pid=3087663 log=vbbisim2_probe_ab_r2.1.log
 [2026-11-29 06:13:00 UTC] DONE   job=vbbisim2_probe_ab_r2 rc=0
+[2026-11-30 02:32:03 UTC] ASSIGN job=vbbisim3_smoke_init kind=other gpu=None attempt=1 pid=3175279 log=vbbisim3_smoke_init.1.log
+[2026-11-30 02:33:03 UTC] DONE   job=vbbisim3_smoke_init rc=0
+[2026-11-30 02:33:03 UTC] ASSIGN job=vbbisim3_smoke_train kind=train gpu=1 attempt=1 pid=3175463 log=vbbisim3_smoke_train.1.log
+[2026-11-30 02:45:07 UTC] DONE   job=vbbisim3_smoke_train rc=0
+[2026-11-30 02:45:07 UTC] ASSIGN job=vbbisim3_smoke_pusht0 kind=eval gpu=5 attempt=1 pid=3177234 log=vbbisim3_smoke_pusht0.1.log
+[2026-11-30 02:45:07 UTC] ASSIGN job=vbbisim3_smoke_pusht1 kind=eval gpu=6 attempt=1 pid=3177235 log=vbbisim3_smoke_pusht1.1.log
+[2026-11-30 02:50:08 UTC] DONE   job=vbbisim3_smoke_pusht1 rc=0
+[2026-11-30 02:54:09 UTC] DONE   job=vbbisim3_smoke_pusht0 rc=0
+[2026-11-30 02:54:10 UTC] ASSIGN job=vbbisim3_smoke_summarize kind=other gpu=None attempt=1 pid=3178543 log=vbbisim3_smoke_summarize.1.log
+[2026-11-30 02:55:10 UTC] DONE   job=vbbisim3_smoke_summarize rc=0
+[2026-11-30 02:55:10 UTC] ASSIGN job=vbbisim3_s0_init kind=other gpu=None attempt=1 pid=3178681 log=vbbisim3_s0_init.1.log
+[2026-11-30 02:55:10 UTC] ASSIGN job=vbbisim3_s1_init kind=other gpu=None attempt=1 pid=3178682 log=vbbisim3_s1_init.1.log
+[2026-11-30 02:56:10 UTC] DONE   job=vbbisim3_s0_init rc=0
+[2026-11-30 02:56:10 UTC] DONE   job=vbbisim3_s1_init rc=0
+[2026-11-30 02:56:10 UTC] ASSIGN job=vbbisim3_s0_train kind=train gpu=5 attempt=1 pid=3178927 log=vbbisim3_s0_train.1.log
+[2026-11-30 02:56:10 UTC] ASSIGN job=vbbisim3_s1_train kind=train gpu=6 attempt=1 pid=3178928 log=vbbisim3_s1_train.1.log
+[2026-11-30 03:13:15 UTC] DONE   job=vbbisim3_s0_train rc=0
+[2026-11-30 03:13:15 UTC] DONE   job=vbbisim3_s1_train rc=0
+[2026-11-30 03:13:15 UTC] ASSIGN job=vbbisim3_s0_pusht0 kind=eval gpu=7 attempt=1 pid=3185424 log=vbbisim3_s0_pusht0.1.log
+[2026-11-30 03:13:15 UTC] WAIT   pending=['vbbisim3_s0_pusht1'] occupied=[7] confirmed_free=[7] mem={0: 41096, 1: 43886, 3: 42702, 4: 24730, 5: 1, 6: 1, 7: 1}
+[2026-11-30 03:14:16 UTC] ASSIGN job=vbbisim3_s0_pusht1 kind=eval gpu=5 attempt=1 pid=3185630 log=vbbisim3_s0_pusht1.1.log
+[2026-11-30 04:01:29 UTC] DONE   job=vbbisim3_s0_pusht0 rc=0
+[2026-11-30 04:01:30 UTC] ASSIGN job=vbbisim3_s1_pusht0 kind=eval gpu=0 attempt=1 pid=3192301 log=vbbisim3_s1_pusht0.1.log
+[2026-11-30 04:02:30 UTC] DONE   job=vbbisim3_s0_pusht1 rc=0
+[2026-11-30 04:02:30 UTC] ASSIGN job=vbbisim3_s0_summarize kind=other gpu=None attempt=1 pid=3192531 log=vbbisim3_s0_summarize.1.log
+[2026-11-30 04:02:30 UTC] ASSIGN job=vbbisim3_s1_pusht1 kind=eval gpu=1 attempt=1 pid=3192532 log=vbbisim3_s1_pusht1.1.log
+[2026-11-30 04:03:30 UTC] DONE   job=vbbisim3_s0_summarize rc=0
+[2026-11-30 04:49:44 UTC] DONE   job=vbbisim3_s1_pusht0 rc=0
+[2026-11-30 04:50:44 UTC] DONE   job=vbbisim3_s1_pusht1 rc=0
+[2026-11-30 04:50:44 UTC] ASSIGN job=vbbisim3_s1_summarize kind=other gpu=None attempt=1 pid=3199382 log=vbbisim3_s1_summarize.1.log
+[2026-11-30 04:50:44 UTC] ASSIGN job=vbbisim3_probe_a kind=eval gpu=0 attempt=1 pid=3199383 log=vbbisim3_probe_a.1.log
+[2026-11-30 04:51:44 UTC] DONE   job=vbbisim3_s1_summarize rc=0
+[2026-11-30 04:51:44 UTC] DONE   job=vbbisim3_probe_a rc=0

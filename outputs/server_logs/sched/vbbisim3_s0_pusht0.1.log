@@ -1,0 +1,96 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+using 3d prop position use_3d_pos=False
+CONTROL 0 1 /72 14800002 clean joint_split 0.8266 True 39.2
+CONTROL 0 2 /72 14800002 clean bisim_split 0.7656 True 39.6
+CONTROL 0 3 /72 14800002 clean bisim_split_norho 0.762 True 39.5
+CONTROL 0 4 /72 14800002 static_t joint_split 0.7453 True 39.7
+CONTROL 0 5 /72 14800002 static_t bisim_split 0.5882 False 39.8
+CONTROL 0 6 /72 14800002 static_t bisim_split_norho 0.5953 True 39.8
+CONTROL 0 7 /72 14800002 moving_t joint_split 0.5847 False 39.9
+CONTROL 0 8 /72 14800002 moving_t bisim_split 0.314 False 39.8
+CONTROL 0 9 /72 14800002 moving_t bisim_split_norho 0.3338 False 39.8
+CONTROL 0 10 /72 14800002 clutter joint_split 0.0 False 39.7
+CONTROL 0 11 /72 14800002 clutter bisim_split 0.0 False 39.7
+CONTROL 0 12 /72 14800002 clutter bisim_split_norho 0.0 False 39.7
+CONTROL 0 13 /72 14800002 texture joint_split 0.1859 False 39.7
+CONTROL 0 14 /72 14800002 texture bisim_split 0.1498 False 39.7
+CONTROL 0 15 /72 14800002 texture bisim_split_norho 0.1546 False 39.7
+CONTROL 0 16 /72 14800002 blur joint_split 0.4705 False 39.7
+CONTROL 0 17 /72 14800002 blur bisim_split 0.611 False 39.7
+CONTROL 0 18 /72 14800002 blur bisim_split_norho 0.5106 False 39.7
+CONTROL 0 19 /72 14800002 composed joint_split 0.1107 False 39.8
+CONTROL 0 20 /72 14800002 composed bisim_split 0.0815 False 39.8
+CONTROL 0 21 /72 14800002 composed bisim_split_norho 0.0228 False 39.8
+CONTROL 0 22 /72 14800002 random_t joint_split 0.3802 False 39.8
+CONTROL 0 23 /72 14800002 random_t bisim_split 0.3478 False 39.8
+CONTROL 0 24 /72 14800002 random_t bisim_split_norho 0.3766 False 39.8
+CONTROL 0 25 /72 14800013 clean joint_split 0.6475 False 39.7
+CONTROL 0 26 /72 14800013 clean bisim_split 0.3874 False 39.7
+CONTROL 0 27 /72 14800013 clean bisim_split_norho 0.5894 False 39.7
+CONTROL 0 28 /72 14800013 static_t joint_split 0.3333 False 39.8
+CONTROL 0 29 /72 14800013 static_t bisim_split 0.3635 False 39.8
+CONTROL 0 30 /72 14800013 static_t bisim_split_norho 0.2619 False 39.8
+CONTROL 0 31 /72 14800013 moving_t joint_split 0.3775 False 39.8
+CONTROL 0 32 /72 14800013 moving_t bisim_split 0.6503 False 39.8
+CONTROL 0 33 /72 14800013 moving_t bisim_split_norho 0.4031 False 39.8
+CONTROL 0 34 /72 14800013 clutter joint_split 0.1581 False 39.8
+CONTROL 0 35 /72 14800013 clutter bisim_split 0.0 False 39.7
+CONTROL 0 36 /72 14800013 clutter bisim_split_norho 0.181 False 39.7
+CONTROL 0 37 /72 14800013 texture joint_split 0.1759 False 39.8
+CONTROL 0 38 /72 14800013 texture bisim_split 0.1436 False 39.7
+CONTROL 0 39 /72 14800013 texture bisim_split_norho 0.1409 False 39.7
+CONTROL 0 40 /72 14800013 blur joint_split 0.312 False 39.7
+CONTROL 0 41 /72 14800013 blur bisim_split 0.3755 False 39.7
+CONTROL 0 42 /72 14800013 blur bisim_split_norho 0.2865 False 39.7
+CONTROL 0 43 /72 14800013 composed joint_split 0.2276 False 39.8
+CONTROL 0 44 /72 14800013 composed bisim_split 0.1879 False 39.8
+CONTROL 0 45 /72 14800013 composed bisim_split_norho 0.0 False 39.8
+CONTROL 0 46 /72 14800013 random_t joint_split 0.1971 False 39.7
+CONTROL 0 47 /72 14800013 random_t bisim_split 0.3444 False 39.8
+CONTROL 0 48 /72 14800013 random_t bisim_split_norho 0.2241 False 39.7
+CONTROL 0 49 /72 14800053 clean joint_split 0.7357 True 39.7
+CONTROL 0 50 /72 14800053 clean bisim_split 0.6487 True 39.6
+CONTROL 0 51 /72 14800053 clean bisim_split_norho 0.7148 True 39.7
+CONTROL 0 52 /72 14800053 static_t joint_split 0.5817 False 39.7
+CONTROL 0 53 /72 14800053 static_t bisim_split 0.4604 False 39.7
+CONTROL 0 54 /72 14800053 static_t bisim_split_norho 0.4181 False 39.7
+CONTROL 0 55 /72 14800053 moving_t joint_split 0.4372 False 39.7
+CONTROL 0 56 /72 14800053 moving_t bisim_split 0.2987 False 39.8
+CONTROL 0 57 /72 14800053 moving_t bisim_split_norho 0.3441 False 39.7
+CONTROL 0 58 /72 14800053 clutter joint_split 0.5304 False 39.7
+CONTROL 0 59 /72 14800053 clutter bisim_split 0.6031 False 39.7
+CONTROL 0 60 /72 14800053 clutter bisim_split_norho 0.4457 False 39.7
+CONTROL 0 61 /72 14800053 texture joint_split 0.0 False 39.7
+CONTROL 0 62 /72 14800053 texture bisim_split 0.1492 False 39.7
+CONTROL 0 63 /72 14800053 texture bisim_split_norho 0.0221 False 39.7
+CONTROL 0 64 /72 14800053 blur joint_split 0.4402 False 39.7
+CONTROL 0 65 /72 14800053 blur bisim_split 0.2385 False 39.7
+CONTROL 0 66 /72 14800053 blur bisim_split_norho 0.2985 False 39.7
+CONTROL 0 67 /72 14800053 composed joint_split 0.3285 False 39.8
+CONTROL 0 68 /72 14800053 composed bisim_split 0.3852 False 39.8
+CONTROL 0 69 /72 14800053 composed bisim_split_norho 0.374 False 39.8
+CONTROL 0 70 /72 14800053 random_t joint_split 0.4071 False 39.8
+CONTROL 0 71 /72 14800053 random_t bisim_split 0.357 False 39.8
+CONTROL 0 72 /72 14800053 random_t bisim_split_norho 0.3356 False 39.8
+gpu=7 peak_mib=1296 n_samples=96 rc=0
