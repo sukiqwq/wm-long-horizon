@@ -1,0 +1,43 @@
+# visual_bench_bisim_v3 (exp/visual-bench-bisim-v3): split learning rates. joint / bisim v2 share the predft damage relative to frozen
+# (predictor LoRA pushed out of its basin at lr 3e-4; predft_lowlr showed lr 3e-5 / 100 steps removes it on static_t / texture / blur), so
+# the bisim term of v2 sat on a harmful base. Three arms with the v2 structure and two AdamW parameter groups: predictor Q/V LoRA +
+# LayerNorm at predictor_lr 3e-5, encoder DualDinoLoRA + bisim projection head at lr 3e-4, 400 steps; joint_split (no bisim term, the
+# base control), bisim_split (bisim v2 term, rho 0.1), bisim_split_norho (bisim v2 term, no residual penalty). Everything else
+# (tasks, layouts, 8 conditions, training mix, batch stream, lambda calibration, VC-Reg, seeds, fp32 control) as visual_bench_bisim_v2.
+# frozen / head / lora / e2pred rows: visual_bench_random_s0 (baseline_reference); predft_lowlr: visual_bench_predft_lowlr_s0;
+# joint: visual_bench_predft_s0; bisim / bisim_norho v2: visual_bench_bisim_v2_s0 (tolerant task comparison, not re-run).
+output: outputs/visual_bench_bisim_v3_s0
+envs: [pusht]
+pusht_data: data/pusht_noise
+wall_data: data/wall_pilot
+pusht_source: outputs/pusht_official_checkpoint
+wall_source: outputs/wall_lora_pilot/frozen
+wall_protocol: outputs/wall_lora_pilot/protocol.json
+task_seed: 14800000
+tasks_per_stratum: 2
+training_seed: 0
+batch_seed: 8361
+steps: 400
+batch: 8
+lr: 0.0003
+predictor_lr: 0.00003
+train_frames: 2
+pusht_train: 200
+pusht_val: 20
+wall_train: 128
+wall_val: 20
+wall_test: 30
+train_conditions: [clean, static_t, clutter, texture, blur, random_t]
+pusht_conditions: [clean, static_t, moving_t, clutter, texture, blur, composed, random_t]
+wall_conditions: [clean, static_t, clutter, texture, blur, composed]
+eval_severity: strong
+arms: [joint_split, bisim_split, bisim_split_norho]
+e2pred: {rho: 0.1, context: 3, stride: 5}
+planner: {samples: 64, iterations: 5, cycles: 10}
+memory_fraction: 0.35
+predft: {rank: 4}
+baseline_reference: outputs/visual_bench_random_s0
+bisim: {version: 2, proj_dim: 64, lambda: auto, gamma: 0.99, vc_target: 0.5, var_coef: 1.0, var_eps: 0.0001, cov_eps: 0.000001, memory: 1000, comparison: 200}
+lowlr_reference: outputs/visual_bench_predft_lowlr_s0
+joint_reference: outputs/visual_bench_predft_s0
+bisim_v2_reference: outputs/visual_bench_bisim_v2_s0

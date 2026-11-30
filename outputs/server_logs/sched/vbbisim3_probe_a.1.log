@@ -1,0 +1,23 @@
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/gym/wrappers/monitoring/video_recorder.py:9: DeprecationWarning: The distutils package is deprecated and slated for removal in Python 3.12. Use setuptools or check PEP 632 for potential alternatives
+  import distutils.spawn
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+/home/rl12687/wm-long-horizon/.venv/lib/python3.10/site-packages/mujoco_py/builder.py:9: DeprecationWarning: The distutils.sysconfig module is deprecated, use sysconfig instead
+  from distutils.sysconfig import customize_compiler
+<frozen importlib._bootstrap>:283: DeprecationWarning: the load_module() method is deprecated and slated for removal in Python 3.12; use exec_module() instead
+Using cache found in /home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/home/rl12687/.cache/torch/hub/facebookresearch_dinov2_main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+APPLY_A clean {'joint_split_s0': 4.48, 'bisim_split_s0': 4.24, 'bisim_split_norho_s0': 4.34, 'joint_split_s1': 4.52, 'bisim_split_s1': 4.4, 'bisim_split_norho_s1': 4.48} 3.5
+APPLY_A static_t {'joint_split_s0': 13.81, 'bisim_split_s0': 13.58, 'bisim_split_norho_s0': 13.62, 'joint_split_s1': 13.77, 'bisim_split_s1': 13.58, 'bisim_split_norho_s1': 13.61} 4.1
+APPLY_A moving_t {'joint_split_s0': 13.89, 'bisim_split_s0': 13.83, 'bisim_split_norho_s0': 13.88, 'joint_split_s1': 13.84, 'bisim_split_s1': 13.76, 'bisim_split_norho_s1': 13.78} 4.2
+APPLY_A clutter {'joint_split_s0': 42.44, 'bisim_split_s0': 44.56, 'bisim_split_norho_s0': 44.59, 'joint_split_s1': 42.62, 'bisim_split_s1': 42.1, 'bisim_split_norho_s1': 41.98} 4.5
+APPLY_A texture {'joint_split_s0': 8.02, 'bisim_split_s0': 7.74, 'bisim_split_norho_s0': 7.81, 'joint_split_s1': 7.35, 'bisim_split_s1': 7.79, 'bisim_split_norho_s1': 7.79} 4.7
+APPLY_A blur {'joint_split_s0': 9.25, 'bisim_split_s0': 8.93, 'bisim_split_norho_s0': 8.97, 'joint_split_s1': 9.12, 'bisim_split_s1': 8.67, 'bisim_split_norho_s1': 8.73} 4.3
+APPLY_A composed {'joint_split_s0': 27.2, 'bisim_split_s0': 30.22, 'bisim_split_norho_s0': 30.34, 'joint_split_s1': 27.81, 'bisim_split_s1': 28.7, 'bisim_split_norho_s1': 28.72} 4.9
+gpu=0 peak_mib=1927 n_samples=2 rc=0

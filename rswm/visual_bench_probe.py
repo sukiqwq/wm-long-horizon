@@ -296,7 +296,7 @@ def apply_a(c, root, out, arm_specs):
     identical to that experiment's (sha256 recorded per condition for the check). One json per condition in `out`."""
     assert (root / 'PREPARED').exists()
     out.mkdir(parents=True, exist_ok=True)
-    frames, meta = load_split(root, 'valid')
+    frames, meta = load_split(root, 'valid', mmap=False)   # in memory (see load_split)
     base, initial = setup(c)
     probe_a = P.load_probe(c['probe_a'], 'cuda')
     tails = {name: load_arm(initial, kind, path) for name, kind, path in arm_specs}

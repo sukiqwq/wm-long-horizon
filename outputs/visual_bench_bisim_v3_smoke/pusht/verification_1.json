@@ -1,0 +1,13 @@
+{
+  "count": 6,
+  "frozen_predictor_unchanged": true,
+  "precision": "fp32",
+  "adapted_predictors_unchanged": true,
+  "predictor_arms": [
+    "joint_split",
+    "bisim_split",
+    "bisim_split_norho"
+  ],
+  "seconds": 239.34448690339923,
+  "peak_reserved_bytes": 1132462080
+}
