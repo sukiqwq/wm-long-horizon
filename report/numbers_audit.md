@@ -1,6 +1,6 @@
 # Numbers Audit & Self-Check (`report/numbers_audit.md`)
 
-Audit baseline: branch `report/final` (merge commit `4ebee55` of `origin/exp/planning-curve` `71832d7` and `origin/exp/visual-bench-bisim-v2` `af642c5`; `origin/exp/visual-bench-bisim-v3` `5b745de` inspected read-only via git and recorded as **pending**).
+Audit baseline: branch `report/final` (merge commit `ca19ce5` of `origin/exp/planning-curve` `71832d7`, `origin/exp/visual-bench-bisim-v2` `af642c5`, and `origin/exp/visual-bench-bisim-v3` `ce9f525`).
 
 ---
 
@@ -55,7 +55,9 @@ Audit baseline: branch `report/final` (merge commit `4ebee55` of `origin/exp/pla
 | `predft_lowlr` (lr $3\times 10^{-5}$, 100 steps): `static_t` +1.72/+2.93, `texture` +1.80/+1.05, `blur` −1.92/−1.09, `composed` −9.04/−6.57, `moving_t` −12.66/−14.60, `clean` +4.40/+5.82; step-100 clean val loss 0.0600 vs. 0.0603 | §7.9, App. B.10, App. C.4–C.5 | `notes/visual_benchmark.md:279–307`; `notes/hypotheses.md:134` |
 | `bisim` v1 ($\lambda=1$, raw $196\times 384$): `clean` 25.09/13.61 (−52.99/−64.48), `static_t` −33.53/−55.62, `texture` −28.02/−25.79, `composed` −25.91/−29.21; $L_{\text{bisim}}$ 2,027–11,998; clean val loss 2.422/1.574; Probe A `static_t`/`texture` +0.62/+0.85, +1.17/+1.67 | §7.10, App. B.11, App. C.4–C.5 | `notes/visual_benchmark.md:363–444`; `notes/hypotheses.md:149–150` |
 | `bisim` v2 & `bisim_norho` v2: $\lambda = 0.0056/0.0067$, ratio $\in [0.18, 1.06]$ (s0) / $[0.18, 0.99]$ (s1); clean val pred loss step 400 = `0.08655/0.09080` (`bisim`), `0.08656/0.09083` (`bisim_norho`); v2 − v1 `clean` +48.04/+62.51; v2 − `joint` `static_t` −7.06/+3.33, `texture` −5.10/+7.75, `composed` +0.21/+0.27; Probe A `static_t` +0.48/+0.39, `texture` +0.26/+0.42, `clutter` −1.49/−1.27; Probe B within $\pm 0.2$ px | §7.10, §8.4, App. B.11, App. C.4–C.6 | `notes/visual_benchmark.md:456–542`; `notes/hypotheses.md:167–169`; `outputs/visual_bench_bisim_v2_probe_r2/table_AB.md:5–47`; `outputs/visual_bench_bisim_v2_s{0,1}/pusht/{bisim,bisim_norho}/training.json` |
-| `bisim` v3 (pending): predictor_lr $3\times 10^{-5}$, encoder/proj lr $3\times 10^{-4}$, 400 steps, arms `joint_split` / `bisim_split` / `bisim_split_norho` | §4.4, §6.3, §7.10, §9, App. B.12 | `origin/exp/visual-bench-bisim-v3:notes/hypotheses.md` (commit `5b745de`) |
+| `bisim` v3 (split LR: predictor $3\times 10^{-5}$, encoder/proj $3\times 10^{-4}$, 400 steps; `joint_split` / `bisim_split` / `bisim_split_norho`): 8-condition overlap table (s0/s1); `joint_split − frozen` `static_t` −14.02/−10.78, `texture` −44.53/−44.73, `clean` −3.64/−8.14, `moving_t` −20.19/−20.72, `clutter` −0.23/−3.01, `blur` −29.80/−32.24, `composed` −33.79/−32.24, `random_t` −5.65/−4.94; `bisim_split − joint_split` (`static_t` −2.01/−1.91, `texture` +0.36/+1.87, `composed` +1.02/−4.53) and `bisim_split_norho − joint_split` (−4.05/−1.81, −1.39/+2.51, −3.68/−4.91), all 12 cells within ±5 | §4.4, §6.3, §7.10, §8.3, §8.5, App. B.12, App. C.4 | `notes/hypotheses.md:187–191`; `notes/visual_benchmark.md:556–606` |
+| `bisim` v3 training diagnostics: $\lambda = 0.0056/0.0067$; $\lambda L_{\text{bisim}}/\mathcal{L}_{\text{pred}} \in [0.15, 0.84]$ (s0) / $[0.14, 0.78]$ (s1); step-400 clean val pred loss `joint_split` 0.1487/0.1503 (0.149/0.150), `bisim_split` 0.1079/0.1113 (0.108/0.111), `bisim_split_norho` 0.1108/0.1136 (0.111/0.114); rel. residual `joint_split` 0.1689/0.1716 (0.169/0.172), `bisim_split` 0.1284/0.1325 (0.128/0.133), `bisim_split_norho` 0.1319/0.1352 (0.132/0.135); corrupt$\to$clean MSE `joint_split` 1.164/1.164, `bisim_split` 1.092/1.102; min var ratio 0.844 (`bisim_split`) / 0.871 (`joint_split`) | §7.10, App. B.12, App. C.5 | `notes/hypotheses.md:191`; `notes/visual_benchmark.md:608–624`; `outputs/visual_bench_bisim_v3_s{0,1}/pusht/{joint_split,bisim_split,bisim_split_norho}/training.json` |
+| `bisim` v3 Probe A (valid 21 scenes): $\Delta$ vs. `frozen` (`joint_split` `static_t` +0.72/+0.68, `texture` +1.33/+0.64; `bisim_split` +0.50/+0.50, +1.06/+1.10; `bisim_split_norho` +0.54/+0.52, +1.13/+1.11); relative change `bisim_split` vs. `joint_split` `static_t` −1.6%/−1.3%, `texture` −3.4%/+6.2% (`bisim_split_norho` −1.3%/−1.1%, −2.5%/+6.3%); run facts (~17 min train, 5.5 GB; 39.5 s/control; Probe A 3.5–4.9 s/cond, 1.9 GB) | §7.10, App. A.2, App. B.12, App. C.6 | `notes/hypotheses.md:190`; `notes/visual_benchmark.md:550, 626–638`; `outputs/visual_bench_bisim_v3_probe/table_A.md:15–47` |
 | Excluded branches (App. E): T1/T2/T2-v2 collapse numbers, 108-scene RQ1 numbers, Wall/PointMaze cross-env ratios & Wall pilot clean 11.70 vs. repeat-last 10.70 | App. B.1, App. E | `notes/eval_tables.md:12–30, 128–140, 180–245, 342–372`; `notes/visual_benchmark.md:68` |
 
 ---
@@ -82,20 +84,18 @@ Audit baseline: branch `report/final` (merge commit `4ebee55` of `origin/exp/pla
 ### Unresolved Quantitative Items
 - **Total samples seen by the authors' released checkpoint**: Cannot be determined from `model_latest.pth` because `accelerate` GPU/process count is absent from the payload (only 123,858 optimizer updates are verifiable; Appendix D).
 - **12-task visual-bench continuation table**: Referenced in `report_draft_zh.md` Appendix E, but absent from all branches in this repository → left as `[TODO: teammate]` in Appendix E; **zero numbers invented**.
-- **`bisim` v3 (split learning rates) outcomes**: Pre-registered in `origin/exp/visual-bench-bisim-v3` (`5b745de`) with no completed runs → marked **pending** in §4.4, §6.3, §7.10, §9, App. B.12, App. F.
 
 ### Complete Placeholder List in `report/`
-1. `report/report.md` §5 (L117): `[TODO: teammate to confirm any additional corruption rendering parameters beyond notes/visual_benchmark.md]`
-2. `report/report.md` App. E (L556): `[TODO: teammate — 12-task continuation outputs are not present in this repository branch; insert if teammate supplies audited table]`
-3. `report/report.md` §4.4, §6.3, §7.10, §8.3, §9, App. B.12, App. F: `bisim` v3 marked `pending`.
-4. `report/report.md` References (L328–339): 12 external references tagged `[verify]` (per no-network verification rule).
-5. `report/figures.md`: `Fig. 1` (experimental schematic) marked `TODO figure`; optional composite ICLR layouts noted for Figs. 4 and 5 (all empirical plots have existing `.png` files under `outputs/`).
+1. `report/report.md` §5: `[TODO: teammate to confirm any additional corruption rendering parameters beyond notes/visual_benchmark.md]`
+2. `report/report.md` App. E: `[TODO: teammate — 12-task continuation outputs are not present in this repository branch; insert if teammate supplies audited table]`
+3. `report/report.md` References: 12 external references tagged `[verify]` (per no-network verification rule).
+4. `report/figures.md`: `Fig. 1` (experimental schematic) marked `TODO figure`; optional composite ICLR layouts noted for Figs. 4 and 5 (all empirical plots including `bisim` v3 have existing `.png` files under `outputs/`).
 
 ---
 
 ## 4. Final Rule-Compliance Self-Check
 
-- [x] **Branch & read-only rule**: Branch `report/final` merged `exp/planning-curve` + `exp/visual-bench-bisim-v2`; `git status` confirms only `report/` contains new files, with `notes/` and `outputs/` untouched after merge commit `4ebee55`.
+- [x] **Branch & read-only rule**: Branch `report/final` merged `exp/planning-curve` + `exp/visual-bench-bisim-v2` + `exp/visual-bench-bisim-v3` (`ca19ce5`); `git status` confirms only `report/` files are modified after the merge commit.
 - [x] **Positive-results ordering**: Abstract, §1 Contributions (i)–(iii), and §9 Conclusion lead with Methodological (#1–#3), Empirical/Mechanism (#4–#6), and Theoretical (#7) positive results. E2's negative result never appears in the title, as Contribution #1, or in the Abstract's opening sentence.
 - [x] **Single negative-result sentence**: Appears once in §8.1.
 - [x] **Two memorable numbers**: Both **0.46 vs. 0.90** and **7 px vs. 13–45 px** appear explicitly in Abstract and §9 Conclusion.
