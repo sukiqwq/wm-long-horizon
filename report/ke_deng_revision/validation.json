@@ -1,0 +1,17 @@
+{
+  "engine": "Tectonic 0.17.0 (XeTeX)",
+  "pages": 32,
+  "tables": 21,
+  "figures": 3,
+  "overfull_boxes": 0,
+  "missing_characters": 0,
+  "undefined_control_sequences": 0,
+  "source_commit": "52962790fa51d4f92f0e44f3f6d3795694adccf5",
+  "revision_by": "Ke Deng",
+  "new_experiments": false,
+  "visual_review": "All-page contact sheet plus title, theory and wide-table detail views checked.",
+  "sha256": {
+    "report.tex": "8b2d1980c2cd648c5de935961aa8b2cba758541b831911cf36ba7407f5b99e45",
+    "report.pdf": "778b88d1e2115ac89a2f95d9766269c1a410ab76403b1c6ff4ee57f616365155"
+  }
+}
