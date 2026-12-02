@@ -548,8 +548,8 @@ Fine-tuning predictor Q/V LoRA + LayerNorm (\nolinkurl{predft}, 79,048 params, l
 \end{figure}
 
 
-\subsection{Can a discounted bisimulation anchor replace clean supervision (\texorpdfstring{\nolinkurl{bisim}}{bisim} v1, v2, and v3)?}\label{sec-7-10}
 \begin{landscape}
+\subsection{Can a discounted bisimulation anchor replace clean supervision (\texorpdfstring{\nolinkurl{bisim}}{bisim} v1, v2, and v3)?}\label{sec-7-10}
 \begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
@@ -755,12 +755,12 @@ All pre-registered decision rules from \nolinkurl{notes/hypotheses.md} and \noli
 \end{itemize}
 \end{itemize}
 
+\begin{landscape}
 \section{Complete Experimental Data Tables}\label{app-c}
 
 \subsection{All 12 Checkpoints: Clean 2\texorpdfstring{$\times$}{x}2 \texorpdfstring{$h_{10}$}{h10} Error, \texorpdfstring{\nolinkurl{TF}}{TF} \texorpdfstring{$h_{20}$}{h20}, and Bypass Monitors}\label{sec-c-1}
 
 Source: \nolinkurl{outputs/figures/2x2/tables_2x2.md}, \nolinkurl{outputs/figures/e0_vs_e2/steps/steps_tables.md}. Valid split (21 scenes at $h_{10}$, 14 scenes at $h_{20}$).
-\begin{landscape}
 \begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
@@ -794,14 +794,12 @@ Step & \nolinkurl{Frozen+TF} $h_{10}$ & \nolinkurl{Bypass+TF} $h_{10}$ & \nolink
 61,929 & 19.0 & 25.5 & 17.5 & 14.4 & 50.6 & 64.7 & \textbf{0.2011} / 0.407 & 0.1358 / 0.414 & 0.0701 / \textbf{0.0962} / 0.0704 / 0.1305 \\
 \end{longtable}}
 \endgroup
-\end{landscape}
 
 Training-loss spikes ($> 2\times$ median of prior 20 entries): \nolinkurl{Frozen + TF} = 0, \nolinkurl{Frozen + Noise} = 0, \nolinkurl{Bypass + TF} = 13, \nolinkurl{Bypass + Noise} = 3 (0 overlapping steps). Frozen-encoder between-frame latent variance is constant at 0.406.
 
 \subsection{All Six Weight-Averaging Windows vs. Member Extrema}\label{sec-c-2}
 
 Source: \nolinkurl{outputs/figures/avg_windows/avg_windows.md}.
-\begin{landscape}
 \begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
@@ -899,8 +897,8 @@ Condition & \nolinkurl{frozen} (pilot FP16 / FP32) & \nolinkurl{head} (pilot / s
 \end{longtable}}
 \endgroup
 
-\textbf{Panel 2: 6-Condition Training Mix (incl. \nolinkurl{random_t}) --- All Arms (FP32, s0 / s1)}
 \begin{landscape}
+\textbf{Panel 2: 6-Condition Training Mix (incl. \nolinkurl{random_t}) --- All Arms (FP32, s0 / s1)}
 \begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
@@ -931,10 +929,8 @@ Condition & \nolinkurl{frozen} & \nolinkurl{head} & \nolinkurl{LoRA} & \nolinkur
 \nolinkurl{random_t} & 46.21 & 48.82 / 41.66 & 42.27 / 44.25 & 44.10 / 41.28 & 37.97 / 43.52 & 42.41 / 36.58 & 45.17 / 47.76 & 32.21 / 13.38 & 39.54 / 40.72 & 42.01 / 36.95 \\
 \end{longtable}}
 \endgroup
-\end{landscape}
 
 \textbf{Panel 3: \nolinkurl{bisim} v3 Split-Learning-Rate Full Control Table (8 Conditions $\times$ 3 Arms $\times$ 2 Seeds, FP32; Source: \nolinkurl{notes/visual_benchmark.md:556-593})}
-\begin{landscape}
 \begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
@@ -962,12 +958,10 @@ Condition & \nolinkurl{frozen} & \nolinkurl{joint_split} (s0 / s1) & \nolinkurl{
 \nolinkurl{random_t} & 46.21 & 40.56 / 41.27 & 39.05 / 41.07 & 40.71 / 36.27 & $-$5.65 / $-$4.94 & $-$1.51 / $-$0.20 & +0.15 / $-$4.99 \\
 \end{longtable}}
 \endgroup
-\end{landscape}
 
 \subsection{Training Diagnostics (\texorpdfstring{\nolinkurl{predft}}{predft}, \texorpdfstring{\nolinkurl{joint}}{joint}, \texorpdfstring{\nolinkurl{bisim}}{bisim} v1, v2, and v3)}\label{sec-c-5}
 
 Source: \nolinkurl{notes/visual_benchmark.md} (L246--253, 302--307, 428--438, 456--469, 608--624).
-\begin{landscape}
 \begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
