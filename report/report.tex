@@ -1,105 +1,57 @@
-% Compiled cleanly with XeLaTeX or Tectonic (template adapted from report/ke_deng_revision/report.tex)
-\PassOptionsToPackage{unicode}{hyperref}
-\PassOptionsToPackage{hyphens}{url}
-\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
-\documentclass[
-  10pt,
-  a4paper,
-]{article}
-\usepackage{xcolor}
-\usepackage[margin=22mm]{geometry}
-\usepackage{amsmath,amssymb}
-\setcounter{secnumdepth}{3}
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2027_conference,times}
+
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
-  \usepackage{textcomp}
-\else
-  \usepackage{unicode-math}
-  \defaultfontfeatures{Scale=MatchLowercase}
-  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
 \fi
-\usepackage{lmodern}
-\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
-\IfFileExists{microtype.sty}{%
-  \usepackage[]{microtype}
-  \UseMicrotypeSet[protrusion]{basicmath}
-}{}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{6pt plus 2pt minus 1pt}
-\usepackage{longtable,booktabs,array}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array,calc}
 \newcounter{none}
-\usepackage{calc}
-\usepackage{etoolbox}
-\makeatletter
-\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
-\makeatother
-\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
-\makesavenoteenv{longtable}
 \usepackage{graphicx}
 \graphicspath{{../}{./}}
-\def\fps@figure{htbp}
-\setlength{\emergencystretch}{3em}
-\providecommand{\tightlist}{%
-  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \usepackage{pdflscape}
 \usepackage{xurl}
-\usepackage{fancyhdr}
-\usepackage{caption}
-\usepackage{enumitem}
-\setlength{\headheight}{14pt}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small When Do Representations Matter for DINO-WM?}
-\fancyhead[R]{\small CSCI 8945, Fall 2026}
-\fancyfoot[C]{\small\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-\setcounter{tocdepth}{2}
-\setlist{itemsep=0.3em,topsep=0.4em}
-\captionsetup{font=small,labelfont=bf}
-\usepackage{bookmark}
-\urlstyle{same}
+\usepackage{hyperref}
 \hypersetup{
   pdftitle={When Do Representations Matter for DINO-WM? Checkpoint Sensitivity and Adaptation under Visual Corruptions},
   pdfauthor={Ruqing Liu and Ke Deng},
   colorlinks=true,
-  linkcolor={blue},
-  filecolor={Maroon},
-  citecolor={Blue},
-  urlcolor={blue},
-  breaklinks=true}
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  breaklinks=true
+}
+\urlstyle{same}
 
-\author{}
-\date{}
+\title{When Do Representations Matter for DINO-WM?\\
+Checkpoint Sensitivity and Adaptation under Visual Corruptions}
+
+\author{Ruqing Liu \& Ke Deng \\
+University of Georgia \\
+CSCI 8945 Course Final Report (Fall 2026)
+}
+
+\iclrfinalcopy % Camera-ready layout (shows authors, hides line numbers)
 
 \begin{document}
 
-\begin{center}
-{\small CSCI 8945\quad $\cdot$\quad Fall 2026\quad $\cdot$\quad Course Final Report}\par
-\vspace{1.2em}
-{\LARGE\bfseries When Do Representations Matter for DINO-WM?\\[0.25em]
-Checkpoint Sensitivity and Adaptation\\[0.2em] under Visual Corruptions\par}
-\vspace{1.1em}
-{\large Ruqing Liu and Ke Deng}\par
-\vspace{0.35em} University of Georgia\par
-\end{center}
-\vspace{0.4em}
+\maketitle
+\lhead{CSCI 8945 Course Final Report (Fall 2026)}
+
 \begin{abstract}
 Checkpoint weight averaging over one DINO-WM epoch on Push-T brings both planning-tested averages (\nolinkurl{avg5}, \nolinkurl{avgW1}) to 0.92--0.94---matching the authors' released checkpoint---while all six tested windows cut 10-step rollout error from 19--39 px to 12.9 px (\nolinkurl{avg5}; 11.9--15.1 px across windows). Pairing input-latent noise with averaging halves 20-step error relative to the authors' checkpoint, whereas adding a trainable encoder bypass wins on the pre-registered five-checkpoint mean yet loses that edge once averaged. This reversal stems from a severe checkpoint lottery: within one run, planning swings from \textbf{0.46 to 0.90}, making single-checkpoint comparisons unreliable. Under visual corruptions, clean-target supervision (the contextual residual \nolinkurl{head}) recovers control (+19 pp texture, +12 pp composed), whereas prediction-loss adaptation yields no consistent gain on encoder, predictor, or joint arms, and all three discounted-bisimulation attempts proved undecidable on harmful bases. State probing shows positions remain decodable (\textbf{$\le$ 7 px}) while clean-probe error surges (\textbf{13--45 px}); across pooled conditions, planning tracks clean-probe alignment ($\rho = -0.76$, vs. $-0.37$ within condition) more closely than re-fitted decodability ($\rho = -0.40$), motivating predictor--feature mismatch as a leading hypothesis. A conditional analysis shows prediction loss need not separate nuisance-retaining from nuisance-suppressing features, making clean targets and discounted bisimulation natural remedies.
 \end{abstract}
-\clearpage
-\tableofcontents
-\clearpage
 
 \section{Introduction}\label{sec-1}
 
-Latent world models predict future observations autoregressively in a learned embedding space and plan over imagined rollouts. Compounding prediction error over long horizons remains a central obstacle to closed-loop control. DINO-WM (Zhou et al., 2024) freezes a pre-trained DINOv2 encoder (Oquab et al., 2024) and trains only a Vision Transformer dynamics predictor, achieving strong zero-shot planning on Push-T (Chi et al., 2023) and navigation benchmarks. This architecture leaves an open scientific question: because gradients never reach the encoder, \textbf{the visual representation is never shaped by long-horizon prediction objectives}. If frozen features omit contact-relevant state information or induce an unfavorable geometry for autoregressive extrapolation, allowing the representation to participate in training should slow long-horizon error accumulation.
+Latent world models predict future observations autoregressively in a learned embedding space and plan over imagined rollouts. Compounding prediction error over long horizons remains a central obstacle to closed-loop control. DINO-WM~\citep{zhou2024dinowm} freezes a pre-trained DINOv2 encoder~\citep{oquab2024dinov2} and trains only a Vision Transformer dynamics predictor, achieving strong zero-shot planning on Push-T~\citep{chi2023diffusion} and navigation benchmarks. This architecture leaves an open scientific question: because gradients never reach the encoder, \textbf{the visual representation is never shaped by long-horizon prediction objectives}. If frozen features omit contact-relevant state information or induce an unfavorable geometry for autoregressive extrapolation, allowing the representation to participate in training should slow long-horizon error accumulation.
 
 We test this hypothesis across two complementary regimes on Push-T. First, under \textbf{clean inputs}, we retrain world models for one full epoch on all 18,685 trajectories in a pre-registered 2$\times$2 design crossing encoder trainability (frozen DINOv2 vs. a zero-initialized ControlNet-style encoder bypass) and training objective (one-step teacher forcing vs. input-latent noise perturbation), evaluated via state probes, sliding-window rollouts, and 50-goal closed-loop planning. Second, under \textbf{visually corrupted inputs}, we evaluate on a Push-T visual corruption benchmark (six Push-T tasks across six static/dynamic corruptions plus held-out compositions) and compare distinct training signals---clean-frame feature supervision, world-model prediction loss, predictor-side fine-tuning, joint adaptation, and a discounted bisimulation objective---within shared parameterizations on top of the authors' released checkpoint.
 
 Our study yields three contributions spanning methodology, empirical diagnosis, and theory:
-\begin{enumerate}\tightlist
+\begin{enumerate}
 \item \textbf{(i) Checkpoint weight averaging and the checkpoint lottery (clean inputs).} Under clean Push-T inputs, both planning-tested arithmetic weight averages (\nolinkurl{avg5}, \nolinkurl{avgW1}) from one training epoch reach 0.92--0.94 planning success---matching the authors' released checkpoint (0.92)---and all six tested windows reduce 10-step rollout position error below their best individual member (from 19.0--38.7 px to 12.9 px at \nolinkurl{avg5}). Pairing input-latent noise injection with averaging reduces 10-step error from 12.9 to 8.9 px and 20-step error from 26.7 to 13.6 px (half the authors' released checkpoint's 28.0 px), though closed-loop planning saturates near its ceiling (0.94 vs. 0.92). On the pre-registered five-checkpoint mean, combining the trainable encoder bypass with input-latent noise (\nolinkurl{Bypass + Noise}) achieves a significant improvement ($-$6.0 px [$-$9.6, $-$2.2], interaction $-$5.5 px [$-$9.9, $-$0.6]) that vanishes under weight averaging (+1.6 px [+0.2, +3.1]); we report both protocols side by side. This sensitivity stems from a stark \textbf{checkpoint lottery}: within a single frozen-encoder teacher-forcing run (\nolinkurl{Frozen + TF}), planning success jumps from \textbf{0.46 to 0.90} across checkpoints (and 0.46 to 0.92 across adjacent checkpoints 3,300 steps apart), rendering single-checkpoint model comparisons untrustworthy.
 \item \textbf{(ii) Clean supervision succeeds where prediction-loss rapid adaptation fails (corrupted inputs and analysis).} When inputs are degraded by visual corruptions, a clean-target-supervised contextual residual \nolinkurl{head} adapter robustly improves planning overlap (+19 pp on background texture and +12 pp on composed corruptions, reproduced in FP32 across two training seeds), whereas rank-4 \nolinkurl{LoRA} is stronger on \nolinkurl{static_t} (+15.6 / +11.8 pp) yet sensitive to retraining across training mixes and seeds. Replacing clean-frame supervision with the world model's own prediction loss fails to improve consistently over the frozen baseline across encoder-side, predictor-side, and joint arms, while all three rapid-bisimulation attempts proved undecidable on harmful adaptation bases. We provide a conditional analysis showing that prediction loss need not distinguish nuisance-retaining from nuisance-suppressing representations, consistent with all five prediction-loss experiments yielding no consistent gain (\nolinkurl{e2pred}, \nolinkurl{random_t}, \nolinkurl{predft}, \nolinkurl{joint}, and \nolinkurl{bisim}).
 \item \textbf{(iii) Distribution matching, not positional decodability, tracks control across conditions.} Probing features across both regimes shows that clean frozen DINOv2 already makes T-block and pusher positions decodable to \textasciitilde{}3 px (3\% of the 100 px block size), and even the harshest visual corruptions keep re-fitted probe error at \textbf{$\le$ 7 px} while pushing clean-probe error to \textbf{13--45 px}. Across pooled conditions, closed-loop planning correlates strongly with clean-space alignment (Spearman $\rho = -0.76$ [$-$0.88, $-$0.56]; within-condition pooled-rank $\rho = -0.37$) and more weakly with re-fitted probe decodability ($\rho = -0.40$ [$-$0.62, $-$0.12]; within-condition $-0.10$). Both regimes therefore motivate maintaining predictor--feature distribution alignment as a leading mechanistic hypothesis.
@@ -128,16 +80,16 @@ where $\operatorname{sg}(\cdot)$ denotes stop-gradient (present trivially when $
 \subsection{Three-Tier Evaluation Metrics}\label{sec-3-2}
 
 To avoid conflating latent-space geometry across different encoders---whose latent scales differ---we evaluate clean-input models on three tiers:
-\begin{enumerate}\tightlist
+\begin{enumerate}
 \item \textbf{Physical state probe (readout floor and rollout error).} A lightweight spatial-softmax state probe (\nolinkurl{rswm/eval/probe.py}, per-patch 2-layer GELU MLP of width 128 $\to$ keypoint heatmaps + sub-patch offsets + attention-pooled block-angle head) is trained exclusively on real-frame latents to predict Push-T agent $(x, y)$, T-block $(x, y)$ in 512 px world coordinates, and block angle $(\sin\alpha, \cos\alpha)$. Error on real encoded frames defines the \textbf{probe floor} (measuring state decodability under this probe family); error on predicted rollout latents $\hat{z}_{t+k}$ defines the \textbf{$h_k$ rollout position error}.
-\item \textbf{Sliding-window rollout metrics.} On the 21-scene validation split, we evaluate 229 sliding windows (stride 10 raw steps, horizon up to $h_{20}$) and report scene-mean probe position error at $h_1, h_5, h_{10}, h_{20}$, latent MSE normalized by a copy-last-frame baseline (\nolinkurl{latent ratio}), and action sensitivity (normalized divergence under foreign-scene actions), using the repository's baseline-relative rollout protocol (related to MMBench2; Hansen \& Wang, 2026).
+\item \textbf{Sliding-window rollout metrics.} On the 21-scene validation split, we evaluate 229 sliding windows (stride 10 raw steps, horizon up to $h_{20}$) and report scene-mean probe position error at $h_1, h_5, h_{10}, h_{20}$, latent MSE normalized by a copy-last-frame baseline (\nolinkurl{latent ratio}), and action sensitivity (normalized divergence under foreign-scene actions), using the repository's baseline-relative rollout protocol (related to MMBench2; \citealp{hansen2026hallucination}).
 \item \textbf{Closed-loop planning.} Using upstream \nolinkurl{plan.py}, CEM/MPC (300 samples, top-30 elites, 30 optimization steps, \nolinkurl{goal_H = 5}, up to 3 MPC iterations) plans over 50 validation goals. Following upstream \nolinkurl{pusht_wrapper.py}, a trial succeeds when the 4-D joint agent-and-block position error is $< 20\text{ px}$ and block angular error is $< \pi/9$; we report cumulative success after iteration 2 with Wilson 95\% confidence intervals (half-width approximately $\pm 7\text{-}8$ percentage points near 0.9).
 \end{enumerate}
 
 \subsection{Clean 2\texorpdfstring{$\times$}{x}2 Axes and Visual Corruption Benchmark Formalization}\label{sec-3-3}
 
 Under clean inputs, we factor the training problem along two controlled axes:
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Encoder}: Frozen (frozen DINOv2) or Bypass (zero-initialized parallel bypass).
 \item \textbf{Objective}: TF (one-step teacher forcing) or Noise (input-latent noise injection).
 \end{itemize}
@@ -149,7 +101,7 @@ Under visual corruptions, let $\tilde{o}_t = \mathcal{C}_c(o_t)$ denote an obser
 
 \subsection{ControlNet-Style Zero-Initialized Encoder Bypass (\texorpdfstring{\nolinkurl{Bypass}}{Bypass})}\label{sec-4-1}
 
-To let representations respond to world-model gradients without forgetting pre-trained features or altering initialization, our trainable encoder bypass (\nolinkurl{rswm/models/e2_dino_ctrl.py}, \nolinkurl{notes/e2_design.md}) borrows the zero-initialized parallel branch design of ControlNet (Zhang et al., 2023) and ControlVLA (Li et al., 2025): it leaves all 12 blocks of DINOv2 ViT-S/14 frozen and adds a trainable parallel bypass $g_{\text{bp}}$ initialized as a deep copy of the last three transformer blocks plus final LayerNorm, feeding a zero-initialized linear projection $W_{\text{zero}} \in \mathbb{R}^{384 \times 384}$ (5.47M trainable parameters):
+To let representations respond to world-model gradients without forgetting pre-trained features or altering initialization, our trainable encoder bypass (\nolinkurl{rswm/models/e2_dino_ctrl.py}, \nolinkurl{notes/e2_design.md}) borrows the zero-initialized parallel branch design of ControlNet~\citep{zhang2023controlnet} and ControlVLA~\citep{li2025controlvla}: it leaves all 12 blocks of DINOv2 ViT-S/14 frozen and adds a trainable parallel bypass $g_{\text{bp}}$ initialized as a deep copy of the last three transformer blocks plus final LayerNorm, feeding a zero-initialized linear projection $W_{\text{zero}} \in \mathbb{R}^{384 \times 384}$ (5.47M trainable parameters):
 \[
 f_{\text{bp}}(o) = z_{\text{dino}}(o) + \Delta(o), \qquad \Delta(o) = W_{\text{zero}}\!\left(g_{\text{bp}}(x_{\text{mid}}(o))\right),
 \]
@@ -157,7 +109,7 @@ where $x_{\text{mid}}$ is the frozen output of block 9. At step 0, $\Delta \equi
 
 \subsection{Input-Latent Noise Perturbation (\texorpdfstring{\nolinkurl{Noise}}{Noise})}\label{sec-4-2}
 
-Motivated by perturbation-based regularization for narrowing the train--test rollout gap in world models (Agrawal et al., 2025; arXiv:2512.09929), our input-latent noise objective (\nolinkurl{configs/objective/t3_perturb.yaml}) keeps the one-step teacher-forced loss structure but injects zero-mean Gaussian noise into the predictor's input visual and proprioceptive latents during training:
+Motivated by perturbation-based regularization for narrowing the train--test rollout gap in world models~\citep{agrawal2025closing}, our input-latent noise objective (\nolinkurl{configs/objective/t3_perturb.yaml}) keeps the one-step teacher-forced loss structure but injects zero-mean Gaussian noise into the predictor's input visual and proprioceptive latents during training:
 \[
 \tilde{z}_t^{\text{vp}} = z_t^{\text{vp}} + \epsilon_t, \qquad \epsilon_t \sim \mathcal{N}\!\left(0,\; (0.1\,\hat{\sigma}_{\text{batch}})^2 I\right),
 \]
@@ -165,7 +117,7 @@ where $\hat{\sigma}_{\text{batch}}$ is the per-batch latent standard deviation. 
 
 \subsection{Checkpoint Weight Averaging}\label{sec-4-3}
 
-Upstream DINO-WM trains with constant AdamW learning rates ($5 \times 10^{-4}$, no decay), and late checkpoints vary substantially; a shared loss basin is a plausible motivation for averaging rather than an independently established property of these runs. Inspired by Stochastic Weight Averaging (Izmailov et al., 2018), we compute the unweighted arithmetic mean of trainable parameters over a window $\mathcal{W}$ of saved checkpoints (\nolinkurl{rswm.eval.avg_ckpt}):
+Upstream DINO-WM trains with constant AdamW learning rates ($5 \times 10^{-4}$, no decay), and late checkpoints vary substantially; a shared loss basin is a plausible motivation for averaging rather than an independently established property of these runs. Inspired by Stochastic Weight Averaging~\citep{izmailov2018swa}, we compute the unweighted arithmetic mean of trainable parameters over a window $\mathcal{W}$ of saved checkpoints (\nolinkurl{rswm.eval.avg_ckpt}):
 \[
 \bar{\phi}_{\mathcal{W}} = \frac{1}{|\mathcal{W}|} \sum_{t \in \mathcal{W}} \phi_t
 \]
@@ -174,16 +126,16 @@ Upstream DINO-WM trains with constant AdamW learning rates ($5 \times 10^{-4}$, 
 \subsection{Visual Corruption Benchmark Arms: Comparing Training Signals}\label{sec-4-4}
 
 On our Push-T visual corruption suite (\nolinkurl{notes/visual_benchmark.md}), we compare training signals within matched lightweight adapter architectures on top of the authors' released Push-T checkpoint (\nolinkurl{outputs/pusht_official_checkpoint/dynamics.pt}, verified to $0.0$ max-abs one-step difference against upstream \nolinkurl{VWorldModel}):
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Clean-target supervised adapters (12,288 params each):}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \nolinkurl{head}: a contextual residual head operating on frozen DINO patch tokens combining local, fixed $3 \times 3$ neighborhood, and global patch features through a rank-8 bottleneck (residual weight 0.1).
-\item \nolinkurl{LoRA} (\nolinkurl{DualDinoLoRA}): rank-4 LoRA (Hu et al., 2022) on the Q and V projections of the final two DINOv2 blocks blended at weight 0.1 with the frozen branch.
+\item \nolinkurl{LoRA} (\nolinkurl{DualDinoLoRA}): rank-4 LoRA~\citep{hu2022lora} on the Q and V projections of the final two DINOv2 blocks blended at weight 0.1 with the frozen branch.
 \end{itemize}
 Both train for 400 AdamW steps (batch 8, lr $3 \times 10^{-4}$) to minimize feature MSE against the frozen DINO encoding of the \emph{paired clean frame}.
 \item \textbf{Prediction-loss encoder adaptation (\nolinkurl{e2pred}, 12,288 params):} Uses the exact \nolinkurl{DualDinoLoRA} architecture, initialization, and batch index stream as \nolinkurl{LoRA}, replacing clean-frame MSE with the frozen official predictor's one-step prediction loss on corrupted 4-frame sequences (frameskip 5) plus relative residual penalty $\rho = 0.1$---requiring \textbf{no clean frames}.
 \item \textbf{Predictor-side (\nolinkurl{predft}, \nolinkurl{predft_lowlr}, 79,048 params) and joint (\nolinkurl{joint}, 91,336 params) adaptation:} \nolinkurl{predft} freezes the encoder and applies rank-4 Q/V LoRA (\nolinkurl{rswm/models/predictor_lora.py}, 68,544 params, zero-initialized $B$) plus trainable LayerNorm affine parameters (10,504 params) across all 6 ViT predictor blocks, minimizing one-step prediction loss on corrupted windows (400 steps at lr $3 \times 10^{-4}$; diagnostic \nolinkurl{predft_lowlr} uses 100 steps at lr $3 \times 10^{-5}$). \nolinkurl{joint} trains the \nolinkurl{predft} predictor LoRA and \nolinkurl{e2pred} encoder LoRA simultaneously.
-\item \textbf{Discounted bisimulation anchor (\nolinkurl{bisim} / \nolinkurl{bisim_norho}, v1, v2, and v3):} Adds the JEPA-Bisim metric loss (Toso et al., 2026; extending deep bisimulation metrics of DBC, Zhang et al., 2021) and VICReg-style variance--covariance regularization (Bardes et al., 2022) to the \nolinkurl{joint} architecture (\nolinkurl{rswm/bisim_loss.py}), pairing each batch of 8 windows with 192 detached windows from a 1,000-entry memory bank via random permutation and independent actions:
+\item \textbf{Discounted bisimulation anchor (\nolinkurl{bisim} / \nolinkurl{bisim_norho}, v1, v2, and v3):} Adds the JEPA-Bisim metric loss~\citep{toso2026jepabisim} (extending deep bisimulation metrics of DBC, \citealp{zhang2021dbc}) and VICReg-style variance--covariance regularization~\citep{bardes2022vicreg} to the \nolinkurl{joint} architecture (\nolinkurl{rswm/bisim_loss.py}), pairing each batch of 8 windows with 192 detached windows from a 1,000-entry memory bank via random permutation and independent actions:
 \[
 \mathcal{L}_{\text{bisim}} = \mathbb{E}\!\left[\left(d(h(z_t), h(z'_t)) - \gamma\, d_T(h(T(z_t, a_t)), h(T(z'_t, a'_t)))\right)^2\right], \qquad \gamma = 0.99,
 \]
@@ -213,10 +165,10 @@ For an isolated nuisance distance $d_n$ under an identity transition, identical 
 which favors contraction for $0 \le \gamma < 1$ (if the future branch is detached, the local derivative at equality is instead $2(1-\gamma)d_n$). Our implementation uses different distances (smooth-$L_1$ vs. Euclidean), a learned projection head with LayerNorm, detached replay partners, predicted next features, and VC regularization, so this toy identity cannot be substituted directly into the implemented gradient. This clarifies why \S{}7 compares training signals empirically rather than claiming to prove that any single signal is necessary.
 
 \section{Data}\label{sec-5}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Push-T clean dataset (\nolinkurl{pusht_noise}).} The training split contains \textbf{18,685 trajectories} structured as exactly 185 distinct initial scenes $\times$ 101 noisy replays (lengths 49--246 raw steps, mean 125; \nolinkurl{notes/experiments.md:527}, \nolinkurl{notes/dino_wm_walkthrough.md:11}). Slicing with \nolinkurl{num_hist = 3}, \nolinkurl{num_pred = 1}, and \nolinkurl{frameskip = 5} produces \textbf{1,981,721} four-frame windows; at batch size 32 (\nolinkurl{drop_last = False}, final batch of 25 slices retained), one full epoch is \textbf{61,929 optimizer steps}.
 \item \textbf{Scene-disjoint validation split (\nolinkurl{pusht_noise/val}).} The 21 validation trajectories (raw lengths 76--167) have 21 distinct initial states separated from every training scene by at least 54 px combined agent-plus-block distance (\nolinkurl{notes/experiments.md:530-534}). Sliding starts every 10 raw steps yield \textbf{229 windows}: all 21 scenes cover steps $h_1$--$h_{13}$, 19 cover $h_{15}$, and 14 scenes (42 windows) reach $h_{20}$.
-\item \textbf{The authors' released checkpoint.} Inspecting \nolinkurl{data/checkpoints/dino_wm/outputs/pusht/checkpoints/model_latest.pth} (\nolinkurl{outputs/pusht_official_checkpoint/payload_keys.json}; Appendix D) shows \nolinkurl{epoch = 2} and an exact Adam step count of \textbf{123,858 parameter updates} across all 69 predictor and 44 decoder parameter states---precisely $2 \times 61,929$ updates, or twice our one-epoch update budget (total samples seen cannot be determined because distributed process count is absent from the payload).\footnote{Zhou et al. (2024) report training Push-T for 100 epochs in the paper; we cite "100 epochs" only as the published schedule and refer throughout to the publicly distributed weights strictly as \emph{the authors' released checkpoint} (123,858 recorded updates).}
+\item \textbf{The authors' released checkpoint.} Inspecting \nolinkurl{data/checkpoints/dino_wm/outputs/pusht/checkpoints/model_latest.pth} (\nolinkurl{outputs/pusht_official_checkpoint/payload_keys.json}; Appendix D) shows \nolinkurl{epoch = 2} and an exact Adam step count of \textbf{123,858 parameter updates} across all 69 predictor and 44 decoder parameter states---precisely $2 \times 61,929$ updates, or twice our one-epoch update budget (total samples seen cannot be determined because distributed process count is absent from the payload).\footnote{\citet{zhou2024dinowm} report training Push-T for 100 epochs in the paper; we cite "100 epochs" only as the published schedule and refer throughout to the publicly distributed weights strictly as \emph{the authors' released checkpoint} (123,858 recorded updates).}
 \item \textbf{Visual corruption benchmark (Push-T).} Six newly seeded physically reachable Push-T tasks (IDs \nolinkurl{14800002}, \nolinkurl{05}, \nolinkurl{08}, \nolinkurl{13}, \nolinkurl{26}, \nolinkurl{53}; two per translation, rotation, and combined stratum, \nolinkurl{task_seed = 14800000}) are evaluated under seven original conditions---\nolinkurl{clean}, \nolinkurl{static_t} (opaque T occluder covering 20\%/40\% initial foreground), \nolinkurl{moving_t} (sinusoidal image-plane path, unseen in training), \nolinkurl{clutter} (2/5 similar T decoys behind foreground), \nolinkurl{texture} (periodic colored background), \nolinkurl{blur} (Gaussian radius 1.2/2.8 px), and \nolinkurl{composed} (texture + static T + blur, unseen combination)---plus two dynamic extensions: \nolinkurl{random_t} (Gaussian random-walk T occluder, 5-step displacement std 20.1--28.2 px across the 6 tasks) and \nolinkurl{random_t_mild} ($\sigma$ halved to 4.49--6.32 px/env-step). Adapters train on 200 Push-T training trajectories $\times$ 2 anchor frames (balanced mild/strong severity) and validate on 20 separate trajectories; evaluation uses strong severity with clean goal images (\nolinkurl{notes/visual_benchmark.md}).
 \end{itemize}
 
@@ -231,12 +183,12 @@ For the clean 2$\times$2, all four cells share an identical slice permutation (\
 \subsection{Planning Arms and Weight-Averaging Windows}\label{sec-6-2}
 
 Table 1 defines all 12 closed-loop Push-T planning arms (evaluated on field-for-field identical 50 goals verified by \nolinkurl{plan_targets.pkl} sha1 hashes, \nolinkurl{seed = 99}, \nolinkurl{max_iter = 3}, FP32). Table 2 independently lists the weight-averaging windows.
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2134}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3492}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4074}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2112}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3456}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4032}}@{}}
 \toprule\noalign{}
 Arm & Model \& Checkpoint & Role \\
 \midrule\noalign{}
@@ -253,12 +205,12 @@ Arm & Model \& Checkpoint & Role \\
 \textbf{L} & \nolinkurl{Frozen + TF} \nolinkurl{avgW1} & Triggered early-window planning \\
 \end{longtable}}
 \endgroup
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2134}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3492}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4074}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2112}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3456}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4032}}@{}}
 \toprule\noalign{}
 Window & Checkpoints Averaged & Cells Evaluated for Rollout \\
 \midrule\noalign{}
@@ -278,16 +230,16 @@ Among the averaging windows in Table 2, only \nolinkurl{avg5} and \nolinkurl{avg
 \subsection{Visual Benchmark Arms, Precision, and Compute}\label{sec-6-3}
 
 Table 3 summarizes every visual benchmark arm. All runs enforce \textbf{FP32 planning} (\nolinkurl{RSWM_PLAN_FP32=1}, disabling FP16 autocast in \nolinkurl{rswm/pusht_control.plan}), run two independent training seeds (0 and 1, reported separately) on identical task/layout seeds (\nolinkurl{14800000}) and batch streams (\nolinkurl{batch_seed = 8361}), and verify reference-arm compatibility via tolerant task comparison (\nolinkurl{rswm/visual_bench_compare.py}: exact equality on all task-definition fields, \nolinkurl{atol = 1e-6} on derived initial-coverage floats).
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1940}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1920}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}@{}}
 \toprule\noalign{}
 Arm & Trainable Module(s) & Trainable Params & Supervision Signal & Steps & Learning Rate & Seeds \\
 \midrule\noalign{}
@@ -312,16 +264,16 @@ Arm & Trainable Module(s) & Trainable Params & Supervision Signal & Steps & Lear
 \section{Results}\label{sec-7}
 
 \subsection{Does the frozen representation lack physical state information?}\label{sec-7-1}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1940}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1920}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}@{}}
 \toprule\noalign{}
 Model (valid, 21 scenes) & Probe Floor (px) & $h_1$ (px) & $h_{10}$ (px) & $h_{20}$ (14 scenes, px) & Block-Moving Growth (px/step) & Other-Step Growth (px/step) \\
 \midrule\noalign{}
@@ -338,20 +290,20 @@ On real validation frames, the frozen DINOv2 encoder (\nolinkurl{Frozen}) achiev
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/figures/e0_vs_e2/step61929/fig_onset_contact.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/figures/e0_vs_e2/step61929/fig_onset_contact.png}
 \caption{Rollout error growth during block-moving steps (displacement $> 1\text{ px}$, contact proxy) versus other steps (\nolinkurl{step61929}, 21 validation scenes).}\label{fig:onset-contact}
 \end{figure}
 
 
 \subsection{How large are the effects of trainable representations and noise injection in the 2\texorpdfstring{$\times$}{x}2?}\label{sec-7-2}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2304}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}@{}}
 \toprule\noalign{}
 Cell / Contrast & Last-5 Mean $h_{10}$ (px) & Last-5 Mean $h_{20}$ (px) & \nolinkurl{avg5} $h_{10}$ (px) & \nolinkurl{avg5} $h_{20}$ (px) \\
 \midrule\noalign{}
@@ -376,20 +328,20 @@ On the pre-registered last-five-checkpoint mean (two-level bootstrap; Figure~\re
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/figures/2x2/fig_2x2_h10.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/figures/2x2/fig_2x2_h10.png}
 \caption{Clean full-epoch 2$\times$2 comparison on valid $h_{10}$ probe position error (last-five-checkpoint mean vs. \nolinkurl{avg5}).}\label{fig:2x2-h10}
 \end{figure}
 
 
 \subsection{How volatile are individual checkpoints, and does weight averaging resolve it?}\label{sec-7-3}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2304}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}@{}}
 \toprule\noalign{}
 \nolinkurl{Frozen + TF} Checkpoint / Window & Arm & $h_{10}$ Error (px) & $h_{20}$ Error (px) & Planning Success (50 goals, Wilson 95\% CI) \\
 \midrule\noalign{}
@@ -414,20 +366,20 @@ Within a single \nolinkurl{Frozen + TF} training run, closed-loop planning acts 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/figures/planning_curve/fig_success_vs_step.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/figures/planning_curve/fig_success_vs_step.png}
 \caption{Closed-loop Push-T planning success across individual checkpoints and evaluated weight averages (50 shared goals, Wilson 95\% CIs).}\label{fig:planning-curve}
 \end{figure}
 
 
 \subsection{When inputs are visually corrupted, does clean-supervised representation adaptation help?}\label{sec-7-4}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2304}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}@{}}
 \toprule\noalign{}
 Condition (6 Push-T tasks, FP32) & \nolinkurl{frozen} & \nolinkurl{head} (s0 / s1) & \nolinkurl{LoRA} (s0 / s1) & \nolinkurl{e2pred} (s0 / s1) \\
 \midrule\noalign{}
@@ -452,30 +404,30 @@ Replacing clean-frame MSE with the frozen official predictor's one-step predicti
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/visual_bench_e2_s0/comparison.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/visual_bench_e2_s0/comparison.png}
 \caption{Push-T visual corruption benchmark comparison across seven conditions (training seed 0, FP32, six shared tasks).}\label{fig:visual-s0}
 \end{figure}
 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/visual_bench_e2_s1/comparison.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/visual_bench_e2_s1/comparison.png}
 \caption{Push-T visual corruption benchmark comparison across seven conditions (training seed 1, FP32, six shared tasks).}\label{fig:visual-s1}
 \end{figure}
 
 
 \subsection{Do visual corruptions destroy state information, or shift the feature distribution?}\label{sec-7-6}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1552}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1536}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}@{}}
 \toprule\noalign{}
 Protocol (valid 21 scenes, px) & \nolinkurl{clean} & \nolinkurl{static_t} & \nolinkurl{moving_t} & \nolinkurl{clutter} & \nolinkurl{texture} & \nolinkurl{blur} & \nolinkurl{composed} \\
 \midrule\noalign{}
@@ -497,14 +449,14 @@ Importantly, \nolinkurl{head}'s largest control gain on \nolinkurl{texture} (+19
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/visual_bench_probe/scatter_A.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/visual_bench_probe/scatter_A.png}
 \caption{Descriptive scatter of Protocol A (clean-trained probe) error versus closed-loop overlap across 49 arm-condition-seed points (pooled Spearman $\rho = -0.758$, within-condition $-0.372$).}\label{fig:probe-a}
 \end{figure}
 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/visual_bench_probe/scatter_B.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/visual_bench_probe/scatter_B.png}
 \caption{Descriptive scatter of Protocol B (re-fitted probe) error versus closed-loop overlap across 49 arm-condition-seed points (pooled Spearman $\rho = -0.399$, within-condition $-0.102$).}\label{fig:probe-b}
 \end{figure}
 
@@ -512,12 +464,12 @@ Importantly, \nolinkurl{head}'s largest control gain on \nolinkurl{texture} (+19
 \subsection{Why does prediction loss push features off-distribution, and what falsifiable prediction follows?}\label{sec-7-7}
 
 The random-occluder experiment was pre-registered as a falsifiable prediction of the earlier gradient argument and was refuted (\S{}7.8).
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2134}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3492}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4074}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2112}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3456}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4032}}@{}}
 \toprule\noalign{}
 Candidate explanation & What existing results show & What would discriminate it \\
 \midrule\noalign{}
@@ -534,15 +486,15 @@ Bisimulation regularization promotes useful contraction & Current rapid-adaptati
 The random-occluder experiment remains useful as a falsified empirical conjecture rather than verification of a single competing mechanism; next, we report the direct test on \nolinkurl{random_t} and \nolinkurl{random_t_mild}.
 
 \subsection{Does prediction loss succeed on unpredictable distractors (\texorpdfstring{\nolinkurl{random_t}}{random_t} and \texorpdfstring{\nolinkurl{random_t_mild}}{random_t_mild})?}\label{sec-7-8}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2263}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2112}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}@{}}
 \toprule\noalign{}
 Experiment \& Condition (FP32, 6 tasks) & \nolinkurl{frozen} & \nolinkurl{head} (s0 / s1) & \nolinkurl{LoRA} (s0 / s1) & \nolinkurl{e2pred} (s0 / s1) & \nolinkurl{e2pred - frozen} (s0 / s1) \\
 \midrule\noalign{}
@@ -559,19 +511,19 @@ Under full-strength \nolinkurl{random_t} ($\sigma = 8.97$--$12.63$ px/env-step, 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/visual_bench_random_mild_s0/comparison.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/visual_bench_random_mild_s0/comparison.png}
 \caption{Mild random-walk occluder (\nolinkurl{random_t_mild}, 1,600 steps, seed 0): clean-supervised \nolinkurl{head} improves over \nolinkurl{frozen}, whereas \nolinkurl{e2pred} degrades.}\label{fig:random-mild}
 \end{figure}
 
 
 \subsection{Can predictor-side or joint adaptation restore distribution matching (\texorpdfstring{\nolinkurl{predft}}{predft}, \texorpdfstring{\nolinkurl{predft_lowlr}}{predft_lowlr}, \texorpdfstring{\nolinkurl{joint}}{joint})?}\label{sec-7-9}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2716}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2328}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2112}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2496}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2496}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2496}}@{}}
 \toprule\noalign{}
 Condition (FP32, 6 tasks, s0 / s1) & \nolinkurl{predft - frozen} (lr $3\times 10^{-4}$, 400 st) & \nolinkurl{predft_lowlr - frozen} (lr $3\times 10^{-5}$, 100 st) & \nolinkurl{joint - predft} (lr $3\times 10^{-4}$, 400 st) \\
 \midrule\noalign{}
@@ -591,25 +543,25 @@ Fine-tuning predictor Q/V LoRA + LayerNorm (\nolinkurl{predft}, 79,048 params, l
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/visual_bench_predft_s0/comparison.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/visual_bench_predft_s0/comparison.png}
 \caption{Predictor-side (\nolinkurl{predft}) and joint (\nolinkurl{joint}) adaptation across the six-condition visual benchmark (seed 0, FP32).}\label{fig:predft}
 \end{figure}
 
 
 \subsection{Can a discounted bisimulation anchor replace clean supervision (\texorpdfstring{\nolinkurl{bisim}}{bisim} v1, v2, and v3)?}\label{sec-7-10}
 \begin{landscape}
-\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1358}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1043}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1043}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1043}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1043}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1043}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1043}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1043}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1043}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1344}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1032}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1032}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1032}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1032}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1032}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1032}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1032}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1032}}@{}}
 \toprule\noalign{}
 Condition / Metric (s0 / s1) & \nolinkurl{frozen} & \nolinkurl{joint} & \nolinkurl{bisim} v1 & \nolinkurl{bisim} v2 & \nolinkurl{bisim_norho} v2 & \nolinkurl{joint_split} (v3) & \nolinkurl{bisim_split} (v3) & \nolinkurl{bisim_split_norho} (v3) \\
 \midrule\noalign{}
@@ -630,7 +582,7 @@ Motivated by the contraction example in \S{}4.5, we test a discounted bisimulati
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.88\linewidth,height=0.42\textheight,keepaspectratio]{outputs/visual_bench_bisim_v3_s0/comparison.png}
+\includegraphics[width=0.92\linewidth,height=0.38\textheight,keepaspectratio]{outputs/visual_bench_bisim_v3_s0/comparison.png}
 \caption{Split-learning-rate bisimulation v3 (\nolinkurl{joint_split}, \nolinkurl{bisim_split}, \nolinkurl{bisim_split_norho}, seed 0) across eight conditions.}\label{fig:bisim-v3}
 \end{figure}
 
@@ -647,7 +599,7 @@ Both experimental tracks caution against relying on low-level surrogates to rank
 
 \subsection{Relation to JEPA-Bisim: Complementary Scope and Evidence Strength}\label{sec-8-3}
 
-Our \nolinkurl{bisim} findings are complementary to, not contradictory with, JEPA-Bisim (Toso et al., 2026). JEPA-Bisim freezes DINOv2 and trains a dedicated per-patch bisimulation encoder $h_\eta$ (\nolinkurl{Linear-ResMLP-Linear}, $384 \to 32$ in the paper; \nolinkurl{latent_dim = 64} in code) jointly with a transition predictor from scratch for 100 epochs (\nolinkurl{bisim_lr} $5 \times 10^{-5}$, \nolinkurl{predictor_lr} $10^{-5}$, batch 40; all from \nolinkurl{conf/train.yaml} in \nolinkurl{dino_bsmpc@b5ba1a0}), planning in that new space. By contrast, our arms remain in the $196 \times 384$ DINO space, discard the v2 projection head at inference, and compute transition distances on predicted next features whereas the reference code uses observed next-frame embeddings (\nolinkurl{rswm/bisim_loss.py:21}). Accordingly, our negative rapid-adaptation results neither refute JEPA-Bisim nor imply that simply training longer would reproduce it.
+Our \nolinkurl{bisim} findings are complementary to, not contradictory with, JEPA-Bisim~\citep{toso2026jepabisim}. JEPA-Bisim freezes DINOv2 and trains a dedicated per-patch bisimulation encoder $h_\eta$ (\nolinkurl{Linear-ResMLP-Linear}, $384 \to 32$ in the paper; \nolinkurl{latent_dim = 64} in code) jointly with a transition predictor from scratch for 100 epochs (\nolinkurl{bisim_lr} $5 \times 10^{-5}$, \nolinkurl{predictor_lr} $10^{-5}$, batch 40; all from \nolinkurl{conf/train.yaml} in \nolinkurl{dino_bsmpc@b5ba1a0}), planning in that new space. By contrast, our arms remain in the $196 \times 384$ DINO space, discard the v2 projection head at inference, and compute transition distances on predicted next features whereas the reference code uses observed next-frame embeddings (\nolinkurl{rswm/bisim_loss.py:21}). Accordingly, our negative rapid-adaptation results neither refute JEPA-Bisim nor imply that simply training longer would reproduce it.
 
 \subsection{Exceptions and Unexplained Observations}\label{sec-8-4}
 
@@ -663,23 +615,8 @@ Finally, while \S{}4.5's conditional analysis helps frame the empirical pattern,
 
 First, under clean Push-T inputs, both planning-tested checkpoint weight averages (\nolinkurl{avg5}, \nolinkurl{avgW1}) from one training epoch eliminate a severe checkpoint lottery (\textbf{0.46 vs. 0.90} planning within a single run), reaching 0.92--0.94 planning (matching the authors' released checkpoint), while all six tested windows reduce rollout error below their best member (cutting 10-step error to 12.9 px at \nolinkurl{avg5}---and to 8.9 px, with $h_{20}$ = 13.6 px, half the authors' error, when combined with input-latent noise injection), reconciling why the trainable encoder bypass with noise wins on the pre-registered five-checkpoint mean yet loses under averaging. Second, under visual corruptions, state probing shows that positions remain decodable by a re-fitted probe (\textbf{$\le$ 7 px}) while clean-probe error surges to \textbf{13--45 px}; across pooled conditions, planning tracks clean-space alignment ($\rho = -0.76$; within-condition pooled-rank $-0.37$) more closely than re-fitted decodability ($\rho = -0.40$; within-condition $-0.10$), motivating predictor--feature distribution mismatch as our leading mechanistic hypothesis across both regimes. Third, clean-target supervision (the contextual residual \nolinkurl{head} adapter, +19 pp on texture and +12 pp on composed across two seeds; \nolinkurl{LoRA} +15.6/+11.8 pp on \nolinkurl{static_t}) recovers control where tested prediction-loss rapid adaptations fail, and our conditional analysis shows why prediction loss need not distinguish nuisance-retaining from nuisance-suppressing features---which is why clean targets and a discounted bisimulation term are the natural remedies. As an immediate next step, full-scale joint retraining (frozen vs. trainable-bypass encoders) on corrupted data with fresh held-out tasks will test these questions beyond the rapid-adaptation regime.
 
-\clearpage
-\section*{References}\label{references}
-\addcontentsline{toc}{section}{References}
-\begin{itemize}\tightlist
-\item Agrawal, R., Kalra, N., Parthasarathy, A., LeCun, Y., Bounou, O., Izmailov, P., \& Goldblum, M. (2025). \href{https://arxiv.org/abs/2512.09929}{Closing the Train-Test Gap in World Models for Gradient-Based Planning}. \emph{arXiv:2512.09929}.
-\item Bardes, A., Ponce, J., \& LeCun, Y. (2022). \href{https://arxiv.org/abs/2105.04906}{VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning}. \emph{ICLR 2022}.
-\item Chi, C., Feng, S., Du, Y., Xu, Z., Cousineau, E., Burchfiel, B., \& Song, S. (2023). \href{https://arxiv.org/abs/2303.04137}{Diffusion Policy: Visuomotor Policy Learning via Action Diffusion}. \emph{RSS 2023} (Push-T benchmark).
-\item Hansen, N., \& Wang, X. (2026). \href{https://arxiv.org/abs/2606.27326}{Hallucination in World Models is Predictable and Preventable}. \emph{arXiv:2606.27326} (includes MMBench2).
-\item Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., \& Chen, W. (2022). \href{https://arxiv.org/abs/2106.09685}{LoRA: Low-Rank Adaptation of Large Language Models}. \emph{ICLR 2022}.
-\item Izmailov, P., Podoprikhin, D., Garipov, T., Vetrov, D., \& Wilson, A. G. (2018). \href{https://arxiv.org/abs/1803.05407}{Averaging Weights Leads to Wider Optima and Better Generalization}. \emph{UAI 2018} (SWA).
-\item Li, P., Wu, Y., Xi, Z., Li, W., Huang, Y., Zhang, Z., Chen, Y., Wang, J., Zhu, S.-C., Liu, T., \& Huang, S. (2025). \href{https://arxiv.org/abs/2506.16211}{ControlVLA: Few-shot Object-centric Adaptation for Pre-trained Vision-Language-Action Models}. \emph{CoRL 2025}.
-\item Oquab, M., Darcet, T., Moutakanni, T., et al. (2024). \href{https://arxiv.org/abs/2304.07193}{DINOv2: Learning Robust Visual Features without Supervision}. \emph{TMLR 2024}.
-\item Toso, L. F., Shadunts, D., Lu, Y., Geng, G., Sharma, N., Zhan, D., Nguyen, N. H., \& Anderson, J. (2026). \href{https://arxiv.org/abs/2602.18639}{JEPA-Bisim: Learning Robust Visual Representations for Planning with Joint-Embedding Predictive World Models}. \emph{arXiv:2602.18639} (reference implementation \nolinkurl{dino_bsmpc@b5ba1a0}).
-\item Zhang, A., McAllister, R., Calandra, R., Gal, Y., \& Levine, S. (2021). \href{https://arxiv.org/abs/2006.10742}{Learning Invariant Representations for Reinforcement Learning without Reconstruction}. \emph{ICLR 2021} (DBC).
-\item Zhang, L., Rao, A., \& Agrawala, M. (2023). \href{https://arxiv.org/abs/2302.05543}{Adding Conditional Control to Text-to-Image Diffusion Models}. \emph{ICCV 2023} (ControlNet).
-\item Zhou, G., Pan, H., LeCun, Y., \& Pinto, L. (2024). \href{https://arxiv.org/abs/2411.04983}{DINO-WM: World Models on Pre-trained Visual Features Enable Zero-Shot Planning}. \emph{arXiv:2411.04983}.
-\end{itemize}
+\bibliography{references}
+\bibliographystyle{iclr2027_conference}
 
 \clearpage
 \appendix
@@ -687,7 +624,7 @@ First, under clean Push-T inputs, both planning-tested checkpoint weight average
 \section{Protocol Details and Compute Summary}\label{app-a}
 
 \subsection{Data Splits, Sliding Windows, and Resampling}\label{sec-a-1}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Clean Push-T training split (\nolinkurl{pusht_noise/train})}: 18,685 trajectories = 185 distinct initial scenes $\times$ 101 noisy replays (index $101k \dots 101k+100$ for scene $k$; constant episode length within each scene). Four-frame windows (\nolinkurl{num_hist = 3}, \nolinkurl{num_pred = 1}, \nolinkurl{frameskip = 5}) yield 1,981,721 slices, deterministically permuted via \nolinkurl{np.random.default_rng(1234)} (permutation sha1 \nolinkurl{5448f5df757f7fba}; first 50 batch slice and state-tensor hashes verified identical across all four 2$\times$2 cells). Batch size 32 with \nolinkurl{drop_last = False} produces 61,929 steps/epoch (last batch 25 slices).
 \item \textbf{Clean Push-T validation split (\nolinkurl{pusht_noise/val})}: 21 trajectories (raw lengths 76--167), all scene-disjoint from train (minimum combined agent+block initial distance to nearest training scene = 54 px). Sliding starts every 10 raw steps produce 229 windows; active scene counts $n_{\text{scenes}}(t)$: 21 for $t=1\text{-}13$, 19 for $t=14\text{-}15$, 18 for $t=16$, 16 for $t=17$, 15 for $t=18$, 14 for $t=19\text{-}20$ (42 windows at $h_{20}$).
 \item \textbf{State probe (\nolinkurl{rswm/eval/probe.py})}: Per-patch 2-layer GELU MLP (\nolinkurl{emb_dim} $\to 128 \to 128$) outputting $K=2$ keypoint logit maps (spatial softmax over $14 \times 14$ patches) + sub-patch offsets + learnable affine scale/shift to 512 px world coordinates, plus an attention-pooled 2-layer GELU MLP for block $(\sin\alpha, \cos\alpha)$. Trained for 60 epochs (batch 256, lr $10^{-3}$, 10\% internal trajectory hold-out) on $n^* = 1,600$ trajectories from 165 training scenes (41,119 frameskip-5 frames), with 20 scenes held out (100 trajectories, 2,340 frames; \nolinkurl{configs/eval_sets/probe_sets.json}). Learning curve (held-out / valid px at $n=100, 200, 400, 800, 1600$): \nolinkurl{Frozen} 6.79 / 5.26 / 4.88 / 3.79 / 2.98 (valid 2.94); \nolinkurl{Bypass} (\nolinkurl{step10973}) 6.26 / 4.92 / 4.21 / 3.22 / 2.76 (valid 2.78). Neither plateaus by 1,600, so $n^* = 1,600$ is used for all probes.
@@ -698,13 +635,13 @@ First, under clean Push-T inputs, both planning-tested checkpoint weight average
 \subsection{Compute Summary}\label{sec-a-2}
 
 All experiments ran on 2--4 NVIDIA RTX A6000 (48 GB) GPUs (CUDA 13.0, PyTorch 2.9.1).
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2716}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2328}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2112}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2496}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2496}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2496}}@{}}
 \toprule\noalign{}
 Workload & Scope & Wall-Clock per Run & Peak VRAM \\
 \midrule\noalign{}
@@ -729,7 +666,7 @@ Visual bench \nolinkurl{bisim} v3 + Probe A & 2 seeds $\times$ 144 controls (3 a
 All pre-registered decision rules from \nolinkurl{notes/hypotheses.md} and \nolinkurl{notes/experiments.md} (written prior to running the corresponding experiments) are recorded verbatim in content below, including all \textbf{unmet, refuted, or inconclusive} rules.
 
 \subsection{Early 1,000-Trajectory Hypotheses (Updated with RQ1 108-Scene Audit \& Full-Epoch 2\texorpdfstring{$\times$}{x}2) [\texorpdfstring{\nolinkurl{1d0a34e}}{1d0a34e}, 2026-11-12]}\label{sec-b-1}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{H1} (\emph{Error accumulation exists and worsens with under-training}; \nolinkurl{Frozen + TF} vs. authors' released ckpt): \textbf{Verified}. On the 108-scene $h_{20}$ set (216 trajectories), \nolinkurl{TF} $-$ authors = +42.0 px [+35.4, +48.5] at $h_{20}$, +33.1 [+28.7, +37.7] at $h_{10}$; authors' model beats copy-last on 94\% (latent) / 97\% (pos) vs. \nolinkurl{TF} 71\% / 85\%. \emph{Unmet/invalidated metric}: the original $c=5$ divergence step (\textasciitilde{}9.0 for all runs) was \textbf{voided} because the old 50-trajectory held-out set was 50 replays of a single scene (scene 29) whose block begins moving at step 8.
 \item \textbf{H2} (\emph{Multi-step unroll reduces error accumulation}; multi-step unroll vs. one-step \nolinkurl{TF} on frozen encoder): \textbf{Refuted}. Multi-step unroll collapses toward mean prediction ($h_{20}$ 104 px vs. 78 $\pm$ 30; action sensitivity 0.088 < 0.3; $h_1$ 31.6 px = 3.8$\times$ \nolinkurl{TF}; 108-scene $\Delta = +12.7$ [+8.0, +17.7] at $h_{10}$, +6.8 [+0.3, +14.2] at $h_{20}$).
 \item \textbf{H3} (\emph{Original overlap consistency collapses on frozen features}): \textbf{Verified}. Action sensitivity $0.007 \pm 0.004$, $h_1$ 29--40 px, $h_{20}$ $144 \pm 4$ px (108-scene $h_{10}$ $\Delta = +16.2$ [+11.9, +20.9]).
@@ -741,34 +678,34 @@ All pre-registered decision rules from \nolinkurl{notes/hypotheses.md} and \noli
 \end{itemize}
 
 \subsection{Full-Epoch 2\texorpdfstring{$\times$}{x}2 Pre-Registration [\texorpdfstring{\nolinkurl{8370a56}}{8370a56}, 2026-11-19 03:54 UTC; after TF completion \texorpdfstring{\nolinkurl{f6dd30d}}{f6dd30d}, before Noise launch 03:59/04:19 UTC]}\label{sec-b-2}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Primary rule}: Mean valid $h_{10}$ probe position error over last 5 checkpoints (49,420--61,929), two-level bootstrap (21 scenes $\times$ 5 checkpoints, 10,000 draws); four contrasts (a)--(d); \nolinkurl{avg5} reported alongside.
 \item \textbf{Verdict}: (a) \nolinkurl{Noise - TF | Frozen} = $-$1.7 [$-$7.3, +3.6] (n.s.); (b) \nolinkurl{Noise - TF | Bypass} = $-$7.2 [$-$13.7, $-$0.9] (sig.); (c) \nolinkurl{Bypass - Frozen | Noise} = $-$6.0 [$-$9.6, $-$2.2] (sig.); (d) interaction = $-$5.5 [$-$9.9, $-$0.6] (sig.). Under \nolinkurl{avg5}: (a) $-$4.0 [$-$7.5, $-$1.5] ($h_{10}$), $-$13.1 [$-$24.1, $-$4.4] ($h_{20}$); (c) +1.6 [+0.2, +3.1] ($h_{10}$), +10.8 [+3.3, +18.5] ($h_{20}$); \nolinkurl{Bypass + TF} \nolinkurl{avg5} unusable (45.5 px, residual 0.52).
 \end{itemize}
 
 \subsection{Single-Checkpoint Planning Swing (Arms G/H) [\texorpdfstring{\nolinkurl{f4d6298}}{f4d6298}, 2026-11-21 17:00:59 UTC; queued 16:50, launched 17:00:41 UTC, +18 s]}\label{sec-b-3}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules} (50 goals, final iteration): (i) H $\approx 0.78$ and G $\approx 0.90 \Rightarrow$ single-checkpoint weakness under \nolinkurl{Noise} is systematic; (ii) H $\approx 0.92$ and G $\approx 0.90 \Rightarrow$ F is a single bad checkpoint; (iii) G $\le 0.80 \Rightarrow$ single-checkpoint planning swings are independent of \nolinkurl{Noise}, and \nolinkurl{avg5} is needed for both \nolinkurl{TF} and \nolinkurl{Noise}.
 \item \textbf{Verdict}: G = \textbf{0.46} [0.33, 0.60], H = \textbf{0.92} [0.81, 0.97] $\Rightarrow$ \textbf{Case (iii)} (plus the H half of (ii): F = 0.78 is a single bad checkpoint; G $-$ E = $-$0.44 [$-$0.60, $-$0.28]).
 \end{itemize}
 
 \subsection{Weight-Averaging Window Check (W1--W4) \& Arm L Trigger [\texorpdfstring{\nolinkurl{d886c83}}{d886c83}, 2026-11-23]}\label{sec-b-4}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules} (primary $h_{10}$ scene mean across 6 windows: \nolinkurl{Frozen + TF} W1--W4, \nolinkurl{Frozen + Noise} W1--W2): All 6 windows below their members' minimum $\Rightarrow$ "averaging gain is window-independent"; any window above members' median $\Rightarrow$ "window-dependent"; else report individually. Trigger: if \nolinkurl{Frozen + TF} W1 $h_{10}$ < min member $\Rightarrow$ launch planning arm L (\nolinkurl{avgW1}).
 \item \textbf{Verdict}: All 6 windows beat their minimum member by $-$3.4 to $-$10.5 px at $h_{10}$ (and on $h_5, h_{20}$) $\Rightarrow$ \textbf{"averaging gain is window-independent"}. \nolinkurl{Frozen + TF} W1 (13.1 < 23.6) triggered arm L, which achieved 0.94 [0.84, 0.98] (47/50; L $-$ A = +0.02 [+0.00, +0.06], L $-$ I = +0.28 [+0.14, +0.42], identical goal-for-goal to B; no pre-registered verdict rule for L).
 \end{itemize}
 
 \subsection{Visual Benchmark: \texorpdfstring{\nolinkurl{e2pred}}{e2pred} Arm [\texorpdfstring{\nolinkurl{442231b}}{442231b}, 2026-11-22]}\label{sec-b-5}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules} (6-task mean overlap pp on \nolinkurl{static_t} / \nolinkurl{texture} / \nolinkurl{composed}, seeds 0 and 1 separately): $|$e2pred $-$ LoRA$| \le 5 \Rightarrow$ "prediction loss suffices"; $|$e2pred $-$ frozen$| \le 3 \Rightarrow$ "clean supervision needed"; e2pred $-$ frozen $< -5 \Rightarrow$ "drawn away by prediction loss"; else report per cell.
 \item \textbf{Verdict}: 5 of 6 cells fall $< -5$ pp below \nolinkurl{frozen} (\nolinkurl{texture} $-$5.31/$-$9.56, \nolinkurl{composed} $-$11.69/$-$11.20, \nolinkurl{static_t} s1 $-$5.14) $\Rightarrow$ \textbf{"drawn away by prediction loss"}. Remaining cell (\nolinkurl{static_t} s0: +5.02 vs. \nolinkurl{frozen}, $-$10.57 vs. \nolinkurl{LoRA}) sits between \nolinkurl{frozen} and \nolinkurl{LoRA} (unclassified). Zero cells satisfy "prediction loss suffices" or "clean supervision needed."
 \end{itemize}
 
 \subsection{State Probing on Visual Benchmark [\texorpdfstring{\nolinkurl{03b6ae2}}{03b6ae2}, 2026-11-23 04:01:09 UTC; note 03:52, run started 04:00 UTC, +1 min]}\label{sec-b-6}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules}: (1) Protocol B \nolinkurl{frozen} floor $> 2\times$ clean floor ($\approx 6$ px) $\Rightarrow$ "corruption destroys information"; (2) Protocol A \nolinkurl{head}/\nolinkurl{LoRA} drops $> 30\%$ vs. \nolinkurl{frozen} $\Rightarrow$ "pulled back to clean space"; \nolinkurl{e2pred} rises or stays within $\pm 10\% \Rightarrow$ "not pulled back"; (3) 49-point scatter Spearman $|\rho| > 0.5$ with 95\% CI excluding 0 $\Rightarrow$ "probe error predicts planning."
 \item \textbf{Verdict}:
-\begin{itemize}\tightlist
+\begin{itemize}
 \item Rule (1) (\emph{partially met}): Exceeded only on \nolinkurl{static_t} (6.21 px, 2.05$\times$) and \nolinkurl{composed} (7.03 px, 2.32$\times$); \textbf{unmet} on \nolinkurl{moving_t} (1.99$\times$), \nolinkurl{clutter} (1.50$\times$), \nolinkurl{texture} (1.09$\times$), \nolinkurl{blur} (0.97$\times$).
 \item Rule (2) (\textbf{unmet for \nolinkurl{head}/\nolinkurl{LoRA}}): Zero cells reach $-30\%$ pullback (best: \nolinkurl{head_s0} \nolinkurl{clutter} $-$24.0\%, \nolinkurl{head_s1} \nolinkurl{composed} $-$19.1\%; \nolinkurl{static_t}/\nolinkurl{texture} within $\pm$3\%, \nolinkurl{LoRA} \nolinkurl{texture} +8/+11\%). \nolinkurl{e2pred} rises +6.6 to +31.3\% on 4 conditions and stays within $\pm$10\% on \nolinkurl{composed} ($-$0.7/+1.1\%) and \nolinkurl{clutter} ($-$7.3/$-$6.4\%) $\Rightarrow$ \textbf{"not pulled back"}.
 \item Rule (3): Protocol A $\rho = -0.758$ [$-$0.882, $-$0.560] $\Rightarrow$ \textbf{"probe error predicts planning"}; Protocol B $\rho = -0.399$ [$-$0.618, $-$0.115] $\Rightarrow$ \textbf{unmet} ($|\rho| \le 0.5$).
@@ -776,41 +713,41 @@ All pre-registered decision rules from \nolinkurl{notes/hypotheses.md} and \noli
 \end{itemize}
 
 \subsection{\texorpdfstring{\nolinkurl{random_t}}{random_t} Retraining [\texorpdfstring{\nolinkurl{8bc73ec}}{8bc73ec}, 2026-11-23]}\label{sec-b-7}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules} (\nolinkurl{random_t}, both seeds): e2pred $-$ frozen both $\ge -3 \Rightarrow$ "prediction loss removes unpredictable distractors"; both $\le -5 \Rightarrow$ "capacity-limited or compression-dominated"; opposite signs $\Rightarrow$ "undecided"; else unclassified. \textbf{Premise check}: \nolinkurl{e2pred < frozen} on \nolinkurl{static_t} / \nolinkurl{texture} / \nolinkurl{composed} for both seeds; if unmet, the overall explanation fails.
 \item \textbf{Verdict}: \nolinkurl{random_t} e2pred $-$ frozen = $-$2.11 (s0) / $-$4.92 (s1) $\Rightarrow$ \textbf{unclassified} (s0 $\ge -3$, s1 $\in (-5, -3)$). \textbf{Premise check FAILED} on seed-0 \nolinkurl{static_t} (+0.04, 4/6 tasks above \nolinkurl{frozen}; \nolinkurl{texture} $-$6.18/$-$9.00, \nolinkurl{composed} $-$12.86/$-$18.01, \nolinkurl{static_t} s1 $-$3.67 held) $\Rightarrow$ overall explanation did not hold on this run.
 \end{itemize}
 
 \subsection{Predictor-Side Adaptation \texorpdfstring{\nolinkurl{predft}}{predft} and \texorpdfstring{\nolinkurl{joint}}{joint} [\texorpdfstring{\nolinkurl{ec1d76d}}{ec1d76d}, 2026-11-23]}\label{sec-b-8}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules} (\nolinkurl{static_t} / \nolinkurl{texture} / \nolinkurl{composed}, both seeds): (1) predft $-$ frozen all $\ge +5 \Rightarrow$ effective; within $\pm 5 \Rightarrow$ ineffective; all $\le -5 \Rightarrow$ harmful; (2) predft \nolinkurl{clean} both $\ge -3 \Rightarrow$ no degradation; (3) joint $-$ predft all within $\pm 5 \Rightarrow$ "encoder bypass gives no gain under joint training" (theoretical prediction).
 \item \textbf{Verdict}: (1) \nolinkurl{static_t} $-$11.85/$-$16.36, \nolinkurl{texture} $-$25.25/$-$32.93, \nolinkurl{composed} $-$30.30/$-$30.88 $\Rightarrow$ \textbf{"harmful"}; (2) \nolinkurl{clean} $-$2.25 / $-$3.37 $\Rightarrow$ \textbf{unmet} (seed 1 $< -3$); (3) joint $-$ predft = \nolinkurl{static_t} $-$1.45/$-$0.64, \nolinkurl{texture} +0.22/+2.78, \nolinkurl{composed} +1.43/+1.26 $\Rightarrow$ \textbf{"encoder bypass gives no gain under joint training"} (theoretical prediction confirmed).
 \end{itemize}
 
 \subsection{Mild Random Walk \texorpdfstring{\nolinkurl{random_t_mild}}{random_t_mild} [\texorpdfstring{\nolinkurl{fd2f1ef}}{fd2f1ef}, 2026-11-23]}\label{sec-b-9}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules} (\nolinkurl{random_t_mild}, 1,600 steps): \nolinkurl{head} or \nolinkurl{LoRA} both seeds $\ge +5 \Rightarrow$ "condition distinguishable"; if so, \nolinkurl{e2pred} both $\ge -3 \Rightarrow$ positive prediction confirmed, both $\le -5 \Rightarrow$ \textbf{"positive prediction refuted"}.
 \item \textbf{Verdict}: \nolinkurl{head - frozen} = +5.43 / +9.34 (\nolinkurl{LoRA} +2.84 / $-$0.86) $\Rightarrow$ \textbf{"condition distinguishable"}; \nolinkurl{e2pred - frozen} = $-$5.25 / $-$9.59 $\Rightarrow$ \textbf{"positive prediction refuted"} (clean also dropped $-$29.26 / $-$18.27).
 \end{itemize}
 
 \subsection{Diagnostic \texorpdfstring{\nolinkurl{predft_lowlr}}{predft_lowlr} [\texorpdfstring{\nolinkurl{8620ef2}}{8620ef2}, 2026-11-24]}\label{sec-b-10}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules} (\nolinkurl{static_t} / \nolinkurl{texture} / \nolinkurl{composed}, lr $3\times 10^{-5}$, 100 steps): All 6 cells $\ge -5 \Rightarrow$ "predft harm came from step size too large"; all 6 cells $\le -5 \Rightarrow$ "harm from another cause"; else report per cell.
 \item \textbf{Verdict}: \textbf{Neither global rule met} --- \nolinkurl{static_t} (+1.72 / +2.93) and \nolinkurl{texture} (+1.80 / +1.05) clear $\ge -5$ (harm due to step size), whereas \nolinkurl{composed} ($-$9.04 / $-$6.57) remains $\le -5$ (\textasciitilde{}1/4 of original harm persists; \nolinkurl{moving_t} also $-$12.66 / $-$14.60).
 \end{itemize}
 
 \subsection{Bisimulation v1 and v2 [v1 \texorpdfstring{\nolinkurl{097bd9e}}{097bd9e}, v2 \texorpdfstring{\nolinkurl{d963b6e}}{d963b6e}, 2026-11-28]}\label{sec-b-11}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules} (identical verbatim for v1 and v2; \nolinkurl{static_t} / \nolinkurl{texture} / \nolinkurl{composed}, both seeds): (1) bisim $-$ frozen all $\ge +5$ / $\pm 5$ / $\le -5$ (same for \nolinkurl{bisim_norho}); (2) bisim $-$ joint all $\ge +5 \Rightarrow$ "bisim term is key difference"; (3) \nolinkurl{clean} both $\ge -3 \Rightarrow$ "no degradation".
 \item \textbf{Verdict v1}: Both \nolinkurl{bisim} and \nolinkurl{bisim_norho} \textbf{"harmful"} (\nolinkurl{static_t} $-$33.53/$-$55.62, \nolinkurl{texture} $-$28.02/$-$25.79, \nolinkurl{composed} $-$25.91/$-$29.21); not key difference vs. \nolinkurl{joint}; fails \nolinkurl{clean} ($-$52.99/$-$64.48). \emph{Scale-mismatch caveat}: $10^4\times$ raw-space loss dominance; corrected in v2.
 \item \textbf{Verdict v2}: Both \nolinkurl{bisim} v2 (\nolinkurl{static_t} $-$20.36/$-$13.67, \nolinkurl{texture} $-$30.12/$-$22.40, \nolinkurl{composed} $-$28.66/$-$29.35) and \nolinkurl{bisim_norho} v2 ($-$14.48/$-$12.55, $-$26.08/$-$27.75, $-$32.20/$-$30.36) \textbf{"harmful"}; \nolinkurl{bisim} v2 $-$ \nolinkurl{joint} ($-$7.06/+3.33, $-$5.10/+7.75, +0.21/+0.27) \textbf{not key difference} (\nolinkurl{bisim_norho} v2 $-$ \nolinkurl{joint} all within $\pm$5); \nolinkurl{clean} fails ($-$4.95/$-$1.97; \nolinkurl{bisim_norho} $-$5.31/+1.42); $\lambda = 0.0056/0.0067$ stayed in [0.18, 1.06] (never drifted outside [0.1, 10]); Probe A shows no static-distractor contraction (+0.48/+0.39, +0.26/+0.42 px).
 \end{itemize}
 
 \subsection{Bisimulation v3 --- Split Learning Rates [\texorpdfstring{\nolinkurl{5b745de}}{5b745de}, 2026-11-30]}\label{sec-b-12}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Rules}: (1) \nolinkurl{joint_split - frozen} $\ge -5$ on \nolinkurl{static_t}/\nolinkurl{texture} (both seeds) $\Rightarrow$ "non-harmful base"; else test remains invalid (report all cells); (2) conditional on non-harmful base, \nolinkurl{bisim_split - joint_split} $\ge +5$ / $\pm 5$ / $\le -5$ on \nolinkurl{static_t}/\nolinkurl{texture}/\nolinkurl{composed} (same for \nolinkurl{bisim_split_norho}; record only without verdict if base fails); (3) Probe A \nolinkurl{bisim_split} reduces \nolinkurl{static_t}/\nolinkurl{texture} error $\ge 10\%$ vs. \nolinkurl{joint_split} (both conditions, both seeds) $\Rightarrow$ "contracts static directions" (same for \nolinkurl{bisim_split_norho}).
 \item \textbf{Verdict}:
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{Base rule FAILED}: \nolinkurl{joint_split - frozen} = \nolinkurl{static_t} \textbf{$-$14.02 / $-$10.78}, \nolinkurl{texture} \textbf{$-$44.53 / $-$44.73} (s0 / s1) $\Rightarrow$ \textbf{harmful base; bisimulation test remains invalid} (other cells: \nolinkurl{clean} $-$3.64/$-$8.14, \nolinkurl{moving_t} $-$20.19/$-$20.72, \nolinkurl{clutter} $-$0.23/$-$3.01, \nolinkurl{blur} $-$29.80/$-$32.24, \nolinkurl{composed} $-$33.79/$-$32.24, \nolinkurl{random_t} $-$5.65/$-$4.94).
 \item \textbf{Conditional rules (recorded only)}: \nolinkurl{bisim_split - joint_split} = \nolinkurl{static_t} $-$2.01/$-$1.91, \nolinkurl{texture} +0.36/+1.87, \nolinkurl{composed} +1.02/$-$4.53 (all 6 cells within $\pm 5$); \nolinkurl{bisim_split_norho - joint_split} = $-$4.05/$-$1.81, $-$1.39/+2.51, $-$3.68/$-$4.91 (all 6 cells within $\pm 5$; 12/12 within $\pm 5$).
 \item \textbf{Probe A rule FAILED}: \nolinkurl{bisim_split} vs. \nolinkurl{joint_split} = \nolinkurl{static_t} $-$1.6\% / $-$1.3\%, \nolinkurl{texture} $-$3.4\% / +6.2\% (\nolinkurl{bisim_split_norho} $-$1.3\% / $-$1.1\%, $-$2.5\% / +6.3\%) $\Rightarrow$ \textbf{no static-direction contraction}.
@@ -824,19 +761,19 @@ All pre-registered decision rules from \nolinkurl{notes/hypotheses.md} and \noli
 
 Source: \nolinkurl{outputs/figures/2x2/tables_2x2.md}, \nolinkurl{outputs/figures/e0_vs_e2/steps/steps_tables.md}. Valid split (21 scenes at $h_{10}$, 14 scenes at $h_{20}$).
 \begin{landscape}
-\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0679}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0776}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0776}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0776}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0776}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1843}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0672}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0768}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0768}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0768}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.0768}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 18\tabcolsep) * \real{0.1824}}@{}}
 \toprule\noalign{}
 Step & \nolinkurl{Frozen+TF} $h_{10}$ & \nolinkurl{Bypass+TF} $h_{10}$ & \nolinkurl{Frozen+Noise} $h_{10}$ & \nolinkurl{Bypass+Noise} $h_{10}$ & \nolinkurl{Frozen+TF} $h_{20}$ & \nolinkurl{Bypass+TF} $h_{20}$ & \nolinkurl{Bypass+TF} Res. / Var. & \nolinkurl{Bypass+Noise} Res. / Var. & Val Loss (\nolinkurl{F+TF} / \nolinkurl{B+TF} / \nolinkurl{F+N} / \nolinkurl{B+N}) \\
 \midrule\noalign{}
@@ -865,16 +802,16 @@ Training-loss spikes ($> 2\times$ median of prior 20 entries): \nolinkurl{Frozen
 
 Source: \nolinkurl{outputs/figures/avg_windows/avg_windows.md}.
 \begin{landscape}
-\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1940}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1293}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1920}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1280}}@{}}
 \toprule\noalign{}
 Cell & Window & $h_1$ (px) & $h_5$ (px) & $h_{10}$ (px) & $h_{20}$ (px) & $h_{10}$: Win $-$ Min(members) / Win $-$ Median \\
 \midrule\noalign{}
@@ -896,14 +833,14 @@ Cell & Window & $h_1$ (px) & $h_5$ (px) & $h_{10}$ (px) & $h_{20}$ (px) & $h_{10
 \subsection{All 12 Push-T Planning Arms and Key Paired Differences}\label{sec-c-3}
 
 Source: \nolinkurl{outputs/figures/planning_2x2/plan_report.md} (full 66-pair table archived verbatim in \nolinkurl{plan_report.md:46-113}).
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2304}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}@{}}
 \toprule\noalign{}
 Arm & Model & Iter 0 / 1 / 2 & Successes & Final [Wilson 95\% CI] \\
 \midrule\noalign{}
@@ -926,7 +863,7 @@ L & \nolinkurl{Frozen + TF} \nolinkurl{avgW1} & 0.92 / 0.94 / 0.94 & 47/50 & 0.9
 \endgroup
 
 Key paired differences (final iteration, 10,000 paired bootstrap draws; won-only-A / won-only-B / both):
-\begin{itemize}\tightlist
+\begin{itemize}
 \item G $-$ E = $-$0.44 [$-$0.60, $-$0.28] (3/25/20); G $-$ J = $-$0.46 [$-$0.60, $-$0.32] (0/23/23); G $-$ A = $-$0.46 [$-$0.60, $-$0.32] (0/23/23);
 \item B $-$ F = +0.16 [+0.06, +0.26] (8/0/39); H $-$ F = +0.14 [+0.06, +0.24] (7/0/39); C $-$ F = +0.14 [+0.04, +0.26] (8/1/38);
 \item L $-$ I = +0.28 [+0.14, +0.42] (16/2/31); L $-$ A = +0.02 [+0.00, +0.06] (1/0/46); L $-$ B = 0.00 [+0.00, +0.00] (0/0/47, identical);
@@ -938,14 +875,14 @@ Key paired differences (final iteration, 10,000 paired bootstrap draws; won-only
 Source: \nolinkurl{notes/visual_benchmark.md} (L78--97, 169--186, 223--240, 279--296, 363--385, 475--497). Values are 6-task mean final block overlap (\%).
 
 \textbf{Panel 1: \nolinkurl{visual_bench_pilot_v1} (FP16 pilot) vs. \nolinkurl{visual_bench_e2} (FP32, 5-cond train mix, s0 / s1)}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2328}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1843}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2304}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1824}}@{}}
 \toprule\noalign{}
 Condition & \nolinkurl{frozen} (pilot FP16 / FP32) & \nolinkurl{head} (pilot / s0 / s1) & \nolinkurl{LoRA} (pilot / s0 / s1) & \nolinkurl{e2pred} (s0 / s1) \\
 \midrule\noalign{}
@@ -964,20 +901,20 @@ Condition & \nolinkurl{frozen} (pilot FP16 / FP32) & \nolinkurl{head} (pilot / s
 
 \textbf{Panel 2: 6-Condition Training Mix (incl. \nolinkurl{random_t}) --- All Arms (FP32, s0 / s1)}
 \begin{landscape}
-\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0970}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0873}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0960}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0864}}@{}}
 \toprule\noalign{}
 Condition & \nolinkurl{frozen} & \nolinkurl{head} & \nolinkurl{LoRA} & \nolinkurl{e2pred} & \nolinkurl{predft} & \nolinkurl{predft_lowlr} & \nolinkurl{joint} & \nolinkurl{bisim} v1 & \nolinkurl{bisim} v2 & \nolinkurl{bisim_norho} v2 \\
 \midrule\noalign{}
@@ -998,17 +935,17 @@ Condition & \nolinkurl{frozen} & \nolinkurl{head} & \nolinkurl{LoRA} & \nolinkur
 
 \textbf{Panel 3: \nolinkurl{bisim} v3 Split-Learning-Rate Full Control Table (8 Conditions $\times$ 3 Arms $\times$ 2 Seeds, FP32; Source: \nolinkurl{notes/visual_benchmark.md:556-593})}
 \begin{landscape}
-\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1552}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1164}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1536}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1152}}@{}}
 \toprule\noalign{}
 Condition & \nolinkurl{frozen} & \nolinkurl{joint_split} (s0 / s1) & \nolinkurl{bisim_split} (s0 / s1) & \nolinkurl{bisim_split_norho} (s0 / s1) & \nolinkurl{joint_split - frozen} (s0 / s1) & \nolinkurl{bisim_split - joint_split} (s0 / s1) & \nolinkurl{bisim_split_norho - joint_split} (s0 / s1) \\
 \midrule\noalign{}
@@ -1031,15 +968,15 @@ Condition & \nolinkurl{frozen} & \nolinkurl{joint_split} (s0 / s1) & \nolinkurl{
 
 Source: \nolinkurl{notes/visual_benchmark.md} (L246--253, 302--307, 428--438, 456--469, 608--624).
 \begin{landscape}
-\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\scriptsize\setlength{\tabcolsep}{2.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2263}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1487}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2112}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1498}}@{}}
 \toprule\noalign{}
 Arm & Step 100 / 200 / 300 / 400 Train Pred Loss (s0; s1) & Clean Val Pred Loss (st 100 $\to$ 400; frozen 0.0603) & Rel. Residual (st 400) & Min Var. Ratio & Notes \\
 \midrule\noalign{}
@@ -1064,7 +1001,7 @@ Full 95\% CI tables for \nolinkurl{head}/\nolinkurl{LoRA}/\nolinkurl{e2pred} are
 \section{Forensics of the Authors' Released Checkpoint}\label{app-d}
 
 Source: \nolinkurl{outputs/pusht_official_checkpoint/payload_keys.json}, \nolinkurl{conversion.json}, \nolinkurl{notes/experiments.md:1053-1072}.
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{File}: \nolinkurl{data/checkpoints/dino_wm/outputs/pusht/checkpoints/model_latest.pth} (378 MB, sha256 \nolinkurl{e909f0cec958fc0b49a79f2e85730ae6b5f83dee61a224705f91883eb3bb74c5}).
 \item \textbf{Top-level keys}: \nolinkurl{action_encoder} (110 params), \nolinkurl{decoder} (\nolinkurl{VQVAE}, 10,140,163 params), \nolinkurl{decoder_optimizer} (44 param states), \nolinkurl{epoch} (scalar = \nolinkurl{2}), \nolinkurl{predictor} (\nolinkurl{ViTPredictor}, 20,122,600 params), \nolinkurl{predictor_optimizer} (69 param states), \nolinkurl{proprio_encoder} (50 params). No \nolinkurl{global_step}, \nolinkurl{rng}, \nolinkurl{encoder}, or \nolinkurl{hydra} config keys exist in the payload.
 \item \textbf{Recorded optimizer steps}: Every single parameter state in both \nolinkurl{predictor_optimizer} (AdamW, lr $5 \times 10^{-4}$, wd 0.01) and \nolinkurl{decoder_optimizer} (Adam, lr $3 \times 10^{-4}$, wd 0) records an identical step count of \textbf{123,858} = $2 \times 61,929$ (precisely 2 epochs of 1,981,721 slices at per-process batch size 32). Because the \nolinkurl{accelerate} world size (number of GPUs) is not stored in the payload, total samples seen ($\text{world\_size} \times 32 \times 123,858$) cannot be verified; we therefore describe the checkpoint strictly by its 123,858 parameter updates.
@@ -1072,7 +1009,7 @@ Source: \nolinkurl{outputs/pusht_official_checkpoint/payload_keys.json}, \nolink
 \end{itemize}
 
 \section{Excluded Branches and Secondary Observations}\label{app-e}
-\begin{itemize}\tightlist
+\begin{itemize}
 \item \textbf{From-scratch CNN encoder}: Excluded (\texttt{notes/\allowbreak{}e2\_\allowbreak{}design.md \S{}2}) because training a CNN from scratch on 1,000 trajectories confounds lack of pre-training with representation trainability.
 \item \textbf{Multi-step unroll and overlap-consistency objectives}: Tested on the 1,000-trajectory $\times$ 10-epoch subset (\nolinkurl{notes/eval_tables.md:12-30, 180-245}). All three variants (multi-step unroll, original overlap consistency, and fixed overlap consistency) collapsed to action-insensitive mean predictions (action sensitivity 0.088, 0.007, and 0.009; $h_1$ pos error 20.5--28.3 px vs. one-step \nolinkurl{TF} 8.1 px on 108 scenes; planning success $0.09 \pm 0.01$ for overlap consistency and 0.22 for multi-step unroll vs. $0.52 \pm 0.03$ for \nolinkurl{TF}), confirmed not to be an implementation bug by a bit-identical $K=1$ twin run (\nolinkurl{diag_unroll.png}).
 \item \textbf{1,000-trajectory / single-scene-29 held-out lesson (RQ1 audit)}: The initial 50-trajectory held-out set (\nolinkurl{idx 2929-2978}) turned out to be 50 replays of a single scene (scene 29) whose block starts moving at step 8, creating a spurious uniform divergence step (9.0 for every model), a non-monotone $h_{40} < h_{20}$ dip, and a 20$\times$ seed spread in action sensitivity. Re-evaluating on 108 distinct scenes (216 trajectories) resolved all three artifacts (\nolinkurl{notes/experiments.md:415-525}, \nolinkurl{outputs/figures/rq1/}).
@@ -1082,12 +1019,12 @@ Source: \nolinkurl{outputs/pusht_official_checkpoint/payload_keys.json}, \nolink
 \end{itemize}
 
 \section{Reproducibility Information}\label{app-f}
-\begingroup\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\begingroup\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.12}
 {\def\LTcaptype{none}
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2134}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3492}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4074}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2112}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3456}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4032}}@{}}
 \toprule\noalign{}
 Branch & Tip Commit & Scope / Contents \\
 \midrule\noalign{}
@@ -1110,7 +1047,7 @@ Branch & Tip Commit & Scope / Contents \\
 \endgroup
 
 \textbf{Key script entry points}:
-\begin{itemize}\tightlist
+\begin{itemize}
 \item Clean training \& rollout/2$\times$2 evaluation: \nolinkurl{rswm/train.py}, \nolinkurl{scripts/server/e0e2_chain.sh}, \nolinkurl{rswm/eval/rollout_sliding.py}, \nolinkurl{rswm/eval/probe.py}, \nolinkurl{rswm/eval/avg_ckpt.py}, \nolinkurl{rswm/eval/avg_windows.py}, \nolinkurl{rswm/eval/val_loss.py}, \nolinkurl{rswm/eval/e0e2_steps.py}.
 \item Clean planning \& curve analysis: \nolinkurl{scripts/upstream.py plan}, \nolinkurl{rswm/eval/plan_report.py}, \nolinkurl{rswm/eval/planning_curve.py}.
 \item Visual benchmark, probing, and bisimulation: \nolinkurl{scripts/convert_official_pusht.py}, \nolinkurl{rswm/visual_bench.py}, \nolinkurl{rswm/visual_bench_corruptions.py}, \nolinkurl{rswm/visual_bench_compare.py}, \nolinkurl{scripts/visual_bench_summarize_predft.py}, \nolinkurl{rswm/visual_bench_probe.py}, \nolinkurl{rswm/models/predictor_lora.py}, \nolinkurl{rswm/bisim_loss.py}, \nolinkurl{scripts/analyze_visual_bench_*.py}, \nolinkurl{scripts/analyze_bisim_probe_v2.py}.
