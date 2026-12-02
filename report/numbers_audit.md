@@ -1,6 +1,6 @@
 # Numbers Audit & Self-Check (`report/numbers_audit.md`)
 
-Audit baseline: branch `report/final` (merge commit `ca19ce5` of `origin/exp/planning-curve` `71832d7`, `origin/exp/visual-bench-bisim-v2` `af642c5`, and `origin/exp/visual-bench-bisim-v3` `ce9f525`).
+Audit baseline: branch `report/final` (post-merge commit `0416f60` incorporating accepted Ke Deng revisions from `origin/codex/ke-deng-report-revision` `b2c67fc` on top of `5296279`; original merge commit `ca19ce5` of `origin/exp/planning-curve` `71832d7`, `origin/exp/visual-bench-bisim-v2` `af642c5`, and `origin/exp/visual-bench-bisim-v3` `ce9f525`).
 
 ---
 
@@ -19,7 +19,7 @@ Audit baseline: branch `report/final` (merge commit `ca19ce5` of `origin/exp/pla
 | Authors' released checkpoint: `epoch = 2`, 123,858 Adam steps (69 predictor + 44 decoder param states), sha256 `e909f0ce...3bb74c5`; conversion max-abs diff `0.0`, `tail.pt` sha256 `1e5f808f...c16ef4`, `dynamics.pt` sha256 `e329afe6...25d0a5213` | §4.4, §5, App. D | `outputs/pusht_official_checkpoint/payload_keys.json:1–91`; `outputs/pusht_official_checkpoint/conversion.json:1–54`; `notes/experiments.md:1053–1072` |
 | Learning rates (clean 2×2): predictor/action/proprio $5\times 10^{-4}$, decoder $3\times 10^{-4}$, E2 bypass $10^{-4}$ (constant, no decay); $\rho = 0.1$; T3 $\sigma = 0.1 \times \hat{\sigma}_{\text{batch}}$ | §4.1, §4.2, §6.1 | `notes/experiments.md:747–749, 823–827` |
 | State probe architecture & $n^*$ learning curve: 2-layer GELU MLP (128/128) + spatial softmax, 60 epochs, batch 256, lr $10^{-3}$; $n^* = 1,600$ trajs (165 scenes, 41,119 frames; 20 held-out scenes = 100 trajs, 2,340 frames); curve E0 6.79/5.26/4.88/3.79/2.98 (valid 2.94), E2 6.26/4.92/4.21/3.22/2.76 (valid 2.78) | §3.2, §6.1, App. A.1 | `rswm/eval/probe.py:44–109`; `notes/experiments.md:611–642`; `notes/eval_tables.md:383–386`; `notes/visual_benchmark.md:109–111` |
-| Clean planning config: 50 goals, `seed=99`, `goal_H=5`, CEM 300/30/30, `max_iter=3`, success `< 20 px` & `< π/9`, resolution $\approx \pm 7$ pp | §3.2, §6.2, App. A.1 | `notes/dino_wm_walkthrough.md:96–99`; `notes/experiments.md:967–968`; `notes/eval_tables.md:601–604, 611` |
+| Clean planning config: 50 goals, `seed=99`, `goal_H=5`, CEM 300/30/30, `max_iter=3`, success `< 20 px` & `< π/9`, Wilson 95% CI half-width $\approx \pm 7\text{–}8$ pp ($n=50$ near 0.9: `0.90 [0.79, 0.96]`, `0.92 [0.81, 0.97]`, `0.94 [0.84, 0.98]`) | §3.2, §6.2, §8.5, App. A.1 | `notes/dino_wm_walkthrough.md:96–99`; `notes/experiments.md:967–968`; `notes/eval_tables.md:601–604, 611`; `outputs/figures/planning_2x2/plan_report.md:5–17` |
 | Visual bench setup: 6 Push-T tasks (`14800002/05/08/13/26/53`, `task_seed=14800000`), 200 train trajs × 2 frames, 20 val trajs, `batch_seed=8361`, CEM 64/5/10, 400 steps (1,600 mild), batch 8, lr $3\times 10^{-4}$, resolution $\approx \pm 15$ pp | §3.3, §4.4, §5, §6.3 | `configs/experiment/visual_bench_e2_s0.yaml:11–31`; `notes/visual_benchmark.md:11, 38–40, 72–74`; `notes/report_draft_zh.md` (§4.1, §5.4) |
 | Visual bench trainable params: `head` 12,288; `LoRA` 12,288; `e2pred` 12,288; `predft` 79,048 (68,544 Q/V LoRA + 10,504 LN out of 20,191,304); `joint` 91,336; `bisim` v1 91,336; `bisim` v2 116,104 (+24,768 `BisimProjection`) | §4.4, §6.3 | `notes/visual_benchmark.md:38, 74, 217–218, 450`; `notes/hypotheses.md:102–103, 138, 155` |
 
@@ -45,7 +45,7 @@ Audit baseline: branch `report/final` (merge commit `ca19ce5` of `origin/exp/pla
 
 | Metric / Number | Report Section(s) | Exact Source File & Line / Key |
 |---|---|---|
-| `visual_bench_e2` (FP32, s0/s1) 7-condition overlap table & teammate `pilot_v1` FP16 table (incl. `LoRA` within-mix seed diff on `static_t`: 82.22 vs. 78.46 = 3.76 ≈ 3.8 pp; `e2pred − frozen` on `moving_t`: −13.33 / −10.34 pp) | Abstract, §1, §7.4, §7.5, §7.7, App. C.4 | `notes/visual_benchmark.md:78–97`; `outputs/visual_bench_pilot_v1/report_zh.txt:7–13` |
+| `visual_bench_e2` (FP32, s0/s1) 7-condition overlap table & teammate `pilot_v1` FP16 table (incl. `LoRA − frozen` on `static_t`: 82.22−66.63 = **+15.59** / 78.46−66.63 = **+11.83** pp; `head − frozen` on `static_t`: 69.94−66.63 = **+3.31** / 76.22−66.63 = **+9.59** pp; `LoRA` within-mix seed diff on `static_t`: 82.22 vs. 78.46 = 3.76 ≈ 3.8 pp; `e2pred − frozen` on `moving_t`: −13.33 / −10.34 pp) | Abstract, §1, §7.4, §7.5, §8.4, §9, App. C.4 | `notes/visual_benchmark.md:78–97` (specifically L82–83 for `static_t`); `outputs/visual_bench_pilot_v1/report_zh.txt:7–13` |
 | `e2pred` diagnostics: rel. residual 0.175/0.176; corrupt$\to$clean val MSE 1.129 $\to$ 1.269/1.273 (`head` 0.692/0.707, `LoRA` 0.916/0.902); var ratio 0.859–0.879 | §7.5, App. B.5 | `notes/visual_benchmark.md:99` |
 | State probe Protocol B (`frozen`: 3.04, 6.21, 6.03, 4.55, 3.31, 2.95, 7.03; multiples 2.05×, 1.99×, 1.50×, 1.09×, 0.97×, 2.32×; all arms within $< 0.3$ px) & Protocol A (`frozen`: 3.15, 13.19, 13.44, 44.67, 6.72, 8.06, 27.29; $\Delta\%$ for `head`/`LoRA`/`e2pred`) | Abstract, §1, §7.6, §9, App. B.6 | `outputs/visual_bench_probe/report.md:7–41`; `notes/visual_benchmark.md:115–149` |
 | Probe vs. planning 49-point scatter: Protocol A Spearman $\rho = -0.758$ [−0.882, −0.560]; Protocol B $\rho = -0.399$ [−0.618, −0.115] | Abstract, §1, §7.6, §8.2, §9, App. B.6 | `outputs/visual_bench_probe/report.md:91–92`; `notes/visual_benchmark.md:153` |
@@ -58,7 +58,8 @@ Audit baseline: branch `report/final` (merge commit `ca19ce5` of `origin/exp/pla
 | `bisim` v3 (split LR: predictor $3\times 10^{-5}$, encoder/proj $3\times 10^{-4}$, 400 steps; `joint_split` / `bisim_split` / `bisim_split_norho`): 8-condition overlap table (s0/s1); `joint_split − frozen` `static_t` −14.02/−10.78, `texture` −44.53/−44.73, `clean` −3.64/−8.14, `moving_t` −20.19/−20.72, `clutter` −0.23/−3.01, `blur` −29.80/−32.24, `composed` −33.79/−32.24, `random_t` −5.65/−4.94; `bisim_split − joint_split` (`static_t` −2.01/−1.91, `texture` +0.36/+1.87, `composed` +1.02/−4.53) and `bisim_split_norho − joint_split` (−4.05/−1.81, −1.39/+2.51, −3.68/−4.91), all 12 cells within ±5 | §4.4, §6.3, §7.10, §8.3, §8.5, App. B.12, App. C.4 | `notes/hypotheses.md:187–191`; `notes/visual_benchmark.md:556–606` |
 | `bisim` v3 training diagnostics: $\lambda = 0.0056/0.0067$; $\lambda L_{\text{bisim}}/\mathcal{L}_{\text{pred}} \in [0.15, 0.84]$ (s0) / $[0.14, 0.78]$ (s1); step-400 clean val pred loss `joint_split` 0.1487/0.1503 (0.149/0.150), `bisim_split` 0.1079/0.1113 (0.108/0.111), `bisim_split_norho` 0.1108/0.1136 (0.111/0.114); rel. residual `joint_split` 0.1689/0.1716 (0.169/0.172), `bisim_split` 0.1284/0.1325 (0.128/0.133), `bisim_split_norho` 0.1319/0.1352 (0.132/0.135); corrupt$\to$clean MSE `joint_split` 1.164/1.164, `bisim_split` 1.092/1.102; min var ratio 0.844 (`bisim_split`) / 0.871 (`joint_split`) | §7.10, App. B.12, App. C.5 | `notes/hypotheses.md:191`; `notes/visual_benchmark.md:608–624`; `outputs/visual_bench_bisim_v3_s{0,1}/pusht/{joint_split,bisim_split,bisim_split_norho}/training.json` |
 | `bisim` v3 Probe A (valid 21 scenes): $\Delta$ vs. `frozen` (`joint_split` `static_t` +0.72/+0.68, `texture` +1.33/+0.64; `bisim_split` +0.50/+0.50, +1.06/+1.10; `bisim_split_norho` +0.54/+0.52, +1.13/+1.11); relative change `bisim_split` vs. `joint_split` `static_t` −1.6%/−1.3%, `texture` −3.4%/+6.2% (`bisim_split_norho` −1.3%/−1.1%, −2.5%/+6.3%); run facts (~17 min train, 5.5 GB; 39.5 s/control; Probe A 3.5–4.9 s/cond, 1.9 GB) | §7.10, App. A.2, App. B.12, App. C.6 | `notes/hypotheses.md:190`; `notes/visual_benchmark.md:550, 626–638`; `outputs/visual_bench_bisim_v3_probe/table_A.md:15–47` |
-| JEPA-Bisim reference-code hyperparameters (`conf/train.yaml:35–43`, `dino_bsmpc@b5ba1a0`; not in paper main text): `bisim_lr` $5\times 10^{-5}$, `predictor_lr` $10^{-5}$, batch 40, 100 epochs | §8.3 | `notes/visual_benchmark.md:351` |
+| JEPA-Bisim architecture & reference-code hyperparameters (`conf/train.yaml:35–43, 61`, `models/bisim.py:80–93`, `dino_bsmpc@b5ba1a0`): frozen DINOv2 + per-patch `Linear–ResMLP–Linear` $h_\eta$ ($384 \to 32$ paper; `latent_dim = 64` in code), `bisim_lr` $5\times 10^{-5}$, `predictor_lr` $10^{-5}$, batch 40, 100 epochs; observed next-frame embeddings in reference vs. predicted next features in our arms | §8.3 | `notes/visual_benchmark.md:342, 351–352`; `rswm/bisim_loss.py:21` |
+| Pre-registration git commit timestamps for Appendix B.1–B.12: B.1 `1d0a34e` (2026-11-12), B.2 `8370a56` (2026-11-19), B.3 `f4d6298` (2026-11-21), B.4 `d886c83` (2026-11-23), B.5 `442231b` (2026-11-22), B.6 `03b6ae2` (2026-11-23), B.7 `8bc73ec` (2026-11-23), B.8 `ec1d76d` (2026-11-23), B.9 `fd2f1ef` (2026-11-23), B.10 `8620ef2` (2026-11-24), B.11 v1 `097bd9e` / v2 `d963b6e` (2026-11-28), B.12 `5b745de` (2026-11-30) | §6.1, §8.5, App. B.1–B.12 | `git log --format="%h %ci %s" -- notes/hypotheses.md notes/experiments.md` |
 | Excluded branches (App. E): T1/T2/T2-v2 collapse numbers, 108-scene RQ1 numbers, Wall/PointMaze cross-env ratios & Wall pilot clean 11.70 vs. repeat-last 10.70 | App. B.1, App. E | `notes/eval_tables.md:12–30, 128–140, 180–245, 342–372`; `notes/visual_benchmark.md:68` |
 
 ---
@@ -87,19 +88,39 @@ Audit baseline: branch `report/final` (merge commit `ca19ce5` of `origin/exp/pla
 - **12-task visual-bench continuation table**: Absent from all branches in this repository and omitted from the finalized report; **zero numbers invented**.
 
 ### Complete Placeholder List in `report/`
-1. `report/report.md`: **Zero `TODO` or `pending` markers remain** (both previous TODO placeholders in §5 and Appendix E were removed for finalization).
-2. `report/report.md` References (L330–341): 12 external references tagged `[verify]` (per no-network verification rule; all 12 cited in main text, incl. MMBench2 in §3.2 and arXiv:2512.09929 in §4.2).
-3. `report/figures.md`: `Fig. 1` (experimental schematic) marked `TODO figure`; optional composite ICLR layouts noted for Figs. 4 and 5 (all empirical plots including `bisim` v3 have existing `.png` files under `outputs/`).
+1. `report/report.md`: **Zero `TODO`, `pending`, or `[verify]` markers remain** (all 12 references verified with arXiv links and full authors/venues in L345–358).
+2. `report/figures.md`: Unchanged (`Fig. 1` experimental schematic marked `TODO figure`; optional composite ICLR layouts noted for Figs. 4 and 5; all empirical plots including `bisim` v3 have existing `.png` files under `outputs/`).
 
 ---
 
 ## 4. Final Rule-Compliance Self-Check
 
-- [x] **Branch & read-only rule**: Branch `report/final` merged `exp/planning-curve` + `exp/visual-bench-bisim-v2` + `exp/visual-bench-bisim-v3` (`ca19ce5`); `git status` confirms only `report/` files are modified after the merge commit.
-- [x] **Title & Abstract length**: Title = **13 words** ($\le 15$); Abstract = **188 words** ($\le 200$), retaining **0.46 vs. 0.90** and **≤ 7 px vs. 13–45 px**, stating all three bisimulation attempts proved undecidable because every adaptation base was harmful.
-- [x] **Positive-results ordering**: Abstract, §1 Contributions (i)–(iii), and §9 Conclusion lead with Methodological (#1–#3), Empirical/Mechanism (#4–#6), and Theoretical (#7) positive results. E2's negative result never appears in the title, as Contribution #1, or in the Abstract's opening sentence.
-- [x] **Single negative-result sentence**: Appears once in §8.1.
-- [x] **Two memorable numbers**: Both **0.46 vs. 0.90** and **≤ 7 px vs. 13–45 px** appear explicitly in Abstract and §9 Conclusion.
-- [x] **Ten-step narrative spine & gradient scope**: §7.1–§7.10 strictly follow Steps 1–10 with question headings, a table/figure per subsection, 3–5 concise sentences, and a transition sentence; §4.5 and §7.7 restrict the zero-gradient proof to the four identity-predictable corruptions (`static_t`, `texture`, `blur`, `clutter`) and separate `moving_t` as deterministic non-identity (small, non-zero gradient).
-- [x] **Appendix B completeness & `bisim` v3**: All 12 pre-registered rule blocks (H1–H7 through `bisim` v3) include complete verdicts and unmet/refuted rules; zero `pending` tags remain; `"Analysis explains the results; pre-registration proves we did not know them in advance."` is preserved in §8.5.
-- [x] **References & terminology**: All 12 references are cited in main text (incl. MMBench2 in §3.2 and arXiv:2512.09929 in §4.2); §8.3 attributes Toso et al.'s `bisim_lr`/`predictor_lr`/batch/epochs explicitly to `conf/train.yaml`; §7.4 separates `LoRA` within-mix seed difference (3.8 pp) from cross-mix shift (−14.25/−7.09 pp); §7.1 uses pure descriptive phrasing for block-9 inputs; authors' weights are consistently named *the authors' released checkpoint*.
+- [x] **Branch & read-only rule**: Branch `report/final` at `0416f60` (on top of `5296279`); `report/ke_deng_revision/` is not touched or created on `report/final`; all 18 data tables and Appendix B–D body contents remain byte-for-byte identical.
+- [x] **Title, Abstract & word-budget limits**: Title = **13 words** ($\le 15$); Abstract = **195 words** ($\le 200$), retaining **0.46 to 0.90** and **≤ 7 px vs. 13–45 px**; §4.5 = **452 whitespace tokens (403 prose words)** ($\le 500$) and **3 display equations** ($\le 4$); §8.3 = **118 words** ($\le 150$).
+- [x] **Positive-results ordering & narrative spine**: Abstract, §1 Contributions (i)–(iii), §7.1–§7.10 ten-step spine with transition sentences and Conclusions (i)/(ii)/(iii), and §9 Conclusion preserved verbatim in structure; **0.46 vs. 0.90** and **≤ 7 px vs. 13–45 px** retained in Abstract and §9; single negative-result sentence retained in §8.1.
+- [x] **References & terminology**: All 12 references verified (zero `[verify]` tags), including `Parthasarathy, A., Kalra, N., Agrawal, R., ...` (`arXiv:2512.09929`), `Hansen, N., & Wang, X.` (*Hallucination in World Models is Predictable and Preventable*, `arXiv:2606.27326`), `Toso, L. F., ...` (`arXiv:2602.18639`), and `Li, P., ...` (*ControlVLA*, CoRL 2025, `arXiv:2506.16211`).
+- [x] **KD 稿已采纳项清单（逐项与 `report/report.md` 行号对照）**：
+  - 标题更新为 *When Do Representations Matter for DINO-WM? Checkpoint Sensitivity and Adaptation under Visual Corruptions*，作者行 `Ruqing Liu and Ke Deng`（无 provenance/review 署名段）：L1–L4
+  - Abstract / §1 / §9 五处措辞更新（(a) planning-tested averages & six rollout windows；(b) `proves` → `suggests`；(c) 删除 `structurally required/necessary` 改 `natural remedies`；(d) `positions remain decodable by a re-fitted probe`；(e) 贡献 (ii) 条件分析表述）：L10, L22–L24, L341
+  - §3.2 探针定义改 `state decodability under this probe family`（同步 `Hansen & Wang, 2026`）：L52–L53
+  - §4.3 首句改 KD 稿（constant LR、late checkpoints vary、shared basin 为动机非已证性质）：L80
+  - §4.4 `bisim` 条目补齐两种距离（smooth-$L_1$ vs. RMS-$L_2$）与 detach 路径说明：L96
+  - §4.5 整节替换为 *Conditional Analysis: What Prediction Loss Does and Does Not Imply*（四段、452 tokens / 403 prose words ≤ 500、3 个展示公式 ≤ 4；含半梯度 $G_\theta$、$g_b(x)=bx$ 反例、detach 零均值噪声例与输入端 $m_t$ 保留句、bisim $(1-\gamma)^2$ 玩具恒等式与实现差异、过渡句）：L98–L112
+  - §6.1 增加五 checkpoint 相关样本/两级 bootstrap 不估跨训练随机性句，预注册句指向 Appendix B 小节标题的 git commit hashes：L131–L133
+  - §6.2 拆分为 Table 1（Planning Arms）与 Table 2（Weight-Averaging Windows），表后加 `only avg5 and avgW1 have closed-loop planning scores` 句；§6.3 更新为 Table 3：L135–L162
+  - §7.1 删 `complete state information` 改 `positions are already decodable to ~3 px`，mask 回归改 KD 稿措辞（同步 Appendix E L593）：L191, L593
+  - §7.2 `proves` → `suggests` 并入"两个估计对象不同"句：L209
+  - §7.3 保留 `checkpoint lottery` 与 Conclusion (i)，改 `two planning-tested averages` / `all six additional windows` 与 `only free improvement we found`：L227
+  - §7.4 补入 `LoRA` `static_t` (+15.59 / +11.83 vs. `head` +3.31 / +9.59) 及 `moving_t`/`clutter` 低于 `frozen` 对称句，保留 `LoRA` 敏感性句：L241
+  - §7.5 `dose-response` 改 `a larger degradation at 1,600 steps, though severity and budget change together`：L245
+  - §7.6 保留原段并追加 KD 稿两段（49 点依赖性/描述性定位；`head` `texture` +19 pp 与协议 A 几乎不变、predictor-sensitive subspace 为假设），更新 Conclusion (iii)：L256–L260
+  - §7.7 首句改 `pre-registered as a falsifiable prediction ... and was refuted (§7.8)`，表换为 KD 稿 3 列候选解释表，保留过渡句：L262–L273
+  - §7.8 删除 `m-denoising gradient exists in theory...`，改 `pre-registered positive prediction is refuted, and the gradient decomposition does not explain the failure`，补 severity 与 budget 同时变化句：L283
+  - §7.9 删 `confirming §4.5`，Conclusion (ii) 改 `have not produced a gain in any tested recipe; the consistent pattern is loss of predictor–feature alignment`：L296
+  - §7.10 保留四点判读，改 `lowers validation loss ... and residual ... without a control gain`，加 `joint_split` 与 `predft_lowlr` 同时差旁路与步数句，保留 `undecidable`：L309
+  - §8.1 首句改 `the hypothesis most consistent with both regimes is`，保留负结果句：L317
+  - §8.3 重写（118 词 ≤ 150）：冻结 DINOv2 + `Linear–ResMLP–Linear` $h_\eta$（384→32 / 代码 64）100 epoch + 新空间规划 + `rswm/bisim_loss.py:21` 预测 vs. 观测下一状态差异 + `conf/train.yaml` 超参来源：L323–L325
+  - §8.4 采用 KD 稿版本（`clutter` 例外与 `LoRA` `static_t` / `head` `texture`、`composed` 并列）：L327–L329
+  - §8.5 并入 KD 稿统计与方法学保留意见（49 点依赖、五 checkpoint 相关、探针=可解码性、六任务复用、两套协议不可互换、预算/参数化限制），`±7 pp` 改 `approximately ±7–8 pp (Wilson, n = 50 near 0.9)`，末段 `proves` → `records, with commit timestamps in Appendix B, that`：L331–L335
+  - References 全部 12 条核验并补链接（含 `Parthasarathy et al., 2025` 作者顺序修正，零 `[verify]`）：L345–L358
+  - Appendix B.1–B.12 小节标题补齐 pre-registration git commit hashes（正文 B–D 逐字未动）：L394–L448
