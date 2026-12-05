@@ -24,3 +24,11 @@ Rebuild from the repository root:
 ```sh
 tectonic -X compile report/report.tex --keep-logs
 ```
+
+## Third pass: pagination and final wording
+
+Figure 8 overflowed a page and interfered with the following longtable. It now has a dedicated float page, with the float queue flushed before §7.9. In the 38-page PDF, Figure 8 and its caption are complete on page 16; §7.9, its header, and all six table rows are complete on page 17. All pages were visually reviewed; all ten figure captions are present and image bounds stay within their pages.
+
+Removed dangling path-deletion fragments; corrected reversal, noise-instability, correlation, and joint-comparison wording; clarified the encoder-LoRA verdict in the main text while retaining the historical wording in Appendix B. Restored the released-checkpoint reference and 20-step rollout comparison in the abstract, shortened the conclusion's numerical recap, made §8.1 concrete, and restored the 2×2 registration timing disclosure in §6.1.
+
+Display equations, tables, image commands, and citations are unchanged from the second pass. No experiments or measurements were changed.
